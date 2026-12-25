@@ -1,0 +1,43 @@
+; Engine-Konfiguration – Farming Fighters (Prototyp)
+; Dieses Projekt nutzt Godot 4.8, GDScript, Querformat, Renderer Compatibility.
+; Nur Agent 1 ändert diese Datei.
+
+config_version=5
+
+[application]
+
+config/name="Farming Fighters"
+config/description="Tier-Farm-Idle-Prototyp: Hof, Gebiete, Tiere, Accessoires."
+config/version="0.1.0"
+run/main_scene="res://scenes/main/Main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+
+EventBus="*res://core/event_bus.gd"
+GameState="*res://core/game_state.gd"
+SaveManager="*res://core/save_manager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+pointing/emulate_touch_from_mouse=false
+
+[physics]
+
+common/physics_ticks_per_second=30
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.92, 0.85, 0.7, 1)

@@ -1,0 +1,24 @@
+# Godot 4
+.godot/
+/android/
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+*.tmp
+
+# Export-Artefakte & Schlüssel (nie ins Repo)
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Lokale Werkzeuge (Godot-Binary, Templates, SDK)
+.tools/
+
+# System & Skripte
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
