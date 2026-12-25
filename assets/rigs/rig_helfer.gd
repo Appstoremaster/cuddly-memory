@@ -27,9 +27,9 @@ static func teil(bone: Bone2D, punkte: PackedVector2Array, fuellung: Color, kont
 	return poly
 
 
-## Farbe ohne Kontur (Glanz, Streifen, Schattierungen).
-static func fleck(bone: Bone2D, punkte: PackedVector2Array, fuellung: Color, name: String = "") -> Polygon2D:
-	return teil(bone, punkte, fuellung, Color(0, 0, 0, 0), 0.0, name)
+## Farbe ohne Kontur (Glanz, Streifen, Schattierungen). alpha multipliziert die Deckkraft (0..1).
+static func fleck(bone: Bone2D, punkte: PackedVector2Array, fuellung: Color, alpha: float = 1.0) -> Polygon2D:
+	return teil(bone, punkte, Color(fuellung.r, fuellung.g, fuellung.b, fuellung.a * alpha), Color(0, 0, 0, 0), 0.0)
 
 
 ## Offene Konturlinie direkt am Bone (z. B. Mund, Schnurrhaare).
@@ -44,6 +44,36 @@ static func linie(bone: Bone2D, punkte: PackedVector2Array, farbe: Color = CZ.KO
 	linie_knoten.end_cap_mode = Line2D.LINE_CAP_ROUND
 	bone.add_child(linie_knoten)
 	return linie_knoten
+
+
+## Erstellt einen Bone2D mit fester Länge (kein Skin-Mesh nötig) und hängt ihn an eltern.
+static func bone(eltern: Node2D, bone_name: String, position: Vector2) -> Bone2D:
+	var b: Bone2D = Bone2D.new()
+	b.name = bone_name
+	b.set_autocalculate_length_and_angle(false)
+	b.set_length(24.0)
+	b.position = position
+	b.rest = Transform2D(0.0, position)
+	eltern.add_child(b)
+	return b
+
+
+## Fügt eine Wertspur (z. B. "Skelett/rumpf/kopf:rotation") mit kubischer Interpolation hinzu.
+static func spur(animation: Animation, pfad: String, punkte: Array) -> void:
+	var idx: int = animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(idx, NodePath(pfad))
+	animation.track_set_interpolation_type(idx, Animation.INTERPOLATION_CUBIC)
+	for schluessel: Array in punkte:
+		animation.track_insert_key(idx, float(schluessel[0]), schluessel[1])
+
+
+## AnimationPlayer mit leerer Bibliothek anlegen.
+static func animationsspieler_anlegen(eltern: Node) -> AnimationPlayer:
+	var spieler: AnimationPlayer = AnimationPlayer.new()
+	spieler.name = "Animation"
+	eltern.add_child(spieler)
+	spieler.add_animation_library("", AnimationLibrary.new())
+	return spieler
 
 
 ## Verschiebt alle Punkte um einen Versatz (für Koordinaten aus der Tier-Mitte).

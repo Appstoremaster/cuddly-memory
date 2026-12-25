@@ -1,9 +1,13 @@
 extends Node2D
 ## Hof-Stiltest (Agent 2): eigenständige 1280x720-Szene für das Stiltest-Gate.
-## Aufbau: Hintergrund (Wiese, Hecke, Wege, Teich) + Y-sortierte Welt (Gebäude, Deko, Tiere).
-## Start über: godot --path . -- --szene=res://assets/art/stiltest/stiltest.tscn --screenshot=<pfad> --frames=45
+## Setzt sich nur aus wiederverwendbaren Bausteinen zusammen:
+##   - Hintergrund: res://assets/art/hof/hof_hintergrund.tscn (Wiese, Ferne, Wege, Teich)
+##   - Gebäude: farmhaus.tscn, stall.tscn (Fußpunkt = Ursprung)
+##   - Deko: Baum-/Zaun-/Blumen-/Stein-/Strohballen-/Wegweiser-Skripte (Fußpunkt = Ursprung)
+##   - Tiere: Rig-Szenen katze.tscn, ziege.tscn, ente.tscn (einheitliche Rig-Schnittstelle)
+## Start: godot --path . -- --szene=res://assets/art/stiltest/stiltest.tscn --screenshot=<pfad> --frames=45
 
-const HINTERGRUND = preload("res://assets/art/stiltest/hof_hintergrund.gd")
+const HINTERGRUND_SZENE: PackedScene = preload("res://assets/art/hof/hof_hintergrund.tscn")
 const FARMHAUS_SZENE: PackedScene = preload("res://assets/art/gebaeude/farmhaus.tscn")
 const STALL_SZENE: PackedScene = preload("res://assets/art/gebaeude/stall.tscn")
 const KATZE_SZENE: PackedScene = preload("res://assets/rigs/katze/katze.tscn")
@@ -11,6 +15,7 @@ const ZIEGE_SZENE: PackedScene = preload("res://assets/rigs/ziege/ziege.tscn")
 const ENTE_SZENE: PackedScene = preload("res://assets/rigs/ente/ente.tscn")
 const STROHHUT_SZENE: PackedScene = preload("res://assets/rigs/accessoires/strohhut.tscn")
 const BAUM_SKRIPT = preload("res://assets/art/deko/baum_comic.gd")
+const BUSCH_SKRIPT = preload("res://assets/art/deko/busch_comic.gd")
 const ZAUN_SKRIPT = preload("res://assets/art/deko/zaun_comic.gd")
 const BLUMEN_SKRIPT = preload("res://assets/art/deko/blumen_comic.gd")
 const STEIN_SKRIPT = preload("res://assets/art/deko/stein_comic.gd")
@@ -23,10 +28,9 @@ var _hut_socket: Bone2D
 
 
 func _ready() -> void:
-	# Unterste Ebene: Hof-Hintergrund
-	var hintergrund: Node2D = Node2D.new()
+	# Unterste Ebene: Hof-Hintergrund (eigene Szene, auch für die Hof-Szene von Agent 3)
+	var hintergrund: Node = HINTERGRUND_SZENE.instantiate()
 	hintergrund.name = "Hintergrund"
-	hintergrund.set_script(HINTERGRUND)
 	add_child(hintergrund)
 
 	# Y-sortierte Welt: Tiefensortierung nach Fußpunkt (y)
@@ -36,54 +40,49 @@ func _ready() -> void:
 	add_child(welt)
 
 	# --- Gebäude (3/4-Ansicht: Dach + Frontfassade) ---
-	_platzieren(FARMHAUS_SZENE.instantiate() as Node2D, welt, Vector2(352.0, 356.0), "Farmhaus")
-	_platzieren(STALL_SZENE.instantiate() as Node2D, welt, Vector2(944.0, 372.0), "Stall")
+	_platzieren(FARMHAUS_SZENE.instantiate() as Node2D, welt, Vector2(300.0, 400.0), "Farmhaus")
+	_platzieren(STALL_SZENE.instantiate() as Node2D, welt, Vector2(1000.0, 400.0), "Stall")
 
-	# --- Bäume ---
-	_deko(BAUM_SKRIPT, welt, Vector2(100.0, 262.0), {"groesse": 1.02, "variante": 0}, "BaumLinks")
-	_deko(BAUM_SKRIPT, welt, Vector2(624.0, 238.0), {"groesse": 0.86, "variante": 1}, "BaumMitte")
-	_deko(BAUM_SKRIPT, welt, Vector2(1192.0, 258.0), {"groesse": 0.9, "variante": 2}, "BaumRechts")
-	_deko(BAUM_SKRIPT, welt, Vector2(150.0, 660.0), {"groesse": 1.05, "variante": 1}, "BaumVorneLinks")
+	# --- Bäume: drei unterschiedliche Formen, viel Luft dazwischen ---
+	_deko(BAUM_SKRIPT, welt, Vector2(58.0, 392.0), {"groesse": 0.98, "variante": 2}, "BaumLinks")
+	_deko(BAUM_SKRIPT, welt, Vector2(656.0, 304.0), {"groesse": 0.78, "variante": 3}, "BaumJungMitte")
+	_deko(BAUM_SKRIPT, welt, Vector2(1242.0, 330.0), {"groesse": 0.9, "variante": 1}, "BaumRechts")
 
-	# --- Zäune ---
-	_deko(ZAUN_SKRIPT, welt, Vector2(40.0, 304.0), {"laenge": 228.0}, "ZaunLinks")
-	_deko(ZAUN_SKRIPT, welt, Vector2(538.0, 292.0), {"laenge": 212.0}, "ZaunMitte")
+	# --- Ein Zaunstück rechts neben dem Farmhaus ---
+	_deko(ZAUN_SKRIPT, welt, Vector2(472.0, 446.0), {"laenge": 140.0}, "ZaunGarten")
 
-	# --- Strohballen, Wegweiser ---
-	_deko(HEU_SKRIPT, welt, Vector2(748.0, 406.0), {"groesse": 0.92}, "Heuballen")
-	_deko(HEU_SKRIPT, welt, Vector2(712.0, 428.0), {"groesse": 0.68}, "HeuballenKlein")
-	_deko(SCHILD_SKRIPT, welt, Vector2(92.0, 472.0), {"richtung": "links"}, "WegweiserLinks")
-	_deko(SCHILD_SKRIPT, welt, Vector2(1206.0, 510.0), {"richtung": "rechts"}, "WegweiserRechts")
+	# --- Strohballen links vor dem Stall (locker, nicht gestapelt) ---
+	_deko(HEU_SKRIPT, welt, Vector2(894.0, 440.0), {"groesse": 0.82}, "Heuballen")
+	_deko(HEU_SKRIPT, welt, Vector2(924.0, 458.0), {"groesse": 0.6}, "HeuballenKlein")
 
-	# --- Blumen und Steine ---
-	_deko(BLUMEN_SKRIPT, welt, Vector2(482.0, 338.0), {"variante": 2, "groesse": 1.05}, "BlumenHaus")
-	_deko(BLUMEN_SKRIPT, welt, Vector2(520.0, 350.0), {"variante": 1, "groesse": 0.9}, "BlumenHaus2")
-	_deko(BLUMEN_SKRIPT, welt, Vector2(300.0, 598.0), {"variante": 0, "groesse": 1.0}, "BlumenLinks")
-	_deko(BLUMEN_SKRIPT, welt, Vector2(406.0, 556.0), {"variante": 3, "groesse": 0.92}, "BlumenWeg")
-	_deko(BLUMEN_SKRIPT, welt, Vector2(872.0, 602.0), {"variante": 2, "groesse": 1.0}, "BlumenRechts")
-	_deko(BLUMEN_SKRIPT, welt, Vector2(1222.0, 404.0), {"variante": 4, "groesse": 0.95}, "BlumenEcke")
-	_deko(BLUMEN_SKRIPT, welt, Vector2(764.0, 330.0), {"variante": 0, "groesse": 0.86}, "BlumenZaun")
-	_deko(BLUMEN_SKRIPT, welt, Vector2(556.0, 632.0), {"variante": 4, "groesse": 0.9}, "BlumenUnten")
-	_deko(STEIN_SKRIPT, welt, Vector2(486.0, 430.0), {"groesse": 0.86, "variante": 0}, "SteinWeg")
-	_deko(STEIN_SKRIPT, welt, Vector2(792.0, 654.0), {"groesse": 1.0, "variante": 1}, "SteinUnten")
-	_deko(STEIN_SKRIPT, welt, Vector2(352.0, 668.0), {"groesse": 0.7, "variante": 2}, "SteinLinks")
-	_deko(STEIN_SKRIPT, welt, Vector2(1012.0, 468.0), {"groesse": 0.6, "variante": 0}, "SteinTeich")
+	# --- Wegweiser an den Ausgängen links und rechts ---
+	_deko(SCHILD_SKRIPT, welt, Vector2(52.0, 552.0), {"richtung": "links"}, "WegweiserLinks")
+	_deko(SCHILD_SKRIPT, welt, Vector2(1206.0, 570.0), {"richtung": "rechts"}, "WegweiserRechts")
 
-	# --- Tiere (Fußpunkt = Position, Schattenellipse) ---
+	# --- Busch in der unteren linken Ecke ---
+	_deko(BUSCH_SKRIPT, welt, Vector2(168.0, 676.0), {"groesse": 0.9, "variante": 0}, "BuschLinks")
+
+	# --- Blumen und Steine: wenige, ruhige Akzente ---
+	_deko(BLUMEN_SKRIPT, welt, Vector2(530.0, 404.0), {"variante": 2, "groesse": 1.0}, "BlumenGarten")
+	_deko(BLUMEN_SKRIPT, welt, Vector2(236.0, 602.0), {"variante": 0, "groesse": 0.95}, "BlumenLinks")
+	_deko(BLUMEN_SKRIPT, welt, Vector2(856.0, 610.0), {"variante": 1, "groesse": 0.95}, "BlumenRechts")
+	_deko(BLUMEN_SKRIPT, welt, Vector2(1212.0, 424.0), {"variante": 3, "groesse": 0.9}, "BlumenEcke")
+	_deko(STEIN_SKRIPT, welt, Vector2(466.0, 604.0), {"groesse": 0.7, "variante": 0}, "SteinLinks")
+	_deko(STEIN_SKRIPT, welt, Vector2(942.0, 544.0), {"groesse": 0.55, "variante": 1}, "SteinTeich")
+
+	# --- Tiere (Fußpunkt = Position, Schattenellipse, gleicher Rig-Standard) ---
 	_katze = KATZE_SZENE.instantiate() as Node2D
-	_platzieren(_katze, welt, Vector2(540.0, 498.0), "Katze")
-	_katze.scale = Vector2(1.12, 1.12)
+	_platzieren(_katze, welt, Vector2(556.0, 524.0), "Katze")
+	_katze.scale = Vector2(1.15, 1.15)
+	_hut = STROHHUT_SZENE.instantiate() as Node2D
+	_hut.name = "Strohhut"
+	# Accessoire über Socket + Offset/Rotation/Skalierung (Standard: Socket-Anker)
+	if not _katze.accessoire_anlegen("kopf", _hut, Vector2(0.0, -7.0), -7.0, Vector2(0.95, 0.95)):
+		push_warning("Stiltest: Strohhut konnte nicht am Socket befestigt werden.")
 	_hut_socket = _katze.socket("socket_kopf")
-	if _hut_socket != null:
-		_hut = STROHHUT_SZENE.instantiate() as Node2D
-		_hut.name = "Strohhut"
-		_hut.position = Vector2(0.0, -7.0)
-		_hut.rotation_degrees = -7.0
-		_hut.scale = Vector2(0.95, 0.95)
-		_hut_socket.add_child(_hut)
 
-	_platzieren(ZIEGE_SZENE.instantiate() as Node2D, welt, Vector2(806.0, 514.0), "Ziege")
-	_platzieren(ENTE_SZENE.instantiate() as Node2D, welt, Vector2(982.0, 650.0), "Ente")
+	_platzieren(ZIEGE_SZENE.instantiate() as Node2D, welt, Vector2(800.0, 526.0), "Ziege")
+	_platzieren(ENTE_SZENE.instantiate() as Node2D, welt, Vector2(1008.0, 668.0), "Ente")
 
 
 func _platzieren(knoten: Node2D, eltern: Node, position: Vector2, name: String) -> void:

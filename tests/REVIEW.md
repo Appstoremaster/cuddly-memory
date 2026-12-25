@@ -9,12 +9,12 @@ Legende: **offen** = nicht vorhanden/nicht prüfbar · **teilweise** = Kernlogik
 | # | Abnahmekriterium | Stand | Wie geprüft / Befund |
 | --- | --- | --- | --- |
 | 1 | APK startet im Querformat im Vollbild | offen | Preset „Android Debug“ angelegt (Querformat über `project.godot`: `handheld/orientation=0`, `screen/immersive_mode=true`). Export-Versuch scheitert an fehlendem JDK 17, Android-SDK (platform-tools) und Debug-Keystore. Kein Android-Gerät/Emulator vorhanden; Start nicht prüfbar. |
-| 2 | Hof in 3/4-Perspektive und Stil aus Abschnitt 2 (keine Pixel-Optik) | offen | Stiltest von Agent 2 geliefert (`assets/art/stiltest/stiltest_vorschau.png`, von Agent 1 angesehen); Freigabe durch den Nutzer steht aus (Stiltest-Gate). |
+| 2 | Hof in 3/4-Perspektive und Stil aus Abschnitt 2 (keine Pixel-Optik) | offen | Stiltest überarbeitet: luftiger Hof, gestaffelter Hintergrund (Hügel + Baumhaine), weichere Farben/Schatten, Katze/Ziege/Ente als Skelett-Rigs. Vorschau `assets/art/stiltest/stiltest_vorschau.png` von Agent 1 angesehen; Freigabe durch den Nutzer steht aus (Stiltest-Gate). |
 | 3 | Wechsel zu Wildpfad, Lichtung und Stadt und zurück | teilweise | Kernlogik durch automatische Tests grün: `gebiet_wechseln` nur bei freigeschalteten Gebieten, `hof` ist Start, „zurück zum Hof“ über Zurück-Taste in `main.gd` (Code gelesen, nicht am Gerät geprüft). Gebietsszenen (`scenes/world/*.tscn`) fehlen noch (Agent 3); `Main` zeigt bis dahin graue Platzhalter und eine Platzhalter-Navigation. Nicht im Spielfenster geprüft. |
-| 4 | Mindestens Katze, Ziege und Ente mit Laufen, Fressen, Schlafen, Spielen | offen | Tiere/Rigs noch nicht vorhanden (Agent 2/4 nach dem Gate). |
+| 4 | Mindestens Katze, Ziege und Ente mit Laufen, Fressen, Schlafen, Spielen | teilweise | Drei Rigs (Katze, Ziege, Ente) von Agent 2 vorhanden, mit Animationen `stehen` und `laufen` (in der Stiltest-Szene läuft `stehen`; `laufen` ist angelegt, aber nicht im Bild geprüft). Fressen/Schlafen/Spielen und Einbindung ins Spiel fehlen (Agent 4, nach dem Gate). |
 | 5 | Tier antippen, Infos sehen, interagieren | offen | Info-Panel/Interaktion noch nicht vorhanden (Agent 4). |
 | 6 | Ein Tier zur Arbeit schicken und dort mit Animation sehen | teilweise | Zustand durch Test grün: `tier_arbeit_setzen` setzt `arbeitsort`, `zustand="arbeiten"`, `beschaeftigung="arbeit"`; Zurückholen setzt `laufen`/`frei`. Arbeitsort-Darstellung und Animation fehlen (Agent 4). |
-| 7 | Ein Accessoire über Socket auf einem Tier platzieren, es bewegt sich mit | teilweise | Zustand durch Test grün: `accessoire_anlegen` je Slot (`kopf`, `ruecken`, `pfote`), Leeren, unbekannter Slot/Tier = false. Socket-Rig mit Animation und Platzierung im Fenster fehlen (Agent 2/4). |
+| 7 | Ein Accessoire über Socket auf einem Tier platzieren, es bewegt sich mit | teilweise | Zustand durch Test grün: `accessoire_anlegen` je Slot (`kopf`, `ruecken`, `pfote`), Leeren, unbekannter Slot/Tier = false. Im Stiltest geprüft: Katze als Skelett-Rig, Strohhut am `socket_kopf` wandert in einem zweiten Screenshot-Lauf mit der Animation mit. Platzierung im Spiel über UI fehlt (Agent 4). |
 | 8 | Ein Gebäude verschieben, die Position bleibt gespeichert | teilweise | Kernlogik durch Test grün: `gebaeude_verschieben` → `speichern` → `neues_spiel` → `laden` ergibt Position auf 0,01 px genau wieder. Ziehen mit Finger/Maus in der Hof-Szene fehlt (Agent 3). Nicht im Spielfenster geprüft. |
 | 9 | Design-Dokumente: Tierliste, Progression, Roadmap | offen | `docs/design/` ist leer; Agent 5 startet nach dem Stiltest-Gate. |
 | 10 | Datendateien + automatischer Anti-Softlock-Test bestanden | offen | Datendateien fehlen noch (`data/` enthält nur `schema/`). Der Runner führt `res://data/pruefungen/test_*.gd` automatisch mit; dort liegt noch keine Datei. Fallback ohne Datendateien ist getestet (Startkatze, Standard-Cap 12 h, Spielstart ohne Daten). |
@@ -42,6 +42,9 @@ Aufruf:
   beendet nur diese Methode; das sieht der Runner nicht. Die Ausgabe ist deshalb auf `SCRIPT ERROR` zu prüfen.
 
 ## Build-Status Android (Debug-APK)
+
+**Kurz:** JDK 17, Android-SDK und Debug-Keystore fehlen weiterhin. Ein echter APK-Bau ist damit hier nicht möglich;
+zusätzlich gibt es kein Android-Gerät und keinen Emulator zum Testen.
 
 | Prüfpunkt | Ergebnis |
 | --- | --- |

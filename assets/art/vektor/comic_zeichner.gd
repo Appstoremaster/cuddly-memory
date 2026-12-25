@@ -3,10 +3,10 @@ extends RefCounted
 ## Alle Funktionen sind statisch. Formen werden als PackedVector2Array erzeugt
 ## und mit Füllung plus weicher dunkler Kontur gezeichnet (glatte Linien, warme Farben).
 
-const KONTUR: Color = Color("4a2e22")
-const KONTUR_BREITE: float = 3.4
-const KONTUR_PFLANZE: Color = Color("35512a")
-const KONTUR_BREITE_PFLANZE: float = 3.2
+const KONTUR: Color = Color("4b372b")
+const KONTUR_BREITE: float = 3.1
+const KONTUR_PFLANZE: Color = Color("47663f")
+const KONTUR_BREITE_PFLANZE: float = 2.9
 
 
 ## Geschlossene Ellipse (runde Dinge in 3/4-Ansicht flach halten: ry ≈ 0,35–0,5 × rx).
@@ -16,6 +16,21 @@ static func ellipse_punkte(mittel: Vector2, rx: float, ry: float, schritte: int 
 	for i: int in anzahl:
 		var winkel: float = TAU * float(i) / float(anzahl)
 		var punkt: Vector2 = Vector2(cos(winkel) * rx, sin(winkel) * ry)
+		if not is_zero_approx(drehung):
+			punkt = punkt.rotated(drehung)
+		punkte.append(mittel + punkt)
+	return punkte
+
+
+## Weiche, leicht unregelmäßige Ellipse (für Baumkronen, Büsche, Wolkenschatten).
+## variante_phase verschiebt die Wellen, staerke = Stärke der Unregelmäßigkeit (0.05–0.18).
+static func organische_punkte(mittel: Vector2, rx: float, ry: float, schritte: int = 28, variante_phase: float = 0.0, staerke: float = 0.1, drehung: float = 0.0) -> PackedVector2Array:
+	var punkte: PackedVector2Array = PackedVector2Array()
+	var anzahl: int = maxi(12, schritte)
+	for i: int in anzahl:
+		var winkel: float = TAU * float(i) / float(anzahl)
+		var welle: float = 1.0 + staerke * sin(winkel * 3.0 + variante_phase) + staerke * 0.55 * sin(winkel * 5.0 + variante_phase * 2.3)
+		var punkt: Vector2 = Vector2(cos(winkel) * rx * welle, sin(winkel) * ry * welle)
 		if not is_zero_approx(drehung):
 			punkt = punkt.rotated(drehung)
 		punkte.append(mittel + punkt)
@@ -128,9 +143,9 @@ static func zeichne_linie(ci: CanvasItem, punkte: PackedVector2Array, farbe: Col
 
 ## Weicher Schatten aus mehreren Ellipsen (dunkles Warmbraun, niedriger Alpha).
 static func zeichne_schatten(ci: CanvasItem, mittel: Vector2, rx: float, ry: float, staerke: float = 1.0) -> void:
-	for schicht: int in 4:
-		var faktor: float = 1.0 - 0.17 * float(schicht)
-		ci.draw_colored_polygon(ellipse_punkte(mittel, rx * faktor, ry * faktor, 28), Color(0.17, 0.11, 0.07, 0.075 * staerke))
+	for schicht: int in 5:
+		var faktor: float = 1.0 - 0.13 * float(schicht)
+		ci.draw_colored_polygon(ellipse_punkte(mittel, rx * faktor, ry * faktor, 28), Color(0.19, 0.13, 0.09, 0.062 * staerke))
 
 
 ## Weiches Highlight (weiße Ellipse, niedriger Alpha).
