@@ -159,6 +159,9 @@ bis der Nutzer den Stil freigibt. Agent 1 und 6 bauen in der Zeit das Code-Gerü
 
 ## 9. Aktueller Stand
 
-- AP0 (Projektgerüst) fertig: `project.godot`, `core/`, `scenes/main/`, `data/schema/schema.md`, Aufgabenblätter.
-- Agent 2 baut den Stiltest, Agent 6 baut das Test-Setup und prüft den Android-Build-Status.
-- Danach: Stopp am Stiltest-Gate bis zur Stil-Freigabe des Nutzers.
+- AP0 (Projektgerüst) fertig (Commits `8eab0b5`, `ec21489`).
+- Stiltest überarbeitet (Commit `f092dda`) und vom Nutzer **für den Prototyp freigegeben** (25.12.2026).
+  **Auflage:** Grafik-Pipeline strikt austauschbar halten. Gebäude, Schatten und Tier-Rigs bekommen für das
+  finale Spiel später einen echten Qualitäts-Pass.
+- Jetzt laufen AP2 (Agent 3, Welt/UI), AP3 (Agent 4, Tiere/Accessoires) und AP4 (Agent 5, Design/Daten) parallel.
+- Danach: Agent 6 (Review, Tests, Build-Status), Zusammenführen, Debug-APK bzw. offene Build-Schritte, `docs/abschluss.md`.

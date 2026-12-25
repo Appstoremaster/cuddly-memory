@@ -14,7 +14,16 @@
 - Gebäude-Zustand: `GameState.gebaeude_verschieben(instanz_id, Vector2)`, `GameState.gebaeude_hinzufuegen(...)`,
   `GameState.gebaeude_liste(gebiet)`, `GameState.gebaeude_position(instanz_id)`.
 - Signale: `EventBus.gebaeude_geaendert`, `EventBus.hinweis`, `EventBus.ressourcen_geaendert`.
-- Grafiken von Agent 2 unter `res://assets/art/...`; fehlt eine Grafik, Platzhalter zeichnen (klar als `[PLATZHALTER]` markiert).
+- Hof-Hintergrund von Agent 2: `res://assets/art/hof/hof_hintergrund.tscn` (Konstante `GROESSE`, `AUSGAENGE`,
+  Methode `ausgang_position(seite) -> Vector2`). Weitere Art-Szenen und Pfade stehen in `docs/stil_leitfaden.md`.
+- Grafik strikt austauschbar: Gebäude/Deko-Grafik nur über `grafik` aus `data/gebaeude.json` laden (falls gesetzt und
+  vorhanden), niemals interne Knoten von Art-Szenen ansprechen. Fehlt eine Grafik, eigenen Platzhalter zeichnen,
+  klar als `[PLATZHALTER]` markiert. Grafikdateien liegen nie in `scenes/world/` oder `scenes/ui/` (außer Platzhalter).
+- Tiere: Agent 4 liefert `res://scenes/animals/tier_verwaltung.tscn` (Node2D). Jede Gebietsszene hängt sie im
+  Y-Sort-Bereich ein (falls die Datei schon existiert; sonst als optionalen Knoten vormerken).
+- Platzhalter-Dialoge für Stadt-Dienste (Brutkasten, Eierladen, Ausstatter, Kolosseum, Rathaus): Agent 4 liefert
+  `res://scenes/animals/platzhalter_panel.tscn` mit `oeffnen(titel: String, text: String)`. Wenn vorhanden nutzen,
+  sonst eigenen einfachen Fallback bauen.
 
 ## Aufgaben
 1. Hof-Szene (`hof.tscn`): Wiese, Weg, Ausgänge links, rechts, unten als antippbare Tore → `GameState.gebiet_wechseln`.

@@ -17,7 +17,11 @@ Verbindlich: `data/schema/schema.md` (nur Agent 1 ändert es). Änderungswünsch
 3. `docs/design/roadmap.md`: Was ist Prototyp, was kommt danach (Online, Gilden, Tausch von Figuren/Items ohne Tiere).
 4. Datendateien (alle 8 aus dem Schema, gültiges JSON):
    - `data/kurven.json` (inkl. `offline_cap_stunden`, `start_katze_pool` mit 3 Items, `run`, `quests`),
-   - `data/tiere.json` (16 Arten, Rigs von Agent 2 eintragen; fehlende Rigs als offener Punkt notieren),
+   - `data/tiere.json` (16 Arten). `rig` nur für die drei vorhandenen Rigs setzen: `res://assets/rigs/katze/katze.tscn`,
+     `res://assets/rigs/ziege/ziege.tscn`, `res://assets/rigs/ente/ente.tscn`; für alle anderen Arten `"rig": ""`
+     (Platzhalter, offener Punkt). `grafik` in `gebaeude.json`: `res://assets/art/gebaeude/farmhaus.tscn` und
+     `res://assets/art/gebaeude/stall.tscn` eintragen, sonst `""` (Platzhalter).
+   - Daten früh schreiben, damit Agent 3 und 4 parallel damit arbeiten können; danach Dokumente und Test.
    - `data/items.json` (mind. `stein`, `holz`, `erz`, `gold`, `futter` + Tierprodukte, Eier, Materialien),
    - `data/accessoires.json` (mind. 12 Teile, jedes mit Vor- **und** Nachteil, alle 3 Slots),
    - `data/gebiete.json` (Hof mit Ausgängen links/rechts/unten; Wildpfad mit Brunnen/Fröschen; Lichtung; Bergwerk; Stadt),

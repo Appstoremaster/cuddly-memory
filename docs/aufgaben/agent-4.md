@@ -12,6 +12,15 @@
   `GameState.tier_status_setzen(id, feld, wert)`, `GameState.tier_arbeit_setzen(id, ort)`,
   `GameState.accessoire_anlegen(id, slot, accessoire_id)`. Slots: `kopf`, `ruecken`, `pfote`.
 - Signale: `EventBus.tier_geaendert`, `EventBus.tier_hinzugefuegt`, `EventBus.gebiet_gewechselt`.
+- Einbindung durch Agent 3: `res://scenes/animals/tier_verwaltung.tscn` (Node2D) wird in jede Gebietsszene innerhalb des
+  Y-Sort-Bereichs eingehängt. Die Verwaltung zeigt alle Tiere des aktuellen Gebiets und aktualisiert sich bei Signalen.
+- Rig-Schnittstelle von Agent 2 (alle drei Rigs gleich): `zustand_setzen(zustand: String)` (`stehen`/`laufen`),
+  `socket(socket_name: String) -> Bone2D`, `accessoire_anlegen(slot: String, knoten: Node)`, `socket_namen`.
+  Accessoire-Szene: `res://assets/rigs/accessoires/strohhut.tscn`. Grafik strikt austauschbar: Rig-Szene nur über
+  `rig` aus `data/tiere.json`, Accessoires nur über IDs aus `data/accessoires.json`; fehlt Grafik, eigenen
+  `[PLATZHALTER]` zeichnen.
+- Platzhalter-Dialog: `res://scenes/animals/platzhalter_panel.tscn` mit `oeffnen(titel: String, text: String)` für
+  Brutkasten, Eierladen, Ausstatter, Kolosseum, Rathaus. Agent 3 nutzt ihn für Stadt-Dienste.
 - Rigs von Agent 2 unter `res://assets/rigs/<tier>/` mit `Skeleton2D`, `Bone2D`, `Polygon2D` und Socket-Bones
   `socket_kopf`, `socket_ruecken`, `socket_pfote`. Fehlt ein Rig, klaren Vektor-Platzhalter zeichnen.
 - `Main` zeigt Szenen im Gebiet `welt` an; `Main.aktueller_gebiet_knoten()` liefert den Gebietsknoten.
