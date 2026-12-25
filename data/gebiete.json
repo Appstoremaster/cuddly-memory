@@ -1,0 +1,73 @@
+{
+  "start_gebiet": "hof",
+  "gebiete": [
+    {
+      "id": "hof",
+      "name": "Hof",
+      "szene": "res://scenes/world/hof.tscn",
+      "ab_start": true,
+      "freischaltung": {"quest": ""},
+      "groesse_px": [1280, 720],
+      "ausgaenge": [
+        {"seite": "links", "ziel": "wildpfad", "label": "Wildpfad", "quest": ""},
+        {"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": ""},
+        {"seite": "unten", "ziel": "lichtung", "label": "Lichtung", "quest": ""}
+      ],
+      "besonderheiten": ["start", "freie_platzierung", "teich"],
+      "beschreibung": "Dein Zuhause. Hier wohnen die meisten Tiere, hier stehen Farmhaus und Stall. Gebäude und Deko sind frei platzierbar."
+    },
+    {
+      "id": "wildpfad",
+      "name": "Wildpfad",
+      "szene": "res://scenes/world/wildpfad.tscn",
+      "ab_start": false,
+      "freischaltung": {"quest": ""},
+      "groesse_px": [1280, 720],
+      "ausgaenge": [
+        {"seite": "rechts", "ziel": "hof", "label": "Hof", "quest": ""},
+        {"seite": "unten", "ziel": "bergwerk", "label": "Bergwerk", "quest": ""}
+      ],
+      "besonderheiten": ["brunnen", "froesche", "angelplatz"],
+      "beschreibung": "Ein gewundener Pfad mit Brunnen. Hier wird geangelt: Eier für den Brutkasten und Frösche warten am Wasser."
+    },
+    {
+      "id": "lichtung",
+      "name": "Wildfahrtlichtung",
+      "szene": "res://scenes/world/lichtung.tscn",
+      "ab_start": false,
+      "freischaltung": {"quest": ""},
+      "groesse_px": [1280, 720],
+      "ausgaenge": [
+        {"seite": "oben", "ziel": "hof", "label": "Hof", "quest": ""}
+      ],
+      "besonderheiten": ["start_run"],
+      "beschreibung": "Eine ruhige Lichtung im Wald. Hier starten die Wildfahrten (Runs) mit bis zu fünf Tieren."
+    },
+    {
+      "id": "bergwerk",
+      "name": "Bergwerk",
+      "szene": "res://scenes/world/bergwerk.tscn",
+      "ab_start": false,
+      "freischaltung": {"quest": ""},
+      "groesse_px": [1280, 720],
+      "ausgaenge": [
+        {"seite": "oben", "ziel": "wildpfad", "label": "Wildpfad", "quest": ""}
+      ],
+      "besonderheiten": ["bergwerk", "stein", "erz", "dungeon"],
+      "beschreibung": "Ein alter Stollen. Arbeitsort für Stein und Erz, Heimat von Maulwurf, Esel und Fledermaus."
+    },
+    {
+      "id": "stadt",
+      "name": "Stadt",
+      "szene": "res://scenes/world/stadt.tscn",
+      "ab_start": false,
+      "freischaltung": {"quest": ""},
+      "groesse_px": [1280, 720],
+      "ausgaenge": [
+        {"seite": "links", "ziel": "hof", "label": "Hof", "quest": ""}
+      ],
+      "besonderheiten": ["rathaus", "kolosseum", "eierladen", "ausstatter"],
+      "beschreibung": "Die Stadt mit Rathaus, Kolosseum, Eierladen und Ausstatter. Hier gibt es Gold, Eier und Ausrüstung."
+    }
+  ]
+}

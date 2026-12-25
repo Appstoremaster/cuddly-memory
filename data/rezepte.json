@@ -1,0 +1,14 @@
+{
+  "rezepte": [
+    {"id": "futter_mischen", "name": "Futter mischen", "gebaeude": "farmhaus", "materialbasiert": true, "inputs": {"beere": 2}, "outputs": {"futter": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Zwei Beeren werden zu einer Portion Futter."},
+    {"id": "wollstoff_weben", "name": "Wollstoff weben", "gebaeude": "ausstatter", "materialbasiert": true, "inputs": {"wolle": 4}, "outputs": {"wollstoff": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Vier Wolle werden zu einem Ballen Wollstoff."},
+    {"id": "seil_drehen", "name": "Seil drehen", "gebaeude": "ausstatter", "materialbasiert": true, "inputs": {"wolle": 2, "daunenfeder": 2}, "outputs": {"seil": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Wolle und Federn werden zu einem festen Seil gedreht."},
+    {"id": "zaunbausatz_bauen", "name": "Zaunbausatz bauen", "gebaeude": "ausstatter", "materialbasiert": true, "inputs": {"holz": 6, "stein": 2}, "outputs": {"zaunbausatz": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Holz und Steine für ein neues Zaunstück im Hof."},
+    {"id": "blumenkasten_bauen", "name": "Blumenkasten bauen", "gebaeude": "ausstatter", "materialbasiert": true, "inputs": {"holz": 3, "stein": 2}, "outputs": {"blumenkasten": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Ein hübscher Kasten für Fensterbank oder Beet."},
+    {"id": "gartenstein_schleifen", "name": "Gartenstein schleifen", "gebaeude": "ausstatter", "materialbasiert": true, "inputs": {"stein": 4}, "outputs": {"gartenstein": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Vier Steine werden zu einem geschliffenen Gartenstein."},
+    {"id": "leckerli_backen", "name": "Leckerli backen", "gebaeude": "ausstatter", "materialbasiert": true, "inputs": {"honig": 1, "milch": 1}, "outputs": {"leckerli": 2}, "freischaltung": {"quest": ""}, "beschreibung": "Honig und Milch werden zu zwei Leckerli gebacken."},
+    {"id": "fruehstueck_richten", "name": "Bauernfrühstück richten", "gebaeude": "ausstatter", "materialbasiert": true, "inputs": {"fruehstuecksei": 1, "butter": 1, "milch": 1}, "outputs": {"fruehstueck": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Ei, Butter und Milch ergeben ein kräftiges Frühstück."},
+    {"id": "brutkissen_naehen", "name": "Brutkissen nähen", "gebaeude": "brutkasten", "materialbasiert": true, "inputs": {"wolle": 2, "daunenfeder": 2}, "outputs": {"brutkissen": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Wolle und Federn werden zu einem warmen Kissen für den Brutkasten."},
+    {"id": "honiglimonade_mischen", "name": "Honiglimonade mischen", "gebaeude": "eierladen", "materialbasiert": true, "inputs": {"honig": 1, "beere": 2}, "outputs": {"honiglimonade": 1}, "freischaltung": {"quest": ""}, "beschreibung": "Honig und Beeren ergeben eine Erfrischung."}
+  ]
+}

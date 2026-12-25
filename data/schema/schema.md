@@ -52,6 +52,8 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 | --- | --- | --- |
 | `offline_cap_stunden` | Zahl > 0 | Deckel für Offline-Zeit (GameState/SaveManager lesen das) |
 | `start_tier` | ID | Starttier (Standard `katze`) |
+| `prototyp_start_tiere` | Liste von Tier-IDs (optional) | **Nur Prototyp:** zusätzliche Starttiere, die `GameState.prototyp_start_anwenden()` beim Spielstart ergänzt (`quelle = "prototyp"`), damit Katze, Ziege und Ente sofort sichtbar sind. Im fertigen Spiel leer. Das Schema-Prinzip „eine Quelle je Tier“ bleibt unberührt (`quellen.json`). |
+| `start_ressourcen` | Objekt Item-ID → Zahl (optional) | **Nur Prototyp:** Startvorrat bei neuem Spiel. Im fertigen Spiel leer. |
 | `start_katze_pool` | Liste von Item-IDs | 3 Zufallsfunde der Startkatze (weniger Menge als Spezialisten) |
 | `start_katze_menge` | `{min, max}` | Menge je Zufallsfund |
 | `level` | Objekt | XP-Kurve |

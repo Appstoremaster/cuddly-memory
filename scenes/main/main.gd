@@ -54,11 +54,15 @@ func _ready() -> void:
 		_nur_einzel_szene = true
 		_lade_einzel_szene(str(argumente["szene"]))
 		return
+	var frisches_spiel: bool = false
 	if SaveManager.laden():
 		if GameState.letzter_offline_gewinn_sekunden > 0:
 			EventBus.hinweis.emit("Willkommen zurück! Offline-Zeit: %d s" % GameState.letzter_offline_gewinn_sekunden)
 	else:
 		GameState.neues_spiel()
+		frisches_spiel = true
+	# Prototyp: Starttrio (Katze, Ziege, Ente) und Startvorräte aus data/kurven.json ergänzen.
+	GameState.prototyp_start_anwenden(frisches_spiel)
 	var start_gebiet: String = str(argumente.get("gebiet", ""))
 	if start_gebiet != "":
 		GameState.gebiet_wechseln(start_gebiet)
@@ -102,8 +106,12 @@ func _notification(what: int) -> void:
 			if not _nur_einzel_szene:
 				_bei_resume()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			# Android-Zurück-Taste: vom Gebiet zurück in den Hof, nicht beenden.
-			if not _nur_einzel_szene and GameState.aktuelles_gebiet() != "hof":
+			# Android-Zurück-Taste: offene Panels schließen sich selbst (sie sind Kinder von Main und
+			# bekommen die Nachricht nach Main). Ist ein Panel offen, darf Main nicht zusätzlich
+			# das Gebiet wechseln. Sonst: vom Gebiet zurück in den Hof, nicht beenden.
+			if _nur_einzel_szene or _ist_modal_offen():
+				return
+			if GameState.aktuelles_gebiet() != "hof":
 				GameState.gebiet_wechseln("hof")
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			if not _nur_einzel_szene:
@@ -227,6 +235,22 @@ func _autosave() -> void:
 	if _nur_einzel_szene:
 		return
 	SaveManager.speichern()
+
+
+## True, wenn ein Panel im Baum offen ist (Knoten mit Methode ist_offen() liefert true).
+func _ist_modal_offen() -> bool:
+	return _knoten_ist_offen(self)
+
+
+func _knoten_ist_offen(knoten: Node) -> bool:
+	if knoten.has_method("ist_offen"):
+		var offen: Variant = knoten.call("ist_offen")
+		if typeof(offen) == TYPE_BOOL and bool(offen):
+			return true
+	for kind: Node in knoten.get_children():
+		if _knoten_ist_offen(kind):
+			return true
+	return false
 
 
 func _bei_resume() -> void:

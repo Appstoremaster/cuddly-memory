@@ -43,6 +43,26 @@ func aus_dict(quelle: Dictionary) -> void:
 	letzter_offline_gewinn_sekunden = 0
 
 
+## Nur für den Prototyp (Auflage: Hauptszene ruft das beim Start auf, nicht neues_spiel()):
+## Ergänzt Starttiere und Startressourcen aus data/kurven.json
+## ("prototyp_start_tiere", "start_ressourcen"). Fehlende Tiere werden mit quelle "prototyp"
+## hinzugefügt, damit Katze, Ziege und Ente sofort im Hof sichtbar sind. Ressourcen gibt es
+## nur bei einem frischen Spiel (frisches_spiel = true). Im fertigen Spiel sind beide Listen leer.
+func prototyp_start_anwenden(frisches_spiel: bool) -> void:
+	var kurven: Dictionary = Datenlader.laden("kurven")
+	var tiere: Variant = kurven.get("prototyp_start_tiere", [])
+	if typeof(tiere) == TYPE_ARRAY:
+		for tier_id: Variant in tiere:
+			var id: String = str(tier_id)
+			if id != "" and not tier_besitzen(id):
+				tier_hinzufuegen(id, {"quelle": "prototyp"})
+	if frisches_spiel:
+		var start: Variant = kurven.get("start_ressourcen", {})
+		if typeof(start) == TYPE_DICTIONARY:
+			for item_id: Variant in start.keys():
+				ressource_addieren(str(item_id), float(start[item_id]))
+
+
 ## Gibt eine tiefe Kopie des Spielstands zurück (z. B. zum Speichern).
 func als_dict() -> Dictionary:
 	return daten.duplicate(true)
