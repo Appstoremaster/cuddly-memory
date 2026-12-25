@@ -6,7 +6,10 @@ Regeln für alle Agenten: [AGENTS.md](AGENTS.md).
 
 ## Stand
 
-AP0 (Projektgerüst) ist fertig. Stiltest und Test-Setup laufen. Der Plan steht in [docs/plan.md](docs/plan.md).
+Prototyp fertig (26.12.2026): Hof und vier weitere Gebiete, Gebäude verschieben mit Speichern, Katze/Ziege/Ente
+als Skelett-Rigs mit Info-Panel und Accessoires, 16 Tierarten als Daten, Design-Dokumente und Anti-Softlock-Test.
+Alles Weitere (echt / Platzhalter / nächste Schritte / offene APK-Schritte): [docs/abschluss.md](docs/abschluss.md).
+Plan: [docs/plan.md](docs/plan.md) · Review: [tests/REVIEW.md](tests/REVIEW.md) · Vorschau: `docs/vorschau/`.
 
 ## Ordner
 

@@ -157,11 +157,12 @@ bis der Nutzer den Stil freigibt. Agent 1 und 6 bauen in der Zeit das Code-Gerü
 (inkl. `android_debug.apk`). Java 17 (`~/AppData/Roaming/Godot/java-sdk-17`) und Android-SDK
 (`~/AppData/Roaming/Godot/android-sdk`) sind in den Editor-Settings eingetragen, fehlen aber noch.
 
-## 9. Aktueller Stand
+## 9. Aktueller Stand (26.12.2026)
 
-- AP0 (Projektgerüst) fertig (Commits `8eab0b5`, `ec21489`).
-- Stiltest überarbeitet (Commit `f092dda`) und vom Nutzer **für den Prototyp freigegeben** (25.12.2026).
-  **Auflage:** Grafik-Pipeline strikt austauschbar halten. Gebäude, Schatten und Tier-Rigs bekommen für das
-  finale Spiel später einen echten Qualitäts-Pass.
-- Jetzt laufen AP2 (Agent 3, Welt/UI), AP3 (Agent 4, Tiere/Accessoires) und AP4 (Agent 5, Design/Daten) parallel.
-- Danach: Agent 6 (Review, Tests, Build-Status), Zusammenführen, Debug-APK bzw. offene Build-Schritte, `docs/abschluss.md`.
+- AP0 (Projektgerüst), Stiltest (vom Nutzer für den Prototyp freigegeben, Auflage „Grafik strikt austauschbar“),
+  AP2 (Welt/UI), AP3 (Tiere/Accessoires), AP4 (Design/Daten/Anti-Softlock) und die Abschlussrunde von Agent 6
+  sind abgeschlossen.
+- Ergebnis und offene Punkte: [docs/abschluss.md](abschluss.md). Review: [tests/REVIEW.md](../tests/REVIEW.md).
+- **Debug-APK:** nicht gebaut. JDK 17, Android-SDK und Debug-Keystore fehlen; kein Android-Gerät/Emulator.
+- **Nächste Schritte:** APK-Werkzeuge einrichten und auf Gerät testen; Qualitäts-Pass Grafik; Idle-Produktion;
+  Runs/Dungeons/Kolosseum/Quests; weitere Rigs, Accessoires, Audio.

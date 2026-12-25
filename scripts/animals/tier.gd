@@ -40,13 +40,15 @@ const SCHATTEN: Dictionary = {"katze": Vector2(52.0, 15.0), "ziege": Vector2(56.
 const TREFFER_MITTE: Dictionary = {"katze": Vector2(0.0, -60.0), "ziege": Vector2(0.0, -64.0), "ente": Vector2(0.0, -36.0)}
 const TREFFER_RADIUS: Dictionary = {"katze": 82.0, "ziege": 86.0, "ente": 70.0}
 const FARBE_TEXT: Color = Color("4b372b")
-const LAUF_TEMPO: float = 44.0
-const LAUF_WEITE: float = 46.0
+const LAUF_TEMPO: float = 72.0
+## Laufweite um den Heimatplatz (Fußpunkt). Groß genug, dass sich Tiere im Hof verteilen
+## und ihre Zustände (Fressen/Schlafen/Spielen) nicht dauernd von anderen verdeckt werden.
+const LAUF_WEITE: float = 150.0
 const ZUSTAND_DAUER: Dictionary = {
-	Zustand.STEHEN: Vector2(1.6, 3.0),
-	Zustand.FRESSEN: Vector2(3.4, 5.2),
-	Zustand.SCHLAFEN: Vector2(4.0, 6.0),
-	Zustand.SPIELEN: Vector2(2.8, 4.4),
+	Zustand.STEHEN: Vector2(1.2, 2.2),
+	Zustand.FRESSEN: Vector2(3.8, 5.5),
+	Zustand.SCHLAFEN: Vector2(4.5, 6.5),
+	Zustand.SPIELEN: Vector2(3.0, 4.6),
 }
 ## Accessoire-Platzierung: Socket-Anker ist Standard; Offset/Rotation/Skalierung je Tier und Slot
 ## sind die dokumentierte Daten-Ausnahme (Rig-Bones haben je Tier andere Kopf-/Rückenhöhen).

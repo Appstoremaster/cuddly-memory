@@ -10,6 +10,13 @@ const GEBIETE_BASIS: Array[String] = ["hof", "wildpfad", "lichtung", "bergwerk",
 const ACCESSOIRE_SLOTS: Array[String] = ["kopf", "ruecken", "pfote"]
 const TIER_ZUSTAENDE: Array[String] = ["laufen", "fressen", "schlafen", "spielen", "arbeiten"]
 const START_TIER_STANDARD: String = "katze"
+## Startpositionen (Fußpunkt) der Prototyp-Tiere im Hof, damit sie sich nicht überdecken.
+const START_POSITIONEN: Dictionary = {
+	"katze": [420.0, 530.0],
+	"ziege": [760.0, 540.0],
+	"ente": [1000.0, 595.0],
+}
+const STANDARD_POSITION: Array = [640.0, 420.0]
 
 ## Gesamter Spielstand. Struktur siehe core/game_state.gd und data/schema/schema.md.
 var daten: Dictionary = {}
@@ -56,11 +63,13 @@ func prototyp_start_anwenden(frisches_spiel: bool) -> void:
 			var id: String = str(tier_id)
 			if id != "" and not tier_besitzen(id):
 				tier_hinzufuegen(id, {"quelle": "prototyp"})
-	if frisches_spiel:
+	# Startvorräte nur einmal auszahlen (auch bei mehrfachem Aufruf mit frisches_spiel = true).
+	if frisches_spiel and not bool(daten.get("prototyp_start_vergeben", false)):
 		var start: Variant = kurven.get("start_ressourcen", {})
 		if typeof(start) == TYPE_DICTIONARY:
 			for item_id: Variant in start.keys():
 				ressource_addieren(str(item_id), float(start[item_id]))
+		daten["prototyp_start_vergeben"] = true
 
 
 ## Gibt eine tiefe Kopie des Spielstands zurück (z. B. zum Speichern).
@@ -125,7 +134,7 @@ func tier_hinzufuegen(tier_id: String, extra: Dictionary = {}) -> bool:
 		"beschaeftigung": "frei",
 		"arbeitsort": "",
 		"gebiet": str(daten.get("gebiet", "hof")),
-		"position": [640.0, 420.0],
+		"position": (START_POSITIONEN.get(tier_id, STANDARD_POSITION) as Array).duplicate(),
 		"quelle": "",
 		"accessoires": {"kopf": "", "ruecken": "", "pfote": ""},
 	}
