@@ -30,8 +30,8 @@
     "xp_pro_fuettern": 5
   },
   "run": {
-    "zeitlimit_sekunden": 180,
-    "zeitlimit_erweiterbar_sekunden": 60,
+    "zeitlimit_sekunden": 240,
+    "zeitlimit_erweiterbar_sekunden": 0,
     "miniboss_alle": 5,
     "boss_alle": 10
   },
@@ -46,7 +46,7 @@
       "id": "q_bergwerk",
       "name": "Tiefer graben",
       "schaltet_gebiet": "",
-      "beschreibung": "Erste Schicht in der Erzmine im Waldlager erkunden. Schaltet Erz-Abbau und den ersten Dungeon-Hinweis frei."
+      "beschreibung": "Erste Schicht in der Erzmine im Ressourcenlager erkunden. Schaltet Erz-Abbau und den ersten Dungeon-Hinweis frei."
     },
     {
       "id": "q_eierladen",

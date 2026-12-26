@@ -326,7 +326,7 @@
         {
           "seite": "unten",
           "ziel": "sackgasse",
-          "label": "Waldlager",
+          "label": "Ressourcenlager",
           "quest": "",
           "anker": [
             900,
@@ -339,7 +339,7 @@
         },
         {
           "seite": "oben",
-          "ziel": "",
+          "ziel": "nordpfad",
           "label": "Nordpfad",
           "quest": "",
           "anker": [
@@ -348,7 +348,7 @@
           ],
           "art": "tor",
           "sperre": "",
-          "hinweis": "Nordpfad: noch gesperrt (Platzhalter).",
+          "hinweis": "",
           "hinweis_gesperrt": ""
         }
       ],
@@ -357,11 +357,50 @@
         "bruecke",
         "kreuzung"
       ],
-      "beschreibung": "Östlich vom Hof: eine Kreuzung mit Fluss und Brücke. Wege führen nach Westen zum Hof, Osten zur Waldlichtung, Süden ins Waldlager und Norden auf den noch gesperrten Nordpfad."
+      "beschreibung": "Östlich vom Hof: eine Wald-Kreuzung mit kleinem Fluss und begehbarer Brücke. Wege führen nach Westen zum Hof, Osten zur Waldlichtung, Süden ins Ressourcenlager und Norden auf den Nordpfad."
+    },
+    {
+      "id": "nordpfad",
+      "name": "Nordpfad",
+      "szene": "res://scenes/world/nordpfad.tscn",
+      "ab_start": false,
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        1920,
+        1080
+      ],
+      "kamera_start": [
+        900,
+        600
+      ],
+      "ausgaenge": [
+        {
+          "seite": "unten",
+          "ziel": "kreuzung",
+          "label": "Kreuzung",
+          "quest": "",
+          "anker": [
+            900,
+            1010
+          ],
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
+        }
+      ],
+      "besonderheiten": [
+        "platzhalter",
+        "nordweg",
+        "wald"
+      ],
+      "beschreibung": "Nördlich der Kreuzung: begehbarer Waldweg (Platzhalter). Der Weg führt von Süden nach Nordwesten zu einer kleinen Lichtung mit Platzhalter-Schild."
     },
     {
       "id": "sackgasse",
-      "name": "Waldlager",
+      "name": "Ressourcenlager",
       "szene": "res://scenes/world/sackgasse.tscn",
       "ab_start": false,
       "freischaltung": {
@@ -372,8 +411,8 @@
         1080
       ],
       "kamera_start": [
-        1100,
-        500
+        1000,
+        540
       ],
       "ausgaenge": [
         {
@@ -382,8 +421,8 @@
           "label": "Kreuzung",
           "quest": "",
           "anker": [
-            1760,
-            90
+            1790,
+            70
           ],
           "art": "tor",
           "sperre": "",
@@ -395,9 +434,10 @@
         "holzfaellerlager",
         "erzmine",
         "steinbruch",
+        "sammelplaetze",
         "endgebiet"
       ],
-      "beschreibung": "Südlich der Kreuzung: Sackgasse und Endgebiet mit Holzfällerlager, Erzmine und Steinbruch. Der Weg führt von Nordosten nach Südwesten."
+      "beschreibung": "Südlich der Kreuzung: Ressourcenlager als Endgebiet ohne Weiterweg. Der Weg führt nahtlos von Nordosten nach Südwesten (Norden = oben im Bild). Drei Sammel-Spots: Holzfällerlager (links), Erzmine (Mitte oben), Steinbruch (unten rechts)."
     },
     {
       "id": "waldlichtung",
@@ -413,7 +453,7 @@
       ],
       "kamera_start": [
         800,
-        560
+        360
       ],
       "ausgaenge": [
         {
@@ -434,9 +474,11 @@
       "besonderheiten": [
         "start_run",
         "daemmerung",
-        "runstein"
+        "lagerfeuer",
+        "schild_guide",
+        "schild_run"
       ],
-      "beschreibung": "Östlich der Kreuzung: eine Lichtung in ewiger Dämmerung. Am Runstein starten die Wildfahrten (Runs) mit bis zu fünf Tieren."
+      "beschreibung": "Östlich der Kreuzung: eine Lichtung in ewiger Dämmerung (Sonne tief am Horizont, Mond dominant, Sterne sichtbar). Am Lagerfeuer wärmt sich die Gruppe; das Schild „Guide“ zeigt Mechanik und Fortschritt, das Schild „Run“ startet den Auto-Battler-Test-Run (4:00, bis zu 5 Tiere, Gebietswahl)."
     }
   ]
 }

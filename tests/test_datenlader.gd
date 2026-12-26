@@ -19,8 +19,13 @@ func test_alle_bekannten_dateien_laden_ohne_absturz() -> void:
 	for dateiname: String in Datenlader.DATEIEN:
 		var daten: Dictionary = Datenlader.laden(dateiname)
 		pruefer.pruefe_wahr(typeof(daten) == TYPE_DICTIONARY, "laden(%s) liefert ein Dictionary" % dateiname)
-	pruefer.pruefe_wahr(Datenlader.DATEIEN.has("kurven"), "DATEIEN kennt kurven")
+		pruefer.pruefe_wahr(Datenlader.DATEIEN.has("kurven"), "DATEIEN kennt kurven")
 	pruefer.pruefe_wahr(Datenlader.DATEIEN.has("tiere"), "DATEIEN kennt tiere")
+	pruefer.pruefe_wahr(Datenlader.DATEIEN.has("runs"), "DATEIEN kennt runs (Runde 4)")
+	pruefer.pruefe_wahr(Datenlader.laden("runs").size() > 0, "data/runs.json ist geladen und nicht leer")
+	var runs: Dictionary = Datenlader.laden("runs")
+	pruefer.pruefe_gleich(int(runs.get("dauer_sekunden", 0)), 240, "data/runs.json: Run dauert 240 s (4 Minuten)")
+	pruefer.pruefe_gleich(int(runs.get("max_tiere", 0)), 5, "data/runs.json: Run mit höchstens 5 Tieren")
 
 
 func test_kurven_fehlt_standard_cap_12_stunden() -> void:

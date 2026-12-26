@@ -16,7 +16,8 @@ const GEBIETS_NAMEN: Dictionary = {
 	"kolosseum": "Kolosseum",
 	"waldsee": "Waldsee",
 	"kreuzung": "Kreuzung",
-	"sackgasse": "Waldlager",
+	"nordpfad": "Nordpfad",
+	"sackgasse": "Ressourcenlager",
 	"waldlichtung": "Waldlichtung",
 	"westland": "Unbenanntes Land",
 }

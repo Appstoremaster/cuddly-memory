@@ -7,7 +7,12 @@ const SAVE_VERSION: int = 1
 const KAPAZITAET_STANDARD: float = 1000.0
 const RESSOURCEN_BASIS: Array[String] = ["stein", "holz", "erz", "gold", "futter"]
 ## Gebiete laut docs/welt_topologie.md (alle ab Start freigeschaltet, Quests sperren im Prototyp nichts).
-const GEBIETE_BASIS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
+const GEBIETE_BASIS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "nordpfad", "sackgasse", "waldlichtung", "westland"]
+## Runde 4: Sammelplaetze im Ressourcenlager, Run-Grenzen (Spiegel der Werte aus data/runs.json).
+const SAMMELPLAETZE: Array[String] = ["holzfaellerlager", "erzmine", "steinbruch"]
+const SAMMEL_MAX_TIERE: int = 2
+const RUN_DAUER_SEKUNDEN: float = 240.0
+const RUN_MAX_TIERE: int = 5
 ## Standard-Fortschritt (Runde 3): Flags für Sperren wie das Stadt-Nordtor zum Kolosseum.
 const FORTSCHRITT_STANDARD: Dictionary = {"waldsee_besucht": false}
 ## Platzierbare Wegkacheln (Hay-Day-Prinzip), Rotation in 90-Grad-Schritten (0..3).
@@ -369,6 +374,7 @@ func gebiet_wechseln(gebiet_id: String) -> bool:
 	if aktuelles_gebiet() == gebiet_id:
 		return true
 	daten["gebiet"] = gebiet_id
+	_gebiet_als_besucht_markieren(gebiet_id)
 	# Der Besuch des Waldsees öffnet das Nordtor der Stadt zum Kolosseum.
 	if gebiet_id == "waldsee" and not fortschritt_erfuellt("waldsee_besucht"):
 		fortschritt_setzen("waldsee_besucht", true)
@@ -419,6 +425,109 @@ func quest_freischalten(quest_id: String) -> bool:
 	return true
 
 
+# --- Runs, Sammelplaetze, besuchte Gebiete (Runde 4) -------------------------
+
+func runs_daten() -> Dictionary:
+	var laufend: Variant = daten.get("runs", {})
+	if typeof(laufend) != TYPE_DICTIONARY:
+		return {"gesamt": 0, "beste_runde": 0, "beste_punkte": 0}
+	return {
+		"gesamt": int(laufend.get("gesamt", 0)),
+		"beste_runde": int(laufend.get("beste_runde", 0)),
+		"beste_punkte": int(laufend.get("beste_punkte", 0)),
+	}
+
+
+## Trägt einen beendeten Run ein (Anzahl + Bestwerte). Meldet EventBus.runs_geaendert.
+func run_eintragen(runde: int, punkte: int) -> void:
+	if typeof(daten.get("runs")) != TYPE_DICTIONARY:
+		daten["runs"] = {"gesamt": 0, "beste_runde": 0, "beste_punkte": 0}
+	var laufend: Dictionary = daten["runs"]
+	laufend["gesamt"] = int(laufend.get("gesamt", 0)) + 1
+	laufend["beste_runde"] = maxi(int(laufend.get("beste_runde", 0)), runde)
+	laufend["beste_punkte"] = maxi(int(laufend.get("beste_punkte", 0)), punkte)
+	EventBus.runs_geaendert.emit()
+
+
+## Schreibt eine Run-Beute dem Spielstand gut (nur bekannte Ressourcen-IDs, nur positive Mengen).
+func beute_gutschreiben(beute: Dictionary) -> void:
+	for roh_id: Variant in beute.keys():
+		var id: String = str(roh_id)
+		if not RESSOURCEN_BASIS.has(id):
+			continue
+		var menge: float = float(beute[roh_id])
+		if menge > 0.0:
+			ressource_addieren(id, menge)
+
+
+## Kopie aller Sammelplatz-Zuweisungen: {spot_id: [tier_id, ...]}.
+func sammelplaetze() -> Dictionary:
+	var ergebnis: Dictionary = {}
+	for spot: String in SAMMELPLAETZE:
+		ergebnis[spot] = sammelplatz_tiere(spot)
+	return ergebnis
+
+
+func sammelplatz_tiere(spot_id: String) -> Array:
+	if not SAMMELPLAETZE.has(spot_id):
+		return []
+	var plaetze: Variant = daten.get("sammelplaetze", {})
+	if typeof(plaetze) != TYPE_DICTIONARY or typeof((plaetze as Dictionary).get(spot_id)) != TYPE_ARRAY:
+		return []
+	return ((plaetze as Dictionary)[spot_id] as Array).duplicate()
+
+
+## Setzt die Tiere eines Sammelplatzes (max. SAMMEL_MAX_TIERE). Ein Tier sammelt immer nur an einem Ort:
+## es wird vorher aus allen anderen Plätzen entfernt. false bei ungültigem Ort, unbekanntem Tier,
+## Doppelung in der Liste oder zu vielen Tieren.
+func sammelplatz_tiere_setzen(spot_id: String, tier_ids: Array) -> bool:
+	if not SAMMELPLAETZE.has(spot_id):
+		return false
+	var neu: Array = []
+	for eintrag: Variant in tier_ids:
+		var id: String = str(eintrag)
+		if id == "" or neu.has(id) or not tier_besitzen(id):
+			return false
+		neu.append(id)
+	if neu.size() > SAMMEL_MAX_TIERE:
+		return false
+	if typeof(daten.get("sammelplaetze")) != TYPE_DICTIONARY:
+		daten["sammelplaetze"] = {"holzfaellerlager": [], "erzmine": [], "steinbruch": []}
+	for spot: String in SAMMELPLAETZE:
+		if typeof(daten["sammelplaetze"].get(spot)) != TYPE_ARRAY:
+			daten["sammelplaetze"][spot] = []
+		if spot != spot_id:
+			var rest: Array = []
+			for vorhanden: Variant in daten["sammelplaetze"][spot]:
+				if not neu.has(str(vorhanden)):
+					rest.append(str(vorhanden))
+			daten["sammelplaetze"][spot] = rest
+	daten["sammelplaetze"][spot_id] = neu
+	EventBus.sammelplaetze_geaendert.emit()
+	return true
+
+
+func gebiete_besucht() -> Array:
+	var besucht: Variant = daten.get("gebiete_besucht", [])
+	if typeof(besucht) != TYPE_ARRAY:
+		return []
+	return (besucht as Array).duplicate()
+
+
+func gebiet_besucht(gebiet_id: String) -> bool:
+	return gebiete_besucht().has(gebiet_id)
+
+
+func _gebiet_als_besucht_markieren(gebiet_id: String) -> void:
+	if gebiet_id == "" or not GEBIETE_BASIS.has(gebiet_id):
+		return
+	if typeof(daten.get("gebiete_besucht")) != TYPE_ARRAY:
+		daten["gebiete_besucht"] = []
+	if not daten["gebiete_besucht"].has(gebiet_id):
+		daten["gebiete_besucht"].append(gebiet_id)
+		EventBus.fortschritt_geaendert.emit("gebiet:" + gebiet_id)
+
+
 # --- Offline ----------------------------------------------------------------
 
 ## Merkt sich die beim Laden gutgeschriebenen Offline-Sekunden (Anzeige/Speicherung).
@@ -441,6 +550,9 @@ func _standard_daten(jetzt: int) -> Dictionary:
 		"deko": [],
 		"wege": [],
 		"fortschritt": FORTSCHRITT_STANDARD.duplicate(),
+		"runs": {"gesamt": 0, "beste_runde": 0, "beste_punkte": 0},
+		"sammelplaetze": {"holzfaellerlager": [], "erzmine": [], "steinbruch": []},
+		"gebiete_besucht": ["hof"],
 		"freigeschaltet": {"gebiete": GEBIETE_BASIS.duplicate(), "quests": []},
 		"zuletzt_gesehen_utc": jetzt,
 		"uhr_marke_utc": jetzt,
@@ -515,6 +627,43 @@ func _standardwerte_nachtragen(ziel: Dictionary) -> void:
 	# Altes oder unbekanntes aktuelles Gebiet (z. B. "wildpfad") auf den Hof umstellen.
 	if not GEBIETE_BASIS.has(str(ziel.get("gebiet", ""))):
 		ziel["gebiet"] = "hof"
+	# Runs (Runde 4): Zähler mit Standard auffüllen.
+	if typeof(ziel.get("runs")) != TYPE_DICTIONARY:
+		ziel["runs"] = {"gesamt": 0, "beste_runde": 0, "beste_punkte": 0}
+	else:
+		for schluessel: String in ["gesamt", "beste_runde", "beste_punkte"]:
+			if not ziel["runs"].has(schluessel):
+				ziel["runs"][schluessel] = 0
+	# Besuchte Gebiete: nur gültige IDs, ohne Doppel, aktuelles Gebiet zählt als besucht.
+	if typeof(ziel.get("gebiete_besucht")) != TYPE_ARRAY:
+		ziel["gebiete_besucht"] = []
+	else:
+		var besucht: Array = []
+		for eintrag: Variant in ziel["gebiete_besucht"]:
+			if typeof(eintrag) == TYPE_STRING and GEBIETE_BASIS.has(eintrag) and not besucht.has(eintrag):
+				besucht.append(eintrag)
+		ziel["gebiete_besucht"] = besucht
+	if not ziel["gebiete_besucht"].has(str(ziel["gebiet"])):
+		ziel["gebiete_besucht"].append(str(ziel["gebiet"]))
+	# Sammelplätze: nur eigene Tiere, höchstens SAMMEL_MAX_TIERE je Spot, jedes Tier nur an einem Ort.
+	if typeof(ziel.get("sammelplaetze")) != TYPE_DICTIONARY:
+		ziel["sammelplaetze"] = {"holzfaellerlager": [], "erzmine": [], "steinbruch": []}
+	else:
+		var gesehen: Array = []
+		var besitz: Variant = ziel.get("tiere", {})
+		for spot: String in SAMMELPLAETZE:
+			var sauber: Array = []
+			var roh: Variant = ziel["sammelplaetze"].get(spot, [])
+			if typeof(roh) == TYPE_ARRAY:
+				for eintrag: Variant in roh:
+					var id: String = str(eintrag)
+					if id == "" or sauber.size() >= SAMMEL_MAX_TIERE or gesehen.has(id):
+						continue
+					if typeof(besitz) != TYPE_DICTIONARY or not (besitz as Dictionary).has(id):
+						continue
+					sauber.append(id)
+					gesehen.append(id)
+			ziel["sammelplaetze"][spot] = sauber
 	if typeof(ziel.get("statistik")) != TYPE_DICTIONARY:
 		ziel["statistik"] = {"spielzeit_sekunden": 0.0, "tiere_gesamt": ziel["tiere"].size()}
 

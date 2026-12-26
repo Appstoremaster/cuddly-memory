@@ -20,6 +20,7 @@ const GEBIETS_SZENEN: Dictionary = {
 	"waldsee": "res://scenes/world/waldsee.tscn",
 	"kreuzung": "res://scenes/world/kreuzung.tscn",
 	"sackgasse": "res://scenes/world/sackgasse.tscn",
+	"nordpfad": "res://scenes/world/nordpfad.tscn",
 	"waldlichtung": "res://scenes/world/waldlichtung.tscn",
 	"westland": "res://scenes/world/westland.tscn",
 }
@@ -29,13 +30,18 @@ const GEBIETS_NAMEN: Dictionary = {
 	"kolosseum": "Kolosseum",
 	"waldsee": "Waldsee",
 	"kreuzung": "Kreuzung",
-	"sackgasse": "Waldlager",
+	"nordpfad": "Nordpfad",
+	"sackgasse": "Ressourcenlager",
 	"waldlichtung": "Waldlichtung",
 	"westland": "Unbenanntes Land",
 }
 const HUD_SZENE: String = "res://scenes/ui/hud.tscn"
 const AUTOSAVE_SEKUNDEN: float = 30.0
-const SANDBOX_GEBIETE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
+const SANDBOX_GEBIETE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "nordpfad", "sackgasse", "waldlichtung", "westland"]
+## Idle-Sammelplaetze (Runde 4): Erträge werden im Hintergrund jede Sekunde gutgeschrieben.
+const SammelLogik = preload("res://scripts/runs/sammel_logik.gd")
+const SAMMEL_TAKT_SEKUNDEN: float = 1.0
+var _sammel_puffer: float = 0.0
 
 @onready var welt: Node2D = $Welt
 @onready var ui_ebene: CanvasLayer = $UiEbene
@@ -80,7 +86,14 @@ func _ready() -> void:
 	autosave_timer.start()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# Sammelplaetze (Runde 4): Tiere sammeln im Hintergrund automatisch (nur im normalen Spiel).
+	if not _nur_einzel_szene:
+		_sammel_puffer += delta
+		if _sammel_puffer >= SAMMEL_TAKT_SEKUNDEN:
+			var schritt: float = _sammel_puffer
+			_sammel_puffer = 0.0
+			SammelLogik.anwenden(GameState, schritt)
 	if _screenshot_nach_frames < 0:
 		return
 	_frames_gezaehlt += 1

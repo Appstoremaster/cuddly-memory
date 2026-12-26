@@ -5,3 +5,4 @@
 [node name="Sackgasse" type="Node2D"]
 script = ExtResource("1_layout")
 gebiet_id = "sackgasse"
+editor_description = "Ressourcenlager (Runde 4, id sackgasse): Endgebiet ohne Weiterweg. Norden = oben (kleineres y). Weg NO→SW von der Kreuzung. Spots: Holzfällerlager links [420,560], Erzmine Mitte oben [1120,270], Steinbruch unten rechts [1560,880]."

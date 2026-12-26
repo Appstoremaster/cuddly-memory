@@ -17,18 +17,20 @@ const ERWARTETE_GROESSEN: Dictionary = {
 	"waldsee": Vector2(2400, 1400),
 	"westland": Vector2(1920, 1080),
 	"kreuzung": Vector2(1920, 1080),
+	"nordpfad": Vector2(1920, 1080),
 	"sackgasse": Vector2(1920, 1080),
 	"waldlichtung": Vector2(1600, 1000),
 }
-## Ausgänge laut docs/welt_topologie.md (Runde 3): [seite, ziel, anker].
+## Ausgänge laut docs/welt_topologie.md (Runde 4): [seite, ziel, anker].
 const AUSGAENGE_SOLL: Dictionary = {
 	"hof": [["links", "stadt", Vector2(150, 1200)], ["rechts", "kreuzung", Vector2(3030, 1080)], ["unten", "", Vector2(1600, 1960)]],
 	"stadt": [["links", "westland", Vector2(70, 960)], ["rechts", "hof", Vector2(3140, 1460)], ["unten", "waldsee", Vector2(880, 1720)], ["oben", "kolosseum", Vector2(1460, 100)]],
 	"kolosseum": [["unten", "stadt", Vector2(800, 960)]],
 	"waldsee": [["rechts", "stadt", Vector2(2220, 80)]],
 	"westland": [["rechts", "stadt", Vector2(1840, 960)]],
-	"kreuzung": [["links", "hof", Vector2(90, 600)], ["rechts", "waldlichtung", Vector2(1830, 600)], ["unten", "sackgasse", Vector2(900, 1010)], ["oben", "", Vector2(900, 70)]],
-	"sackgasse": [["rechts", "kreuzung", Vector2(1760, 90)]],
+	"kreuzung": [["links", "hof", Vector2(90, 600)], ["rechts", "waldlichtung", Vector2(1830, 600)], ["unten", "sackgasse", Vector2(900, 1010)], ["oben", "nordpfad", Vector2(900, 70)]],
+	"nordpfad": [["unten", "kreuzung", Vector2(900, 1010)]],
+	"sackgasse": [["rechts", "kreuzung", Vector2(1790, 70)]],
 	"waldlichtung": [["links", "kreuzung", Vector2(90, 820)]],
 }
 const SPERRE_SOLL: String = "waldsee_besucht"
@@ -38,7 +40,24 @@ const KAMERA_START_SOLL: Dictionary = {
 	"stadt": Vector2(1600, 900),
 	"waldsee": Vector2(1150, 760),
 	"westland": Vector2(1200, 760),
+	"kreuzung": Vector2(900, 560),
+	"nordpfad": Vector2(900, 600),
+	"sackgasse": Vector2(1000, 540),
+	"waldlichtung": Vector2(800, 360),
 }
+## Runde 4: Standard-Inhalte laut docs/welt_topologie.md 2.7/2.8: [typ, x, y].
+const SACKGASSE_SPOTS: Array = [
+	["holzfaellerlager", 420.0, 560.0],
+	["erzmine", 1120.0, 270.0],
+	["steinbruch", 1560.0, 880.0],
+]
+const WALDLICHTUNG_STANDARD: Array = [
+	["lagerfeuer", 800.0, 560.0],
+	["schild_guide", 560.0, 640.0],
+	["schild_run", 1040.0, 640.0],
+]
+const LAGERFEUER_TEXT_SOLL: String = "Lagerfeuer: Wärmt die Gruppe. Runs startest du am Schild ‚Run‘."
+const NORDPFAD_TEXT_SOLL: String = "[PLATZHALTER] Nordpfad: Hier geht der Weg später weiter."
 ## Standard-Inhalte laut docs/welt_topologie.md 2.1/2.2/2.4/2.5: [typ, x, y].
 const HOF_STANDARD: Array = [
 	["farmhaus", 700.0, 1100.0], ["stall", 2420.0, 1100.0], ["lager", 1520.0, 990.0], ["brunnen", 1880.0, 1360.0],
@@ -130,6 +149,9 @@ func _alle_pruefungen() -> void:
 		_pruefe(layout.gebiet_groesse().distance_to(ERWARTETE_GROESSEN[gebiet] as Vector2) <= 0.01, "Größe %s: ist %s" % [gebiet, str(layout.gebiet_groesse())])
 		_pruefe(layout.hintergrund_knoten() != null and layout.hintergrund_knoten().texture != null, "Hintergrund-PNG geladen: " + gebiet)
 		_pruefe(_ausgaenge_stimmen(layout.ausgaenge(), AUSGAENGE_SOLL[gebiet] as Array), "Ausgänge/Anker %s stimmen mit Topologie überein" % gebiet)
+		if gebiet != "hof":
+			for ausgang: Dictionary in layout.ausgaenge():
+				_pruefe(str(ausgang.get("ziel", "")) != "", "Ausgang %s hat ein echtes Ziel (kein leerer Platzhalter)" % gebiet)
 		if KAMERA_START_SOLL.has(gebiet):
 			var start_soll: Vector2 = KAMERA_START_SOLL[gebiet] as Vector2
 			# In der Headless-Prüfung ist das Sichtfeld anders (1280×1280) als im Fenster (1280×720):
@@ -153,6 +175,8 @@ func _alle_pruefungen() -> void:
 	for alt: String in ["wildpfad", "lichtung", "bergwerk"]:
 		_pruefe(not ResourceLoader.exists("res://scenes/world/%s.tscn" % alt), "Alte Szene entfernt: " + alt)
 	_pruefe(ResourceLoader.exists("res://scenes/ui/hud.tscn"), "HUD-Szene existiert: scenes/ui/hud.tscn")
+	for panel_datei: String in ["guide_panel.gd", "run_setup_panel.gd", "run_panel.gd", "sammel_panel.gd"]:
+		_pruefe(ResourceLoader.exists("res://scenes/ui/%s" % panel_datei), "Panel-Skript existiert: scenes/ui/" + panel_datei)
 	_pruefe(_skripte_ohne_zeichenfunktion("res://scenes/world").is_empty(), "Kein func _draw( in scenes/world: %s" % str(_skripte_ohne_zeichenfunktion("res://scenes/world")))
 	_pruefe(_skripte_ohne_zeichenfunktion("res://scenes/ui").is_empty(), "Kein func _draw( in scenes/ui: %s" % str(_skripte_ohne_zeichenfunktion("res://scenes/ui")))
 
@@ -329,6 +353,8 @@ func _alle_pruefungen() -> void:
 		_pruefe(str(hud.call("_gebiets_name", "westland")) == "Unbenanntes Land", "HUD-Name für Westland ist 'Unbenanntes Land' (ist '%s')" % str(hud.call("_gebiets_name", "westland")))
 		_pruefe(str(hud.call("_gebiets_name", "stadt")) == "Stadt", "HUD-Name für die Stadt ist 'Stadt'")
 		_pruefe(str(hud.call("_gebiets_name", "waldsee")) == "Waldsee", "HUD-Name für den Waldsee ist 'Waldsee'")
+		_pruefe(str(hud.call("_gebiets_name", "sackgasse")) == "Ressourcenlager", "HUD-Name für sackgasse ist 'Ressourcenlager' (ist '%s')" % str(hud.call("_gebiets_name", "sackgasse")))
+		_pruefe(str(hud.call("_gebiets_name", "nordpfad")) == "Nordpfad", "HUD-Name für den Nordpfad ist 'Nordpfad' (ist '%s')" % str(hud.call("_gebiets_name", "nordpfad")))
 		_pruefe(hud.wege_knopf() != null and hud.wege_knopf().visible, "HUD zeigt im Hof den Wege-Knopf")
 		_pruefe(not hud.wege_panel_offen(), "Wege-Panel ist anfangs geschlossen")
 		hud.wege_knopf().pressed.emit()
@@ -557,42 +583,206 @@ func _alle_pruefungen() -> void:
 			_pruefe(hof3.truck_knoten().position.distance_to(Vector2(150, 1200)) <= 0.5, "F150 steht nach Einfahrt bei (150, 1200): ist %s" % str(hof3.truck_knoten().position))
 		await _layout_freigeben(hof3)
 
-	# --- 7. Weitere Gebiete ---
+	# --- 7. Weitere Gebiete (Runde 4): Kreuzung, Nordpfad, Ressourcenlager, Waldlichtung ---
 	gs.neues_spiel()
 	gs.gebiet_wechseln("kreuzung")
 	var kreuzung: Node2D = await _layout_laden("kreuzung")
 	if kreuzung != null:
 		_pruefe(kreuzung.truck_knoten() == null, "Kreuzung hat keinen F150")
+		_pruefe(kreuzung.tor_knoten("hof") != null and kreuzung.tor_knoten("waldlichtung") != null, "Kreuzung hat Tore zu Hof und Waldlichtung")
+		_pruefe(kreuzung.tor_knoten("sackgasse") != null and kreuzung.tor_knoten("sackgasse").position.distance_to(Vector2(900, 1010)) <= 0.01, "Kreuzung: Tor Süden (Ressourcenlager) bei (900, 1010)")
+		_pruefe(kreuzung.tor_knoten("nordpfad") != null and kreuzung.tor_knoten("nordpfad").position.distance_to(Vector2(900, 70)) <= 0.01, "Kreuzung: Tor Norden (Nordpfad) bei (900, 70)")
+		_pruefe(kreuzung.tor_knoten("") == null, "Kreuzung hat kein Tor mit leerem Ziel mehr")
+		_pruefe(not kreuzung.tor_gesperrt("nordpfad") and not kreuzung.tor_gesperrt("sackgasse") and not kreuzung.tor_gesperrt("hof") and not kreuzung.tor_gesperrt("waldlichtung"), "Alle vier Kreuzungs-Tore sind offen")
+		_pruefe(kreuzung.panel_ist_offen() == false and not kreuzung.run_laeuft(), "Kreuzung: keine Panels offen, kein Run aktiv")
+		var bruecke: Sprite2D = null
+		for s: Sprite2D in kreuzung.statische_deko_knoten():
+			if str(s.get_meta("grafik_pfad", "")).ends_with("deko/bruecke.png"):
+				bruecke = s
+		_pruefe(bruecke != null, "Brücke (deko/bruecke.png) steht auf der Kreuzung")
+		if bruecke != null:
+			_pruefe(bruecke.position.distance_to(Vector2(1190, 700)) <= 0.01, "Brücke bei (1190, 700): ist %s" % str(bruecke.position))
+			_pruefe(bruecke.texture != null and bruecke.texture.get_size().distance_to(Vector2(260, 200)) <= 0.01, "Brücken-PNG 260×200 geladen")
+		_pruefe(kreuzung.statische_deko_knoten().size() == 16, "Kreuzung hat 16 Deko-Objekte (Brücke, 9 Tannen, 2 Bäume, 4 Büsche; ist %d)" % kreuzung.statische_deko_knoten().size())
+		_maus_tippen(kreuzung, Vector2(1190, 620))
+		_pruefe(not kreuzung.dialog_ist_offen() and gs.aktuelles_gebiet() == "kreuzung", "Brücke ist reine Deko (kein Dialog, kein Wechsel)")
 		_maus_tippen(kreuzung, Vector2(900, 30))
-		_pruefe(kreuzung.dialog_ist_offen(), "Nordpfad (leeres Ziel) öffnet Hinweis-Dialog an der Kreuzung")
-		if kreuzung.dialog_ist_offen():
-			kreuzung.dialog_schliessen()
-		_maus_tippen(kreuzung, Vector2(90, 550))
-		_pruefe(gs.aktuelles_gebiet() == "hof", "Kreuzung → Hof klappt (ist: %s)" % gs.aktuelles_gebiet())
+		_pruefe(gs.aktuelles_gebiet() == "nordpfad", "Kreuzung → Nordpfad klappt (ist: %s)" % gs.aktuelles_gebiet())
 		await _layout_freigeben(kreuzung)
+	var nordpfad: Node2D = await _layout_laden("nordpfad")
+	if nordpfad != null:
+		_pruefe(nordpfad.gebiet_groesse().distance_to(Vector2(1920, 1080)) <= 0.01, "Nordpfad ist 1920×1080")
+		_pruefe(nordpfad.gebaeude_anzahl() == 0, "Nordpfad hat keine Standard-Gebäude (nur Deko; ist %d)" % nordpfad.gebaeude_anzahl())
+		_pruefe(nordpfad.statische_deko_knoten().size() == 13, "Nordpfad hat 13 Deko-Objekte (ist %d)" % nordpfad.statische_deko_knoten().size())
+		_pruefe(nordpfad.aktionen().size() == 1, "Nordpfad hat genau eine Aktion (Platzhalter-Schild; ist %d)" % nordpfad.aktionen().size())
+		if nordpfad.aktionen().size() == 1:
+			var akt: Dictionary = nordpfad.aktionen()[0]
+			_pruefe(str(akt.get("titel", "")) == "Nordpfad", "Nordpfad-Schild heißt 'Nordpfad' (ist '%s')" % str(akt.get("titel", "")))
+			_pruefe(str(akt.get("text", "")) == NORDPFAD_TEXT_SOLL, "Nordpfad-Schild nutzt den Platzhalter-Text")
+			var schild: Sprite2D = akt.get("knoten") as Sprite2D
+			_pruefe(schild != null and schild.position.distance_to(Vector2(520, 430)) <= 0.01, "Nordpfad-Schild steht bei (520, 430)")
+		_maus_tippen(nordpfad, Vector2(520, 370))
+		_pruefe(nordpfad.dialog_ist_offen() and nordpfad.dialog_text() == NORDPFAD_TEXT_SOLL, "Nordpfad-Schild zeigt den Platzhalter-Dialog (ist '%s')" % nordpfad.dialog_text())
+		if nordpfad.dialog_ist_offen():
+			nordpfad.dialog_schliessen()
+		_maus_tippen(nordpfad, Vector2(900, 960))
+		_pruefe(gs.aktuelles_gebiet() == "kreuzung", "Nordpfad → Kreuzung klappt (ist: %s)" % gs.aktuelles_gebiet())
+		await _layout_freigeben(nordpfad)
 	gs.gebiet_wechseln("sackgasse")
 	var sackgasse: Node2D = await _layout_laden("sackgasse")
 	if sackgasse != null:
-		_pruefe(sackgasse.gebaeude_anzahl() == 3, "Waldlager hat 3 Arbeitsorte (ist %d)" % sackgasse.gebaeude_anzahl())
-		_pruefe(gs.gebaeude_position("holzfaellerlager_1").distance_to(Vector2(1400, 330)) <= 0.01, "Holzfällerlager bei (1400, 330)")
-		_pruefe(gs.gebaeude_position("erzmine_1").distance_to(Vector2(980, 600)) <= 0.01, "Erzmine bei (980, 600)")
-		_pruefe(gs.gebaeude_position("steinbruch_1").distance_to(Vector2(560, 860)) <= 0.01, "Steinbruch bei (560, 860)")
-		_maus_tippen(sackgasse, Vector2(1400, 200))
-		_pruefe(sackgasse.dialog_ist_offen(), "Tippen auf das Holzfällerlager öffnet Dialog")
-		if sackgasse.dialog_ist_offen():
-			sackgasse.dialog_schliessen()
-		_maus_tippen(sackgasse, Vector2(1760, 45))
-		_pruefe(gs.aktuelles_gebiet() == "kreuzung", "Waldlager → Kreuzung klappt (ist: %s)" % gs.aktuelles_gebiet())
+		_pruefe(sackgasse.gebaeude_anzahl() == 3, "Ressourcenlager hat 3 Sammel-Spots (ist %d)" % sackgasse.gebaeude_anzahl())
+		_pruefe(_standard_positionen_stimmen(sackgasse, SACKGASSE_SPOTS), "Sammel-Spots stehen laut Topologie (Holzfällerlager links, Erzmine oben, Steinbruch unten rechts)")
+		_pruefe(gs.gebaeude_position("holzfaellerlager_1").distance_to(Vector2(420, 560)) <= 0.01, "Holzfällerlager bei (420, 560)")
+		_pruefe(gs.gebaeude_position("erzmine_1").distance_to(Vector2(1120, 270)) <= 0.01, "Erzmine bei (1120, 270)")
+		_pruefe(gs.gebaeude_position("steinbruch_1").distance_to(Vector2(1560, 880)) <= 0.01, "Steinbruch bei (1560, 880)")
+		_pruefe(sackgasse.statische_deko_knoten().size() == 9, "Ressourcenlager hat 9 Deko-Objekte (ist %d)" % sackgasse.statische_deko_knoten().size())
+		_pruefe(sackgasse.tor_knoten("kreuzung") != null and sackgasse.tor_knoten("kreuzung").position.distance_to(Vector2(1790, 70)) <= 0.01, "Ausgang Kreuzung bei (1790, 70)")
+		for spot: String in ["holzfaellerlager", "erzmine", "steinbruch"]:
+			var lab: Variant = sackgasse.spot_labels().get(spot)
+			_pruefe(lab is Label and (lab as Label).text == "0/2 Tiere", "Spot-Label %s zeigt '0/2 Tiere' (ist '%s')" % [spot, (lab as Label).text if lab is Label else "keins"])
+		_maus_tippen(sackgasse, Vector2(420, 450))
+		_pruefe(sackgasse.sammel_panel() != null and bool(sackgasse.sammel_panel().call("ist_offen")), "Tippen auf das Holzfällerlager öffnet das Sammel-Panel")
+		sackgasse.sammel_panel().call("schliessen")
+		_maus_tippen(sackgasse, Vector2(1790, 45))
+		_pruefe(gs.aktuelles_gebiet() == "kreuzung", "Ressourcenlager → Kreuzung klappt (ist: %s)" % gs.aktuelles_gebiet())
 		await _layout_freigeben(sackgasse)
 	gs.gebiet_wechseln("waldlichtung")
 	var waldlichtung: Node2D = await _layout_laden("waldlichtung")
 	if waldlichtung != null:
-		_pruefe(gs.gebaeude_position("runstein_1").distance_to(Vector2(800, 620)) <= 0.01, "Runstein bei (800, 620)")
-		_maus_tippen(waldlichtung, Vector2(800, 560))
-		_pruefe(waldlichtung.dialog_ist_offen(), "Tippen auf den Runstein öffnet Dialog")
-		if waldlichtung.dialog_ist_offen():
-			waldlichtung.dialog_schliessen()
+		_pruefe(waldlichtung.gebaeude_anzahl() == 3, "Waldlichtung hat Lagerfeuer + 2 Schilder (ist %d)" % waldlichtung.gebaeude_anzahl())
+		_pruefe(_standard_positionen_stimmen(waldlichtung, WALDLICHTUNG_STANDARD), "Lagerfeuer (800,560), Guide-Schild (560,640), Run-Schild (1040,640) stehen laut Topologie")
+		_pruefe(gs.gebaeude_position("lagerfeuer_1").distance_to(Vector2(800, 560)) <= 0.01, "Lagerfeuer bei (800, 560)")
+		_pruefe(gs.gebaeude_position("schild_guide_1").distance_to(Vector2(560, 640)) <= 0.01, "Guide-Schild bei (560, 640)")
+		_pruefe(gs.gebaeude_position("schild_run_1").distance_to(Vector2(1040, 640)) <= 0.01, "Run-Schild bei (1040, 640)")
+		_pruefe(_zaehle_typ(waldlichtung, "runstein") == 0 and not _enthaelt_grafik(waldlichtung, "runstein"), "Runstein wird in der Waldlichtung nicht mehr platziert")
+		_pruefe(waldlichtung.statische_deko_knoten().size() == 8, "Waldlichtung hat 8 Deko-Objekte (ist %d)" % waldlichtung.statische_deko_knoten().size())
 		await _layout_freigeben(waldlichtung)
+
+	# --- 8. Runde 4: Guide-Panel, Run-Setup, 4:00-Run, Run-Sperre, Sammel-Panel ---
+	gs.neues_spiel()
+	for start_tier: String in ["katze", "ziege", "ente"]:
+		gs.tier_hinzufuegen(start_tier)
+	gs.gebiet_wechseln("waldlichtung")
+	var wl2: Node2D = await _layout_laden("waldlichtung")
+	if wl2 != null:
+		var gp: Node = wl2.guide_panel()
+		var rs: Node = wl2.run_setup_panel()
+		var rp: Node = wl2.run_panel()
+		_pruefe(gp != null and rs != null and rp != null, "Guide-, Run-Setup- und Run-Panel sind angelegt")
+		# Guide-Schild
+		_maus_tippen(wl2, Vector2(560, 540))
+		_pruefe(gp != null and bool(gp.call("ist_offen")), "Tippen auf das Guide-Schild öffnet das Guide-Panel")
+		_pruefe(wl2.panel_ist_offen(), "Layout meldet offenes Panel (modal)")
+		if gp != null:
+			var zeilen: Array = gp.call("text_zeilen")
+			_pruefe(zeilen.size() >= 2 and zeilen.size() <= 5, "Guide: max. 4 Mechanik-Zeilen + 1 Fortschrittszeile (ist %d)" % zeilen.size())
+			_pruefe(str(zeilen[zeilen.size() - 1]).contains("Gebiete 2/9"), "Guide-Fortschritt zeigt 'Gebiete 2/9' (Hof + Waldlichtung; ist '%s')" % str(zeilen[zeilen.size() - 1]))
+			_pruefe(str(zeilen[zeilen.size() - 1]).contains("Runs 0"), "Guide-Fortschritt zeigt 'Runs 0'")
+			_maus_tippen(wl2, Vector2(800, 480))
+			_pruefe(bool(gp.call("ist_offen")) and not wl2.dialog_ist_offen(), "Offenes Panel blockiert Taps auf die Welt")
+			gp.call("schliessen")
+			_pruefe(not bool(gp.call("ist_offen")) and not wl2.panel_ist_offen(), "Guide-Panel lässt sich schließen")
+		# Lagerfeuer
+		_maus_tippen(wl2, Vector2(800, 480))
+		_pruefe(wl2.dialog_ist_offen() and wl2.dialog_text() == LAGERFEUER_TEXT_SOLL, "Lagerfeuer zeigt den kurzen Hinweis (ist '%s')" % wl2.dialog_text())
+		if wl2.dialog_ist_offen():
+			wl2.dialog_schliessen()
+		# Run-Schild → Setup
+		_maus_tippen(wl2, Vector2(1040, 540))
+		_pruefe(rs != null and bool(rs.call("ist_offen")), "Tippen auf das Run-Schild öffnet das Run-Setup")
+		if rs != null and rp != null:
+			_pruefe((rs.call("gewaehlte_tiere") as Array).size() == 3, "Run-Setup wählt das Starttrio vor (ist %d)" % (rs.call("gewaehlte_tiere") as Array).size())
+			_pruefe(str(rs.call("gewaehltes_gebiet")) == "waldlichtung", "Run-Gebiet ist standardmäßig Waldlichtung (ist '%s')" % str(rs.call("gewaehltes_gebiet")))
+			_pruefe(bool(rs.call("gebiet_waehlen", "kreuzung")) and str(rs.call("gewaehltes_gebiet")) == "kreuzung", "Gebietswahl wechselt zur Kreuzung")
+			_pruefe(not bool(rs.call("gebiet_waehlen", "hof")), "Gebiet außerhalb der Run-Liste wird abgelehnt")
+			_pruefe(bool(rs.call("gebiet_waehlen", "waldlichtung")), "Gebietswahl zurück zur Waldlichtung")
+			# Weitere Tiere für die 5er-Grenze aus data/tiere.json holen und anlegen.
+			var weitere: Array[String] = []
+			for eintrag: Variant in Datenlader.liste("tiere", "tiere"):
+				if typeof(eintrag) != TYPE_DICTIONARY:
+					continue
+				var tier_id: String = str((eintrag as Dictionary).get("id", ""))
+				if tier_id == "" or gs.tier_besitzen(tier_id) or weitere.has(tier_id):
+					continue
+				weitere.append(tier_id)
+				if weitere.size() >= 3:
+					break
+			_pruefe(weitere.size() >= 3, "data/tiere.json liefert genug weitere Tierarten für die 5er-Grenze")
+			for tier_id: String in weitere:
+				gs.tier_hinzufuegen(tier_id)
+			if weitere.size() >= 3:
+				_pruefe(bool(rs.call("tiere_umschalten", weitere[0])), "4. Tier ist wählbar")
+				_pruefe(bool(rs.call("tiere_umschalten", weitere[1])), "5. Tier ist wählbar")
+				_pruefe(not bool(rs.call("tiere_umschalten", weitere[2])), "6. Tier wird abgelehnt (max. 5)")
+				_pruefe((rs.call("gewaehlte_tiere") as Array).size() == 5, "Run-Auswahl bleibt bei 5 Tieren (ist %d)" % (rs.call("gewaehlte_tiere") as Array).size())
+			# Run starten
+			_pruefe(bool(rs.call("run_starten")), "Run startet aus dem Setup")
+			_pruefe(bool(rp.call("ist_offen")) and not bool(rs.call("ist_offen")), "Run-Panel offen, Setup geschlossen")
+			_pruefe(str(rp.call("timer_text")) == "4:00", "Run-Timer startet bei 4:00 (ist '%s')" % str(rp.call("timer_text")))
+			_pruefe(int(rp.call("runde")) == 1, "Run startet in Runde 1 (ist %d)" % int(rp.call("runde")))
+			_pruefe(not bool(rp.call("ist_beendet")), "Run läuft nach dem Start")
+			_pruefe(str(rp.call("ergebnis_text")) == "", "Vor dem Ende gibt es keinen Ergebnistext")
+			_pruefe(wl2.run_laeuft(), "Layout erkennt laufenden Run")
+			# Kein Gebietswechsel mitten im Run: Tor zeigt Hinweis.
+			var ausgang_kreuzung: Dictionary = _ausgang_finden(wl2.ausgaenge(), "kreuzung")
+			wl2._tor_getippt(ausgang_kreuzung)
+			_pruefe(gs.aktuelles_gebiet() == "waldlichtung", "Während des Runs wechselt kein Tor das Gebiet")
+			_pruefe(wl2.dialog_ist_offen() and wl2.dialog_titel() == "Run läuft", "Tor während des Runs zeigt den Hinweis 'Run läuft' (ist '%s')" % wl2.dialog_titel())
+			if wl2.dialog_ist_offen():
+				wl2.dialog_schliessen()
+			# Run in 1-s-Schritten bis zum Ende durchrechnen (4:00 = 240 s).
+			var schritte: int = 0
+			while not bool(rp.call("ist_beendet")) and schritte < 300:
+				rp.call("fortschritt", 1.0)
+				schritte += 1
+			_pruefe(bool(rp.call("ist_beendet")), "Run endet innerhalb von 300 s (Schritte: %d)" % schritte)
+			_pruefe(schritte <= 240, "Run endet spätestens nach 4 Minuten (ist %d s)" % schritte)
+			_pruefe(str(rp.call("ergebnis_text")).length() > 0, "Ergebnistext erscheint nach dem Run")
+			var runs_stand: Dictionary = gs.runs_daten()
+			_pruefe(int(runs_stand.get("gesamt", 0)) == 1, "Beendeter Run wird in GameState.runs eingetragen (ist %d)" % int(runs_stand.get("gesamt", 0)))
+			_pruefe(int(runs_stand.get("beste_punkte", 0)) > 0, "Run liefert Punkte (beste: %d)" % int(runs_stand.get("beste_punkte", 0)))
+			rp.call("schliessen")
+			_pruefe(not bool(rp.call("ist_offen")) and not wl2.panel_ist_offen() and not wl2.run_laeuft(), "Run-Panel schließt nach dem Ende")
+		await _layout_freigeben(wl2)
+
+	# --- 8b. Sammel-Panel im Ressourcenlager ---
+	gs.neues_spiel()
+	for start_tier: String in ["katze", "ziege", "ente"]:
+		gs.tier_hinzufuegen(start_tier)
+	gs.gebiet_wechseln("sackgasse")
+	var sl: Node2D = await _layout_laden("sackgasse")
+	if sl != null:
+		var sp: Node = sl.sammel_panel()
+		_pruefe(sp != null and not bool(sp.call("ist_offen")), "Sammel-Panel vorhanden und zu")
+		if sp != null:
+			_maus_tippen(sl, Vector2(420, 450))
+			_pruefe(bool(sp.call("ist_offen")), "Tippen auf das Holzfällerlager öffnet das Sammel-Panel")
+			_pruefe(str(sp.call("spot_id")) == "holzfaellerlager", "Sammel-Panel kennt den Spot 'holzfaellerlager' (ist '%s')" % str(sp.call("spot_id")))
+			_pruefe(str(sp.call("ertrag_text")).contains("0 Tiere") and str(sp.call("ertrag_text")).contains("/min Holz"), "Ertragszeile bei 0 Tieren: '%s'" % str(sp.call("ertrag_text")))
+			_pruefe(bool(sp.call("tier_umschalten", "katze")), "Katze sammelt am Holzfällerlager")
+			_pruefe(bool(sp.call("tier_umschalten", "ziege")), "Ziege sammelt am Holzfällerlager")
+			_pruefe(not bool(sp.call("tier_umschalten", "ente")), "Drittes Tier am selben Spot wird abgelehnt")
+			_pruefe((gs.sammelplatz_tiere("holzfaellerlager") as Array).size() == 2, "Max. 2 Tiere je Spot")
+			_pruefe(str(sp.call("ertrag_text")) == "2 Tiere · +4,0/min Holz", "Ertrag Holzfällerlager: '%s' (soll '2 Tiere · +4,0/min Holz')" % str(sp.call("ertrag_text")))
+			var label: Variant = sl.spot_labels().get("holzfaellerlager")
+			_pruefe(label is Label and (label as Label).text == "2/2 Tiere", "In-World-Zeile Holzfällerlager zeigt '2/2 Tiere' (ist '%s')" % ((label as Label).text if label is Label else "keins"))
+			sp.call("schliessen")
+			_pruefe(not bool(sp.call("ist_offen")) and str(sp.call("spot_id")) == "", "Sammel-Panel schließt")
+			# Tier wechselt den Spot: Erzmine
+			_maus_tippen(sl, Vector2(1120, 150))
+			_pruefe(bool(sp.call("ist_offen")) and str(sp.call("spot_id")) == "erzmine", "Erzmine öffnet das Sammel-Panel")
+			_pruefe(bool(sp.call("tier_umschalten", "katze")), "Katze wechselt zur Erzmine")
+			_pruefe(not (gs.sammelplatz_tiere("holzfaellerlager") as Array).has("katze"), "Katze sammelt nur an einem Ort (Holzfällerlager entfernt)")
+			_pruefe(bool(sp.call("tier_umschalten", "ziege")), "Ziege wechselt zur Erzmine")
+			_pruefe(not bool(sp.call("tier_umschalten", "ente")), "Drittes Tier an der Erzmine abgelehnt")
+			_pruefe(str(sp.call("ertrag_text")) == "2 Tiere · +3,0/min Erz", "Ertrag Erzmine: '%s' (soll '2 Tiere · +3,0/min Erz')" % str(sp.call("ertrag_text")))
+			sp.call("schliessen")
+			var label_h: Variant = sl.spot_labels().get("holzfaellerlager")
+			_pruefe(label_h is Label and (label_h as Label).text == "0/2 Tiere", "Label Holzfällerlager aktualisiert auf '0/2 Tiere' (ist '%s')" % ((label_h as Label).text if label_h is Label else "keins"))
+			var label_m: Variant = sl.spot_labels().get("erzmine")
+			_pruefe(label_m is Label and (label_m as Label).text == "2/2 Tiere", "Label Erzmine zeigt '2/2 Tiere' (ist '%s')" % ((label_m as Label).text if label_m is Label else "keins"))
+		await _layout_freigeben(sl)
 
 
 # --- Hilfsfunktionen --------------------------------------------------------

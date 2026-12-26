@@ -1,13 +1,17 @@
 # Platzhalter-Grafiken (1:1 überschreibbar)
 
-Stand: 26.12.2026 (Runde 3: Stadt 3200×1800, Waldsee 2400×1400, Westland neu) · Agent 2 · erzeugt mit
-`tools/platzhalter_erzeugen.gd` (Godot headless, ~8 s, 48 PNGs + Referenzbild).
+Stand: 26.12.2026 (Runde 4: Kreuzung neu, Waldlichtung in Dämmerung, Nordpfad, Ressourcenlager-Weg) · Agent 2 · erzeugt mit
+`tools/platzhalter_erzeugen.gd` (Godot headless, ~9 s, 53 PNGs + Referenzbild).
 
-**Neu in Runde 3:** `hintergrund/stadt.png` (3200 × 1800, gewundener Nordweg), `hintergrund/waldsee.png` (2400 × 1400,
-großer See, Teich, Fluss nach Südwesten), `hintergrund/westland.png` (1920 × 1080, offene Wiese) sowie die Deko-Dateien
-`deko/tanne.png`, `deko/kolosseum_fern.png`, `deko/wachen_gekreuzt.png` und `deko/angelplatz.png`.
-**Waldsee:** Dort gibt es **keinen Brunnen** – der Angelplatz (`deko/angelplatz.png`) ersetzt ihn. `deko/brunnen.png`
-bleibt nur als Hof-Deko erhalten.
+**Neu in Runde 4:** `hintergrund/nordpfad.png` (1920 × 1080, Waldweg von Süden im Bogen zur Lichtung); überarbeitete
+Hintergründe `hintergrund/kreuzung.png` (kleiner Fluss x 1100..1280, Brückendeck x 1060..1320 / y 500..700, vier Wege),
+`hintergrund/waldlichtung.png` (Abendhimmel-Band y 0..260 mit Sonne, Mond, Sternen) und `hintergrund/sackgasse.png`
+(Diagonalweg von der Nordkante x ≈ 1745..1905 nach Südwesten); neue Deko-Dateien `deko/bruecke.png`,
+`deko/lagerfeuer.png`, `deko/schild_guide.png`, `deko/schild_run.png`. `deko/runstein.png` bleibt erhalten, wird aber
+nicht mehr in der Waldlichtung platziert.
+**Himmelband-Ausnahme:** Nur die Waldlichtung hat oben ein Himmelband (y 0..260) statt reiner Top-Down-Fläche.
+**Waldsee (Runde 3):** Dort gibt es **keinen Brunnen** – der Angelplatz (`deko/angelplatz.png`) ersetzt ihn.
+`deko/brunnen.png` bleibt nur als Hof-Deko erhalten.
 Alle Dateien liegen unter `assets/art/`. Der Nutzer kann **jede Datei einzeln ersetzen**:
 **gleicher Name, gleiche Pixelgröße, gleicher Anker.** Danach `godot --headless --path . --import` laufen lassen.
 
@@ -36,9 +40,10 @@ Alle Dateien liegen unter `assets/art/`. Der Nutzer kann **jede Datei einzeln er
 | `hintergrund/kolosseum.png` | 1600 × 1000 | Sandboden, Südtor-Weg (x 720..880), Fahnen |
 | `hintergrund/waldsee.png` | 2400 × 1400 | Waldboden; großer See (Mitte 1020, 860, rx 590, ry 310), Teich (Mitte 1970, 940), Fluss nach Südwesten (180 → 340 px), Nordost-Weg (geschwungen, 160 px, [2160,40] → [1470,640]); **kein Brunnen** |
 | `hintergrund/westland.png` | 1920 × 1080 | Offene Wiese, sanfte Hügel am Horizont, Weg von Osten (y 1000..1160) mit runder Endung bei [980, 1080] |
-| `hintergrund/kreuzung.png` | 1920 × 1080 | Fluss (x 1040..1300), Brücke (y 500..700), Wege West/Ost/Nord/Süd |
-| `hintergrund/sackgasse.png` | 1920 × 1080 | Waldboden, Diagonalweg Nordosten → Südwesten (160 breit) |
-| `hintergrund/waldlichtung.png` | 1600 × 1000 | Dämmerungswiese, Westweg (y 740..900), warme Lichtpunkte |
+| `hintergrund/kreuzung.png` | 1920 × 1080 | Wald-Kreuzung: kleiner Fluss (x 1100..1280, 180 px), Brückendeck (x 1060..1320, y 500..700), Wege West/Ost (y 500..700), Nord/Süd (x 820..980) |
+| `hintergrund/sackgasse.png` | 1920 × 1080 | Waldboden, Diagonalweg 160 px, erreicht die Nordkante bei x ≈ 1745..1905, dann nach Südwesten |
+| `hintergrund/waldlichtung.png` | 1600 × 1000 | **Abendhimmel-Band y 0..260** (Sonne halb am Horizont links, Mond dominant [1120,100], Sterne), dunkle Waldsilhouette, gedämpfte Wiese, Westweg (y 740..900), warme Lichtpunkte |
+| `hintergrund/nordpfad.png` | 1920 × 1080 | Waldboden, Weg 160 px von Süden (x 820..980) im Bogen nach Nordwesten zur kleinen Lichtung [560, 380] |
 
 ### Gebäude (Anker unten mittig, transparent)
 
@@ -71,7 +76,11 @@ Alle Dateien liegen unter `assets/art/`. Der Nutzer kann **jede Datei einzeln er
 | `deko/wachen_gekreuzt.png` | 240 × 190 | Zwei Speer-Wachen mit **deutlich gekreuzten Speeren** (X) und Schilden – Blockade des Stadt-Nordwegs |
 | `deko/angelplatz.png` | 140 × 80 | Angelplatz am Seeufer (kleiner Holzsteg mit Angelrute, keine Brunnenform) |
 | `deko/speerwache.png` | 110 × 180 | Speer-Wache (Wache mit Speer und Schild) |
-| `deko/runstein.png` | 160 × 140 | Runstein mit leuchtenden Runen |
+| `deko/runstein.png` | 160 × 140 | Runstein mit leuchtenden Runen (Runde 4: nicht mehr platziert) |
+| `deko/bruecke.png` | **260 × 200** | Begehbare Holzbrücke: Planken, Geländer oben/unten, Pfosten; Fußpunkt unten mittig ([1190, 700]) |
+| `deko/lagerfeuer.png` | **140 × 120** | Lagerfeuer: Steinring, gekreuzte Scheite, Flamme, Funken, warmes Glühen |
+| `deko/schild_guide.png` | **150 × 170** | Schild „Guide“: Holzschild mit Stern und offenem Buch |
+| `deko/schild_run.png` | **150 × 170** | Schild „Run“: Holzschild mit zwei gekreuzten Klingen |
 | `deko/tor.png` | 160 × 120 | Tor / Wegweiser für Gebietsausgänge |
 | `hof/zaun_segment.png` | 192 × 96 | Zaunsegment, **halbtransparent (Alpha ≤ 0,55, aktuell 0,502)**, kachelbar alle 192 px |
 

@@ -13,15 +13,23 @@ extends Node2D
 ##   - Eingabe: Maus + Touch (Ziehen von Gebäuden/Wegen, Tippen auf Tore/Aktionen/Truck)
 ##   - F150: Tipp startet die Fahrt (Tween + Motorsound-Synthese), danach Gebietswechsel
 ##
+## Runde 4: Kreuzung mit Fluss/Brücke, Nordpfad, Waldlichtung (Dämmerung, Lagerfeuer, 2 Schilder, Run-Panels),
+## Ressourcenlager (3 Sammel-Spots, Panel). Panels liegen in scenes/ui/ (Schnittstelle docs/schnittstellen_runs.md 4).
+## Ressourcenlager (sackgasse): Norden = oben (kleineres y); Weg NO→SW von der Kreuzung.
+##
 ## Startargumente von Main: --gebiet=<id>, --screenshot=<pfad> --frames=N.
 ## Zusatz für Vorschau: --kamera=x,y (setzt den Kamera-Fokus dieses Gebiets).
 
 const PlatzhalterDialog = preload("res://scenes/world/platzhalter_dialog.gd")
 const Motorsound = preload("res://scenes/world/motorsound.gd")
+## Runde 4: Panel-Skripte (Schnittstelle docs/schnittstellen_runs.md 4).
+const GuidePanelSkript = preload("res://scenes/ui/guide_panel.gd")
+const RunSetupPanelSkript = preload("res://scenes/ui/run_setup_panel.gd")
+const RunPanelSkript = preload("res://scenes/ui/run_panel.gd")
+const SammelPanelSkript = preload("res://scenes/ui/sammel_panel.gd")
 
 const TIER_VERWALTUNG_SZENE: String = "res://scenes/animals/tier_verwaltung.tscn"
-## Version der Welt-Topologie. Ältere Spielstände (alte Hoffläche/Stadt) werden einmalig neu gesetzt.
-const WELT_VERSION: int = 3
+const WELT_VERSION: int = 4
 
 const SICHT_FALLBACK: Vector2 = Vector2(1280.0, 720.0)
 ## Ab dieser Bewegung (Bildschirmpixel) beginnt ein Ziehen; darunter gilt der Druck als Tipp.
@@ -67,6 +75,13 @@ const WACHEN_STADT_FREI: Array = [Vector2(1265.0, 430.0), Vector2(1555.0, 430.0)
 const WACHEN_FREI_GRUSS: String = "Die Wachen nicken dir zu. Der Weg zum Kolosseum ist frei."
 const HINWEIS_WALDESEE_SPERRE: String = "Die Wachen kreuzen die Speere. Erst den Waldsee im Süden erkunden."
 const HINTERGRUND_PFAD: String = "res://assets/art/hintergrund/%s.png"
+## Runde 4: kurze Hinweise (Waldlichtung/Nordpfad/Run) laut docs/welt_topologie.md 2.6–2.9.
+const LAGERFEUER_TEXT: String = "Lagerfeuer: Wärmt die Gruppe. Runs startest du am Schild ‚Run‘."
+const NORDPFAD_SCHILD_TEXT: String = "[PLATZHALTER] Nordpfad: Hier geht der Weg später weiter."
+const RUN_LAEUFT_TITEL: String = "Run läuft"
+const RUN_LAEUFT_HINWEIS: String = "Ein Run läuft noch. Gib auf oder warte, bis er endet."
+## Ressourcenlager: Norden = oben (kleineres y). Spots laut Topologie 2.7.
+const SPOT_LABEL_FALLBACK: Dictionary = {"holzfaellerlager": "Holzfällerlager", "erzmine": "Erzmine", "steinbruch": "Steinbruch"}
 
 ## Gebietsdaten laut docs/welt_topologie.md. Data/gebiete.json hat Vorrang, wenn sie die neue
 ## Topologie enthält (alle Ausgänge mit "anker"); sonst gilt dieser Fallback.
@@ -111,26 +126,34 @@ const GEBIETS_FALLBACK: Dictionary = {
 	"kreuzung": {
 		"name": "Kreuzung",
 		"groesse_px": [1920, 1080],
-		"kamera_start": [900, 600],
+		"kamera_start": [900, 560],
 		"ausgaenge": [
 			{"seite": "links", "ziel": "hof", "label": "Hof", "quest": "", "anker": [90, 600], "art": "tor", "hinweis": ""},
 			{"seite": "rechts", "ziel": "waldlichtung", "label": "Waldlichtung", "quest": "", "anker": [1830, 600], "art": "tor", "hinweis": ""},
-			{"seite": "unten", "ziel": "sackgasse", "label": "Waldlager", "quest": "", "anker": [900, 1010], "art": "tor", "hinweis": ""},
-			{"seite": "oben", "ziel": "", "label": "Nordpfad", "quest": "", "anker": [900, 70], "art": "tor", "hinweis": "Nordpfad: noch gesperrt (Platzhalter)."},
+			{"seite": "unten", "ziel": "sackgasse", "label": "Ressourcenlager", "quest": "", "anker": [900, 1010], "art": "tor", "hinweis": ""},
+			{"seite": "oben", "ziel": "nordpfad", "label": "Nordpfad", "quest": "", "anker": [900, 70], "art": "tor", "hinweis": ""},
+		],
+	},
+	"nordpfad": {
+		"name": "Nordpfad",
+		"groesse_px": [1920, 1080],
+		"kamera_start": [900, 600],
+		"ausgaenge": [
+			{"seite": "unten", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [900, 1010], "art": "tor", "hinweis": ""},
 		],
 	},
 	"sackgasse": {
-		"name": "Waldlager",
+		"name": "Ressourcenlager",
 		"groesse_px": [1920, 1080],
-		"kamera_start": [1100, 500],
+		"kamera_start": [1000, 540],
 		"ausgaenge": [
-			{"seite": "rechts", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [1760, 90], "art": "tor", "hinweis": ""},
+			{"seite": "rechts", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [1790, 70], "art": "tor", "hinweis": ""},
 		],
 	},
 	"waldlichtung": {
 		"name": "Waldlichtung",
 		"groesse_px": [1600, 1000],
-		"kamera_start": [800, 560],
+		"kamera_start": [800, 360],
 		"ausgaenge": [
 			{"seite": "links", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [90, 820], "art": "tor", "hinweis": ""},
 		],
@@ -170,6 +193,10 @@ const GEBAEUDE_FALLBACK: Dictionary = {
 	"kolosseum_fern": {"name": "Kolosseum (Fernblick)", "grafik": "res://assets/art/deko/kolosseum_fern.png", "platzierbar": false, "groesse": [320, 190]},
 	"wachen_gekreuzt": {"name": "Wachen", "grafik": "res://assets/art/deko/wachen_gekreuzt.png", "platzierbar": false, "groesse": [240, 190]},
 	"angelplatz": {"name": "Angelplatz", "grafik": "res://assets/art/deko/angelplatz.png", "platzierbar": false, "groesse": [140, 80]},
+	"bruecke": {"name": "Brücke", "grafik": "res://assets/art/deko/bruecke.png", "platzierbar": false, "groesse": [260, 200]},
+	"lagerfeuer": {"name": "Lagerfeuer", "grafik": "res://assets/art/deko/lagerfeuer.png", "platzierbar": false, "groesse": [140, 120]},
+	"schild_guide": {"name": "Guide", "grafik": "res://assets/art/deko/schild_guide.png", "platzierbar": false, "groesse": [150, 170]},
+	"schild_run": {"name": "Run", "grafik": "res://assets/art/deko/schild_run.png", "platzierbar": false, "groesse": [150, 170]},
 }
 
 ## Standard-Inhalte je Gebiet (Fußpunkte laut docs/welt_topologie.md 2.x), nur wenn die
@@ -204,12 +231,14 @@ const STANDARD_SETZEN: Dictionary = {
 		["kolosseum", 800.0, 560.0],
 	],
 	"sackgasse": [
-		["holzfaellerlager", 1400.0, 330.0],
-		["erzmine", 980.0, 600.0],
-		["steinbruch", 560.0, 860.0],
+		["holzfaellerlager", 420.0, 560.0],
+		["erzmine", 1120.0, 270.0],
+		["steinbruch", 1560.0, 880.0],
 	],
 	"waldlichtung": [
-		["runstein", 800.0, 620.0],
+		["lagerfeuer", 800.0, 560.0],
+		["schild_guide", 560.0, 640.0],
+		["schild_run", 1040.0, 640.0],
 	],
 	"waldsee": [
 		["tanne", 260.0, 360.0], ["tanne", 560.0, 250.0], ["tanne", 900.0, 180.0], ["tanne", 1240.0, 160.0],
@@ -232,6 +261,28 @@ const STATISCHE_DEKO: Dictionary = {
 	"stadt": [
 		["kolosseum_fern", 1740.0, 330.0],
 	],
+	"kreuzung": [
+		["bruecke", 1190.0, 700.0],
+		["tanne", 220.0, 200.0], ["tanne", 520.0, 170.0], ["tanne", 700.0, 150.0], ["tanne", 1420.0, 180.0],
+		["tanne", 1720.0, 200.0], ["tanne", 260.0, 900.0], ["tanne", 600.0, 930.0], ["tanne", 1420.0, 930.0],
+		["tanne", 1740.0, 880.0], ["baum", 260.0, 470.0], ["baum", 1660.0, 470.0],
+		["busch", 600.0, 780.0], ["busch", 1420.0, 780.0], ["busch", 1020.0, 880.0], ["busch", 1000.0, 300.0],
+	],
+	"nordpfad": [
+		["tanne", 200.0, 260.0], ["tanne", 460.0, 180.0], ["tanne", 1300.0, 220.0], ["tanne", 1600.0, 260.0],
+		["tanne", 1760.0, 520.0], ["tanne", 1400.0, 760.0], ["tanne", 160.0, 760.0], ["tanne", 420.0, 860.0],
+		["tanne", 1380.0, 900.0], ["baum", 1080.0, 420.0], ["baum", 1540.0, 620.0], ["busch", 640.0, 700.0],
+		["busch", 1120.0, 880.0],
+	],
+	"sackgasse": [
+		["tanne", 140.0, 280.0], ["tanne", 720.0, 220.0], ["tanne", 1760.0, 360.0], ["tanne", 240.0, 820.0],
+		["tanne", 1180.0, 720.0], ["baum", 1700.0, 640.0], ["busch", 700.0, 520.0], ["busch", 1300.0, 860.0],
+		["stein", 1000.0, 920.0],
+	],
+	"waldlichtung": [
+		["tanne", 260.0, 420.0], ["tanne", 1340.0, 420.0], ["tanne", 300.0, 760.0], ["tanne", 1280.0, 760.0],
+		["baum", 180.0, 300.0], ["baum", 1420.0, 300.0], ["busch", 1160.0, 880.0], ["busch", 480.0, 880.0],
+	],
 }
 
 ## Platzhalter-Texte für Stadt-Dienste und Aktionsorte.
@@ -243,8 +294,9 @@ const DIALOG_TEXTE: Dictionary = {
 	"holzfaellerlager": "[PLATZHALTER] Holzfällerlager: Arbeitsort für Holz. Tiere fällen hier später Stämme.",
 	"erzmine": "[PLATZHALTER] Erzmine: Arbeitsort für Erz. Tiere schürfen hier später Erz.",
 	"steinbruch": "[PLATZHALTER] Steinbruch: Arbeitsort für Stein. Tiere brechen hier später Steine.",
-	"runstein": "[PLATZHALTER] Start der Runs: Bis zu 5 Tiere, 3 Minuten Zeitlimit, Miniboss jede 5. Runde, Boss jede 10. Runde.",
+	"runstein": "[PLATZHALTER] Start der Runs: Bis zu 5 Tiere, 4 Minuten Zeitlimit, Miniboss jeder 5. Gegner, Boss jeder 10. Gegner.",
 	"angelplatz": "[PLATZHALTER] Angelplatz am See: Hier angelst du später. Beim Angeln sind Eier möglich.",
+	"lagerfeuer": LAGERFEUER_TEXT,
 }
 
 ## Gebiet-ID dieses Layouts (hof, stadt, kolosseum, waldsee, kreuzung, sackgasse, waldlichtung, westland).
@@ -283,6 +335,14 @@ var _fahrt_aktiv: bool = false
 
 var _dialog_ebene: CanvasLayer = null
 var _dialog: Control = null
+
+# Runde 4: Panels (Guide, Run-Setup, Run, Sammeln) und Spot-Beschriftungen.
+var _panel_ebene: CanvasLayer = null
+var _guide_panel: Node = null
+var _run_setup_panel: Node = null
+var _run_panel: Node = null
+var _sammel_panel: Node = null
+var _spot_labels: Dictionary = {}
 
 # Eingabe
 var _gedrueckt: bool = false
@@ -323,14 +383,17 @@ func _ready() -> void:
 	_zaun_bauen()
 	_statische_objekte_bauen()
 	_gebaeude_bauen()
+	_beschriftungen_anlegen()
 	_tore_bauen()
 	_wachen_bauen()
 	_truck_bauen()
 	_tier_verwaltung_anlegen()
+	_panels_anlegen()
 	_kamera_bauen()
 	_motorsound_bauen()
 	_wege_neu_laden()
 	EventBus.weg_geaendert.connect(_bei_weg_geaendert)
+	EventBus.sammelplaetze_geaendert.connect(_bei_sammelplaetze_geaendert)
 	_ankunft_behandeln()
 
 
@@ -340,7 +403,7 @@ func _gebiet_daten_laden() -> void:
 	var fb: Dictionary = GEBIETS_FALLBACK.get(gebiet_id, {})
 	_daten = fb.duplicate(true)
 	var eintrag: Dictionary = Datenlader.eintrag("gebiete", "gebiete", gebiet_id)
-	if not eintrag.is_empty() and _eintrag_ist_neue_topologie(eintrag):
+	if not eintrag.is_empty() and _eintrag_ist_neue_topologie(eintrag, fb):
 		_daten = eintrag.duplicate(true)
 	_groesse = _groesse_aus_wert(_daten.get("groesse_px", [1280, 720]), SICHT_FALLBACK)
 	_ausgaenge = []
@@ -353,12 +416,15 @@ func _gebiet_daten_laden() -> void:
 		_ausgaenge.append(ausgang)
 
 
-func _eintrag_ist_neue_topologie(eintrag: Dictionary) -> bool:
+## True, wenn data/gebiete.json denselben Ausgangs-Rahmen (Seiten + Ziele) hat wie der Fallback.
+## Ältere Daten (z. B. Kreuzung mit leerem Nordziel) werden ignoriert, damit das Layout zur Runde-4-Topologie passt.
+func _eintrag_ist_neue_topologie(eintrag: Dictionary, fb: Dictionary) -> bool:
 	var liste: Variant = eintrag.get("ausgaenge", null)
 	if typeof(liste) != TYPE_ARRAY or (liste as Array).is_empty():
 		return false
 	if typeof(eintrag.get("groesse_px")) != TYPE_ARRAY:
 		return false
+	var paare: Array[String] = []
 	for wert: Variant in liste as Array:
 		if typeof(wert) != TYPE_DICTIONARY:
 			return false
@@ -366,6 +432,16 @@ func _eintrag_ist_neue_topologie(eintrag: Dictionary) -> bool:
 		if not d.has("ziel"):
 			return false
 		if typeof(d.get("anker")) != TYPE_ARRAY or (d["anker"] as Array).size() < 2:
+			return false
+		paare.append("%s|%s" % [str(d.get("seite", "")), str(d.get("ziel", ""))])
+	var soll: Array[String] = []
+	for wert: Variant in fb.get("ausgaenge", []) as Array:
+		if typeof(wert) == TYPE_DICTIONARY:
+			soll.append("%s|%s" % [str((wert as Dictionary).get("seite", "")), str((wert as Dictionary).get("ziel", ""))])
+	if paare.size() != soll.size():
+		return false
+	for paar: String in soll:
+		if not paare.has(paar):
 			return false
 	return true
 
@@ -587,7 +663,7 @@ func _statische_objekte_bauen() -> void:
 			str(info["grafik"]),
 			_groesse_aus_wert(info.get("groesse"), Vector2(110.0, 180.0)),
 			Vector2(float(eintrag[1]), float(eintrag[2])),
-			"Deko_" + typ
+			_eindeutiger_weltname("Deko_" + typ)
 		)
 		_welt.add_child(s)
 		_statische_deko.append(s)
@@ -596,6 +672,21 @@ func _statische_objekte_bauen() -> void:
 		var s2: Sprite2D = _bild_knoten("res://assets/art/deko/angelplatz.png", Vector2(140.0, 80.0), Vector2(1120.0, 520.0), "Angelplatz")
 		_welt.add_child(s2)
 		_aktionen.append({"knoten": s2, "titel": "Angelplatz", "text": str(DIALOG_TEXTE.get("angelplatz", ""))})
+	if gebiet_id == "nordpfad":
+		# Platzhalter-Schild am Ende des Nordwegs (docs/welt_topologie.md 2.9).
+		var s3: Sprite2D = _bild_knoten(TOR_TEXTUR, Vector2(160.0, 120.0), Vector2(520.0, 430.0), "Schild_Nordpfad")
+		_welt.add_child(s3)
+		_aktionen.append({"knoten": s3, "titel": "Nordpfad", "text": NORDPFAD_SCHILD_TEXT})
+
+
+## Sprite-Name innerhalb der Welt eindeutig halten (z. B. Deko_tanne, Deko_tanne_2).
+func _eindeutiger_weltname(basis: String) -> String:
+	if _welt == null or _welt.get_node_or_null(NodePath(basis)) == null:
+		return basis
+	var nummer: int = 2
+	while _welt.get_node_or_null(NodePath("%s_%d" % [basis, nummer])) != null:
+		nummer += 1
+	return "%s_%d" % [basis, nummer]
 
 
 func _gebaeude_bauen() -> void:
@@ -617,14 +708,131 @@ func _gebaeude_bauen() -> void:
 			"Gebaeude_" + instanz_id
 		)
 		_welt.add_child(s)
+		# Runde 4: Aktionen je Typ (Sammel-Spot, Guide-Schild, Run-Schild, Lagerfeuer-Hinweis).
+		var aktion: String = ""
+		if typ == "lagerfeuer":
+			aktion = "hinweis"
+		elif typ == "schild_guide":
+			aktion = "guide"
+		elif typ == "schild_run":
+			aktion = "run"
+		var sammel_spot: String = typ if GameState.SAMMELPLAETZE.has(typ) else ""
+		var anzeige_name: String = str(info.get("name", typ))
+		if sammel_spot != "":
+			anzeige_name = str(SPOT_LABEL_FALLBACK.get(sammel_spot, anzeige_name))
+		var dialog_text: String = str(DIALOG_TEXTE.get(typ, ""))
+		if typ == "lagerfeuer":
+			dialog_text = LAGERFEUER_TEXT
 		_gebaeude.append({
 			"instanz_id": instanz_id,
 			"typ": typ,
 			"knoten": s,
 			"platzierbar": bool(info.get("platzierbar", false)) and gebiet_id == "hof",
-			"name": str(info.get("name", typ)),
-			"dialog": str(DIALOG_TEXTE.get(typ, "")),
+			"name": anzeige_name,
+			"dialog": dialog_text,
+			"aktion": aktion,
+			"sammel_spot": sammel_spot,
 		})
+
+
+## Runde 4: Beschriftungen der Gebäude mit Aktion (Sammel-Spots: Name + „x/2 Tiere“; Schilder: Guide/Run).
+## In-World-Text bleibt minimal (docs/welt_topologie.md 2.7/2.8).
+func _beschriftungen_anlegen() -> void:
+	_spot_labels.clear()
+	# Sichtbarer Kamerabereich beim Start: Spot-Beschriftungen nicht an den Bildrand schieben
+	# (z. B. Holzfällerlager links, Steinbruch rechts im Ressourcenlager).
+	var sicht: Vector2 = _sicht_groesse()
+	var kamera_mitte: Vector2 = _klemme_kamera(_kamera_start())
+	var sicht_links: float = kamera_mitte.x - sicht.x * 0.5
+	var sicht_rechts: float = kamera_mitte.x + sicht.x * 0.5
+	for geb: Dictionary in _gebaeude:
+		var knoten: Sprite2D = geb["knoten"] as Sprite2D
+		if knoten == null:
+			continue
+		var typ: String = str(geb.get("typ", ""))
+		var hoehe: float = _knoten_groesse(knoten).y
+		var name_text: String = str(geb.get("name", typ))
+		var sammel_spot: String = str(geb.get("sammel_spot", ""))
+		if sammel_spot != "":
+			var oben: float = knoten.position.y - hoehe - 66.0
+			var name_y: float = oben
+			var zahl_y: float = oben + 32.0
+			if oben < 8.0:
+				# Zu weit oben (z. B. Erzmine): Beschriftung unter den Fußpunkt legen.
+				name_y = knoten.position.y + 4.0
+				zahl_y = knoten.position.y + 36.0
+			var label_mitte_x: float = clampf(knoten.position.x, sicht_links + 170.0, sicht_rechts - 170.0)
+			_schild_anlegen(name_text, Vector2(label_mitte_x, name_y), 320.0)
+			var zahl_label: Label = _schild_anlegen("", Vector2(label_mitte_x, zahl_y), 320.0)
+			zahl_label.name = "Tierzahl_" + sammel_spot
+			zahl_label.add_theme_font_size_override("font_size", 18)
+			zahl_label.add_theme_color_override("font_color", Color("6b4f3a"))
+			zahl_label.add_theme_constant_override("outline_size", 6)
+			_spot_labels[sammel_spot] = zahl_label
+		elif typ == "schild_guide" or typ == "schild_run":
+			_schild_anlegen(name_text, Vector2(knoten.position.x, knoten.position.y - hoehe - 40.0), 220.0)
+	_spot_labels_aktualisieren()
+
+
+func _spot_labels_aktualisieren() -> void:
+	for spot: Variant in _spot_labels.keys():
+		var label: Variant = _spot_labels[spot]
+		if not (label is Label) or not is_instance_valid(label):
+			continue
+		var anzahl: int = GameState.sammelplatz_tiere(str(spot)).size()
+		(label as Label).text = "%d/%d Tiere" % [anzahl, GameState.SAMMEL_MAX_TIERE]
+
+
+func _bei_sammelplaetze_geaendert() -> void:
+	_spot_labels_aktualisieren()
+
+
+## Runde 4: Panels (über dem HUD) anlegen und untereinander verdrahten.
+func _panels_anlegen() -> void:
+	if _panel_ebene != null:
+		return
+	_panel_ebene = CanvasLayer.new()
+	_panel_ebene.name = "PanelEbene"
+	_panel_ebene.layer = 22
+	add_child(_panel_ebene)
+	_guide_panel = GuidePanelSkript.new()
+	_guide_panel.name = "GuidePanel"
+	_panel_ebene.add_child(_guide_panel)
+	_sammel_panel = SammelPanelSkript.new()
+	_sammel_panel.name = "SammelPanel"
+	_panel_ebene.add_child(_sammel_panel)
+	_run_panel = RunPanelSkript.new()
+	_run_panel.name = "RunPanel"
+	_panel_ebene.add_child(_run_panel)
+	_run_setup_panel = RunSetupPanelSkript.new()
+	_run_setup_panel.name = "RunSetupPanel"
+	_run_setup_panel.set("run_panel", _run_panel)
+	_panel_ebene.add_child(_run_setup_panel)
+	for panel: Variant in [_guide_panel, _sammel_panel, _run_panel, _run_setup_panel]:
+		if panel is Node:
+			(panel as Node).set("automatisch_speichern", automatisch_speichern)
+
+
+## True, wenn Guide-, Run-Setup-, Run- oder Sammel-Panel gerade offen ist.
+func panel_ist_offen() -> bool:
+	for panel: Variant in [_guide_panel, _run_setup_panel, _run_panel, _sammel_panel]:
+		if panel is Node and is_instance_valid(panel) and (panel as Node).has_method("ist_offen"):
+			if bool((panel as Node).call("ist_offen")):
+				return true
+	return false
+
+
+## True, solange ein Run läuft (Run-Panel offen und noch nicht beendet).
+func run_laeuft() -> bool:
+	return _run_panel != null and is_instance_valid(_run_panel) and bool(_run_panel.call("ist_offen")) and not bool(_run_panel.call("ist_beendet"))
+
+
+func _panel_offen() -> bool:
+	return panel_ist_offen()
+
+
+func _run_laeuft() -> bool:
+	return run_laeuft()
 
 
 func _tore_bauen() -> void:
@@ -1071,7 +1279,7 @@ func _truck_getroffen(welt: Vector2) -> bool:
 # --- Eingabe: Ablauf --------------------------------------------------------
 
 func _presse(screen_pos: Vector2) -> void:
-	if _fahrt_aktiv or dialog_ist_offen():
+	if _fahrt_aktiv or dialog_ist_offen() or _panel_offen():
 		return
 	_gedrueckt = true
 	_bewegt = false
@@ -1128,7 +1336,7 @@ func _presse(screen_pos: Vector2) -> void:
 			var knoten: Sprite2D = gebaeude["knoten"] as Sprite2D
 			_aktion = "gebaeude"
 			_gezogen_gebaeude = {"eintrag": gebaeude, "knoten": knoten, "versatz": knoten.position - welt}
-		elif str(gebaeude.get("dialog", "")) != "":
+		elif str(gebaeude.get("dialog", "")) != "" or str(gebaeude.get("aktion", "")) != "" or str(gebaeude.get("sammel_spot", "")) != "":
 			_aktion = "aktion_tipp"
 			_tipp_gebaeude = gebaeude
 		else:
@@ -1203,9 +1411,9 @@ func _loslassen(_screen_pos: Vector2) -> void:
 		"aktion_tipp":
 			if not _bewegt:
 				if not _tipp_gebaeude.is_empty():
-					_dialog_oeffnen(str(_tipp_gebaeude.get("name", "")), str(_tipp_gebaeude.get("dialog", "")))
+					_gebaeude_getippt(_tipp_gebaeude)
 				elif not _tipp_aktion.is_empty():
-					_dialog_oeffnen(str(_tipp_aktion.get("titel", "")), str(_tipp_aktion.get("text", "")))
+					_aktion_getippt(_tipp_aktion)
 		_:
 			pass
 	_aktion = ""
@@ -1243,8 +1451,42 @@ func _platzierung_klemmen(ziel: Vector2) -> Vector2:
 	return Vector2(clampf(ziel.x, 40.0, _groesse.x - 40.0), clampf(ziel.y, 80.0, _groesse.y - 40.0))
 
 
+## Tipp auf ein Gebäude mit Aktion: Sammel-Spot öffnet das Sammel-Panel, Guide-/Run-Schild das Jeweilige Panel,
+## Lagerfeuer und übrige Orte einen kurzen Dialog. Während eines laufenden Runs nur ein Hinweis.
+func _gebaeude_getippt(geb: Dictionary) -> void:
+	if _run_laeuft():
+		_dialog_oeffnen(RUN_LAEUFT_TITEL, RUN_LAEUFT_HINWEIS)
+		return
+	var sammel_spot: String = str(geb.get("sammel_spot", ""))
+	if sammel_spot != "":
+		if _sammel_panel != null and is_instance_valid(_sammel_panel):
+			_sammel_panel.call("oeffnen", sammel_spot)
+		return
+	var aktion: String = str(geb.get("aktion", ""))
+	if aktion == "guide":
+		if _guide_panel != null and is_instance_valid(_guide_panel):
+			_guide_panel.call("oeffnen")
+		return
+	if aktion == "run":
+		if _run_setup_panel != null and is_instance_valid(_run_setup_panel):
+			_run_setup_panel.call("oeffnen")
+		return
+	_dialog_oeffnen(str(geb.get("name", "")), str(geb.get("dialog", "")))
+
+
+func _aktion_getippt(aktion: Dictionary) -> void:
+	if _run_laeuft():
+		_dialog_oeffnen(RUN_LAEUFT_TITEL, RUN_LAEUFT_HINWEIS)
+		return
+	_dialog_oeffnen(str(aktion.get("titel", "")), str(aktion.get("text", "")))
+
+
 func _tor_getippt(ausgang: Dictionary) -> void:
 	if ausgang.is_empty():
+		return
+	if _run_laeuft():
+		# Kein Gebietswechsel mitten im Run (docs/schnittstellen_runs.md 4).
+		_dialog_oeffnen(RUN_LAEUFT_TITEL, RUN_LAEUFT_HINWEIS)
 		return
 	if _ausgang_gesperrt(ausgang):
 		# Gesperrtes Tor (z. B. Nordweg zum Kolosseum): nur kurzer Hinweis, kein Gebietswechsel.
@@ -1450,6 +1692,31 @@ func zaun_segmente() -> Array[Sprite2D]:
 
 func statische_deko_knoten() -> Array[Sprite2D]:
 	return _statische_deko
+
+
+func panel_ebene() -> CanvasLayer:
+	return _panel_ebene
+
+
+func guide_panel() -> Node:
+	return _guide_panel
+
+
+func run_setup_panel() -> Node:
+	return _run_setup_panel
+
+
+func run_panel() -> Node:
+	return _run_panel
+
+
+func sammel_panel() -> Node:
+	return _sammel_panel
+
+
+## Beschriftungs-Labels der Sammel-Spots: {spot_id: Label} (Text „x/2 Tiere“).
+func spot_labels() -> Dictionary:
+	return _spot_labels
 
 
 func aktionen() -> Array[Dictionary]:

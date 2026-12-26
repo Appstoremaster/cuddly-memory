@@ -7,8 +7,123 @@ mit Godot 4.8-stable; **kein** Android-Gerät und **kein** Emulator.
 Legende: **offen** = nicht vorhanden/nicht prüfbar · **teilweise** = nur ein Teil selbst geprüft ·
 **erledigt** = geprüft und in Ordnung (Einschränkungen stehen dabei).
 
-> **Hinweis (Runde 3, 26.12.2026):** Aktueller Stand ist **„Runde 3 – Stadt & angrenzende Gebiete“** direkt unten.
-> Die Abschnitte zu Runde 2 und zur Vektor-Runde (Runde 1) sind historisch.
+> **Hinweis (Runde 4, 26.12.2026):** Aktueller Stand ist **„Runde 4 – Östliche Route & Ressourcen-Endgebiet“** direkt unten.
+> Die Abschnitte zu Runde 3, Runde 2 und zur Vektor-Runde (Runde 1) sind historisch.
+
+## Runde 4 – Östliche Route & Ressourcen-Endgebiet (26.12.2026)
+
+Grundlage: Auftrag des Nutzers (Kreuzung mit kleinem Fluss und begehbarer Brücke, klare 3/4-Wege nach Norden,
+Süden, Osten; Waldlichtung in permanenter Dämmerung mit Lagerfeuer und zwei Schildern – Guide/Leaderboard kompakt,
+Run-Setup mit bis zu 5 Tieren + Gebietswahl – sowie startbarem Auto-Battler-Test-Run über **4 Minuten**;
+Ressourcenlager im Süden der Kreuzung als Endgebiet mit Wegführung Nordosten→Südwesten, drei Sammel-Spots
+[Holzfällerlager links, Erzmine, Steinbruch unten rechts], Tierauswahl je Spot und minimalem In-World-Text),
+`docs/welt_topologie.md` (Runde 4), `docs/schnittstellen_runs.md` und `docs/plan.md` Abschnitt 10.
+Dieser Abschnitt ist die **Gegenprüfung QA + Test-Suite** (Agent 6). Die **Gegenprüfung Combat/Idle**
+(4-Minuten-Timer, Tier-Auswahl 5 Stück, Ressourcen-Sammel-Logik) macht ein separater Prüf-Agent; ihr Ergebnis
+trägt der Lead in Punkt 7 nach. Alles lief auf Windows mit Godot 4.8-stable, headless; **kein** Android-Gerät,
+**kein** Emulator, keine Screenshots in diesem QA-Lauf.
+
+### Abnahmetabelle Runde 4
+
+| # | Kriterium | Stand | Nachweis / Befund |
+| --- | --- | --- | --- |
+| 1 | Kreuzung: kleiner Fluss, begehbare Brücke, klare 3/4-Wege nach N/S/O/W | **erledigt** (Daten, Tests, PNG-Sichtprüfung; Spieloptik nicht per Screenshot) | `data/gebiete.json`: `kreuzung` „Kreuzung“, Kamera [900, 560], **4 echte Ausgänge** (hof [90,600]/links, waldlichtung [1830,600]/rechts, sackgasse [900,1010]/unten „Ressourcenlager“, nordpfad [900,70]/oben „Nordpfad“), alle `art: tor`, keine Sperre, kein leerer Hinweis; Fallback in `gebiet_layout.gd`; `hintergrund/kreuzung.png` 1920×1080 (angesehen: Fluss x 1100..1280, Brückendeck x 1060..1320/y 500..700, West-/Ostweg y 500..700, Nord-/Südweg x 820..980); Brücke `deko/bruecke.png` 260×200 bei [1190, 700] (reine Deko, kein Dialog, keine Sperre); Welt-Prüfung 473/0. Pixelprobe Südweg s. u. |
+| 2 | Waldlichtung: permanente Dämmerung (Sonne noch am Horizont, Mond dominant, Sterne sichtbar) | **erledigt** (PNG-Sichtprüfung + Daten) | `hintergrund/waldlichtung.png` 1600×1000 (angesehen): Himmelband y 0..260 mit Indigo/Violett, **halbe Sonne links am Horizont** (~[300,250] mit Glühen), **Mond dominant** rechts oben (~[1120,100] mit Glühen/Kratern), **viele Sterne**, dunkle Waldsilhouette, gedämpfte blau-grüne Wiese, Weg Westen x 0..260/y 740..900; `data/gebiete.json` `besonderheiten: [start_run, daemmerung, lagerfeuer, schild_guide, schild_run]`, Beschreibung nennt Dämmerung, Mond, Sterne, 4:00 und 5 Tiere; Kamera **[800, 360]** (so ist das Himmelband y 0..260 im Spiel sichtbar; Screenshot des Leads 1280×720 angesehen: halbe Sonne links am Horizont, großer Mond rechts oben, Sterne, Waldsilhouette, Feuer, beide Schilder). |
+| 3 | Waldlichtung: Lagerfeuer + Schild 1 (Guide/Leaderboard, kompakt) + Schild 2 (Run-Setup bis 5 Tiere + Gebietswahl) | **erledigt** (Daten/Interaktion/Logik; Optik nicht per Screenshot geprüft) | Standard-Aufstellung `STANDARD_SETZEN`: `lagerfeuer` [800, 560] (Tipp = kurzer Hinweis), `schild_guide` [560, 640] „Guide“ → `GuidePanel` (Titel Guide & Fortschritt, max. 4 Mechanik-Zeilen + Fortschritt Gebiete x/9 · Tiere · Runs · bester Run), `schild_run` [1040, 640] „Run“ → `RunSetupPanel` (eigene Tiere, max. 5 – 6. Klick abgelehnt; 3 Gebiete aus `RunAutobattler.gebiete()`; Knopf „Run starten (4:00)“); **Runstein nicht mehr platziert** (Eintrag bleibt in `data/gebaeude.json`); Welt-Prüfung 473/0 (u. a. Guide-Panel, Lagerfeuer, 5er-Grenze, Label „x/2 Tiere“). |
+| 4 | Test-Run als Auto-Battler, 4 Minuten, bis zu 5 Tiere, Abweichung 3→4 Minuten in Plan & Tests | **erledigt** | `data/runs.json`: `dauer_sekunden 240`, `max_tiere 5`, `runden_sekunden 3.0`, `miniboss_alle 5`, `boss_alle 10`, 3 Run-Gebiete mit Faktoren; `data/kurven.json` `run.zeitlimit_sekunden 240`, `zeitlimit_erweiterbar_sekunden 0`; `RunAutobattler` Konstanten 240,0/5/3,0/5/10; `tests/test_runde4.gd`: 240 Takte à 1 s → nach 239 s läuft der Run, nach 240 s beendet mit Sieg (5er-Team), Runde 5 = Miniboss, Runde 10 = Boss, gleicher Seed → identisches Ergebnis (auch `tick(240)`), anderer Seed → anders, Beute/Punkte nur einmal und erst nach Ende, Aufgeben bucht einmal; 6 Tiere/Doppel/unbekannt/unbekanntes Gebiet abgelehnt; `format_zeit(240)="4:00"`; Abweichung 3→4 Minuten in `docs/plan.md` §10, `docs/design/progression.md`, `roadmap.md`, `docs/schnittstellen_runs.md` und `docs/welt_topologie.md` festgehalten. |
+| 5 | Ressourcenlager (Süden): Weg NO→SW nahtlos, 3 Sammel-Spots, Tierauswahl, minimaler In-World-Text | **erledigt** (Daten/Logik/Pixelprobe; Optik nicht per Screenshot) | id `sackgasse`, Name **„Ressourcenlager“** (Daten, `main.gd`, `hud.gd`), Kamera **[1000, 540]** (Screenshot 1280×720 angesehen: Label Holzfällerlager frei unter der HUD-Leiste, alle drei Spots mit „0/2 Tiere“ lesbar; Label-Position an den Kamerarand geklemmt), einziger Ausgang [1790, 70]→kreuzung (offen); Spots `holzfaellerlager` [420, 560] (links), `erzmine` [1120, 270] (Mitte oben), `steinbruch` [1560, 880] (unten rechts); Norden=oben in Datenbeschreibung, Welt-Code-Kommentar und `sackgasse.tscn` (`editor_description`) dokumentiert; In-World nur Name + „x/2 Tiere“; Tipp → `SammelPanel` (max. 2 Tiere, Umzug zwischen Spots, Ertragstext); `GameState`: `sammelplatz_tiere_setzen` max. 2, nur eigene Tiere, Doppel/unbekannt abgelehnt; `SammelLogik`: Raten 2,0/1,5/2,0 pro Tier und Minute, 60 s mit 2 Tieren = 4,0 Holz; `Main._process` bucht jede Sekunde (nur im normalen Spiel, nicht `--szene`); Save/Load + Migration getestet. |
+| 6 | Anti-Softlock | **erledigt** | `data/pruefungen/test_anti_softlock.gd`: **15 Tests / 2096 Prüfungen grün** (vom Daten-Agenten auf Runde 4 erweitert, von QA geprüft und unverändert übernommen): 9 Gebiete, 17 Ausgänge, nur Hof-Südweg ohne Ziel, Kreuzung mit 4 echten Ausgängen, Nordpfad/Ressourcenlager/Waldlichtung mit Rückweg zur Kreuzung, alle Gebiete ab Hof erreichbar, nur eine Tor-Sperre `stadt→kolosseum` (aufhebbar), `runs.json` (240 s, max. 5, 3 Gebiete, 3 Sammelplätze, max. 2 Tiere/Spot) gegen `kurven.json` abgeglichen. |
+| 7 | Gegenprüfung Combat/Idle (4-Minuten-Timer, Tier-Auswahl 5 Stück, Sammel-Logik) | **erledigt – bestanden, keine Blocker** (unabhängiger Read-only-Prüf-Agent, 26.12.2026; Soll-Fixes vom Lead umgesetzt) | Verdikte: **(1) 4-Minuten-Timer bestanden mit Doku-Auflage:** 240 s, 80 Takte à 3 s, Ende bei 0 s mit `sieg=true`, bei Team-HP 0 mit `sieg=false`; identisches Ergebnis für 80×3 s, 240×1 s, 60×4 s, 14400×1/60 s und `tick(240)`; `format_zeit(240)="4:00"`. Rundenbegriff (`runde` = Gegner-Nummer) und Rückschlagformel `(2,0 + Runde × 0,3)` weichen vom Entwurf ab – fachlich nötig/vertretbar, Doku vom Lead nachgezogen. **(2) Tier-Auswahl 5 bestanden:** Logik akzeptiert 1–5 eindeutige bekannte IDs, lehnt 0/6/Doppel/unbekannt ab; UI lehnt den 6. Klick mit Meldung ab, Start nur mit ≥ 1 Tier, Starttrio vorausgewählt, 3 Gebiete aus `runs.json`. **(3) Sammel-Logik bestanden:** Raten 2,0/1,5/2,0 pro Tier und Minute, max. 2 je Spot, ein Ort je Tier, nur eigene Tiere, Idle nur im normalen Spiel, Migration bereinigt, 0/negativ/NAN/INF/unbekannt sicher. **(4) Exploits/Risiken bestanden:** keine Doppelbuchung (`werte_anwenden`/`aufgeben`/`tick` nach Ende), Tore/Gebäude/Schilder/Spots während des Runs gesperrt, Escape/Zurück schließt den Run nicht. **Soll-Fixes vom Lead:** abgelehnter `starte()`-Aufruf friert einen laufenden Run nicht mehr ein (Validierung vor dem Zurücksetzen, +7 Prüfungen in `pruefung_runs.gd` → `PRUEFUNG_RUNS_OK 254`); Statuszeile zeigt nach Run-Ende „Besiegt: n“ statt „Runde n+1“; Guide-Text „Bester Run: r Gegner / p Punkte“. **Hinweise (offen, nicht kritisch):** Vorauswahl im Setup ist Starttrio + alphabetische Nachbarn (schwächere 5er-Teams gewinnen nicht immer; 3186 von 4368 Kombinationen gewinnen bei Seed 0), kein Caching von `runs.json`, langer Frame/Pause lässt den Run weiterlaufen, Doppelstart-Schutz im `RunPanel` nur über die UI gegeben. Unabhängige Prüfungen des Prüf-Agenten: Balance-Simulationen (Starttrio verliert ~Runde 18, starkes 5er-Team gewinnt sicher), Timer-Zerlegung, Buchungs-Checks; `pruefung_runs.gd` 254/0. |
+| 8 | Grafik-Regel: keine Polygon2D, nur Sprite2D-PNG-Platzhalter | **erledigt** | `code_search` in `scenes/`, `core/`, `scripts/` nach `Polygon2D\|Line2D\|func _draw(`: `core/` 0 Treffer; in `scenes/` nur Kommentarzeilen (`gebiet_layout.gd` Z. 6, `welt_panel.gd` Z. 4) und die Prüfskripte (`pruefung_platzierung.gd` Z. 171/180/181/922/938, `pruefung_tiere.gd` Z. 26); in `scripts/` nur Kommentare (`tier.gd`, `tier_verwaltung.gd`, `vorschau_tiere.gd`). Kein Spielcode zeichnet selbst; neue Objekte sind `Sprite2D` mit PNG (`bruecke`, `lagerfeuer`, `schild_guide`, `schild_run`, neue Hintergründe), UI-Panels nur `Control`/`StyleBoxFlat` ohne `_draw()`. Tests: 53 Platzhalter-PNGs, Sollgrößen geprüft; Welt-Prüfung: 0 Polygon-/Line2D-Knoten, kein `func _draw(` in `scenes/world`/`scenes/ui`. |
+| 9 | Test-Suite | **erledigt** | **10 Dateien · 93 Tests · 3968 Prüfungen · 0 Fehler** · `TESTS_OK 93` · 0 `SCRIPT ERROR`; Headless `--quit` Exit 0 · 0 Fehlerzeilen; Welt **473/0**; Runs **254/0** (Details unten). |
+| 10 | Debug-APK | **offen** | In Runde 4 nicht erneut gebaut. JDK 17, Android-SDK (`platform-tools`), Debug-Keystore fehlen weiterhin; kein Gerät/Emulator. |
+
+### Automatische Läufe (26.12.2026, Runde 4)
+
+| Lauf | Befehl | Ergebnis |
+| --- | --- | --- |
+| Test-Runner | `--headless --path . --script res://tests/run_tests.gd` | Exit 0 · **10 Dateien · 93 Tests · 3968 Prüfungen · 0 Fehler** · `TESTS_OK 93` · 0 `SCRIPT ERROR` |
+| Start/Parse | `--headless --path . --quit` | Exit 0 · 0 Zeilen mit `ERROR` / `WARNING` / `SCRIPT ERROR` |
+| Welt/Gebiete (Agent 3) | `--headless --path . --script res://scenes/world/pruefung_platzierung.gd` | Exit 0 · **PRUEFUNG Agent 3: 473 Prüfungen, 0 Fehler** · `PRUEFUNG_PLATZIERUNG_OK 473` (nur ausgeführt, nicht geändert) |
+| Run-/Sammel-Logik | `--headless --path . --script res://scripts/runs/pruefung_runs.gd` | Exit 0 · **`PRUEFUNG_RUNS_OK 254`** |
+| Android-Export | – | nicht ausgeführt (Runde 4) · weiter offen |
+
+Hinweis: Im Runner-Log erscheint genau eine `ERROR`-Zeile `Parse JSON failed. Error at line 0: Expected key` – das ist die
+erwartete Meldung aus `tests/test_save_manager.gd` (absichtlich kaputte Spielstanddatei), kein Testfehler.
+
+Tests je Datei im Runner (Summe 93):
+
+| Datei | Tests | Prüfungen | Inhalt (Runde 4) |
+| --- | --- | --- | --- |
+| `tests/test_fortschritt.gd` | 9 | 98 | auf 9 Gebiete angepasst; Waldsee-Signal: `waldsee_besucht` genau einmal **und** neues `gebiet:waldsee` genau einmal (zweiter Besuch: kein Signal) |
+| `tests/test_wege.gd` | 8 | 109 | 9 Basis-Gebiete, Wechsel inkl. Nordpfad/Ressourcenlager |
+| `tests/test_datenlader.gd` | 5 | 32 | `DATEIEN` kennt `runs`; `data/runs.json` lädt mit 240 s / max. 5 |
+| `tests/test_welt_topologie.gd` | 14 | 1249 | 9 Gebiete/Größen, 17 Ausgänge, 27 Gebäude, 53 PNGs, neue Kamera-Starts; **neu:** `test_runde4_kreuzung_waldlichtung_ressourcenlager` (Kreuzung 4 Ausgänge, Nordpfad, Ressourcenlager-Spots, Waldlichtung ohne Runstein, Panels/Namen, Standard-Aufstellungen) und `test_weg_kontinuitaet_kreuzung_ressourcenlager` (Pixelprobe) |
+| `tests/test_runde4.gd` | 8 | 183 | **neu:** `run_eintragen`/`runs_geaendert`/`runs_daten`-Kopie, `beute_gutschreiben` (unbekannt/negativ ignoriert), `sammelplatz_tiere_setzen` (max. 2, nur eigene, Doppel/unbekannt/leerer Spot, Umzug, Kopien, Signal), `gebiete_besucht`/`gebiet_besucht`, `SammelLogik` (Raten, `ertrag`, `anwenden` mit Stub und GameState), `RunAutobattler` (Validierung, 5er-Grenze, 240 s/80 Takte, 4:00, Miniboss Runde 5, Boss Runde 10, Determinismus, Gutschrift einmal, Aufgeben), Migration/Save-Load der R4-Felder |
+| `tests/test_game_state.gd` | 9 | 83 | unverändert grün |
+| `tests/test_save_manager.gd` | 10 | 45 | unverändert grün |
+| `tests/test_prototyp_start.gd` | 6 | 46 | unverändert grün |
+| `tests/test_zeitquelle.gd` | 9 | 27 | unverändert grün |
+| `data/pruefungen/test_anti_softlock.gd` | 15 | 2096 | 9 Gebiete, 17 Ausgänge, Topologie/PNG, `test_15_runs_und_sammelplaetze` |
+
+### Weg-Kontinuität Kreuzung ↔ Ressourcenlager (Pixelprobe)
+
+Methode: `hintergrund/kreuzung.png` und `hintergrund/sackgasse.png` (beide 1920×1080) zeilenweise ausgelesen; als „Weg“
+zählt die helle Füllung `#e6d5b0` oder Trittstein `#d4bd92` (Farbabstand Summe RGB ≤ 0,09); der dunklere Rand `#bfa77b`
+zählt nicht mit. Dauerhaft geprüft in `tests/test_welt_topologie.gd :: test_weg_kontinuitaet_kreuzung_ressourcenlager`.
+
+| Messung | Soll laut Topologie | Gemessen |
+| --- | --- | --- |
+| Wegfarbe Kreuzung (900, 1079) vs. Ressourcenlager (1820, 0) | gleich | beide `#e6d5b0`, Abstand 0,0 |
+| Kreuzung Südweg y = 1070 und y = 1079 | x 820..980 (160 px), Mitte 900 | **genau ein** Weg: Füllung x 827..972 (**146 px**), Mitte 899,5 |
+| Ressourcenlager Nordkante y = 0, 1, 3, 5, 8 | x ≈ 1745..1905 (160 px) | **genau ein** Weg je Zeile (kein zweiter Zugang): y = 0 Füllung x 1734..1904 (**171 px**), Mitte 1819; y = 5: 1728..1903 (176 px) |
+| Diagonalweg Stichproben (Füllung + Trittsteine) | [1790, 70] → [1460, 280] → [1120, 540] → [800, 800] → [440, 1040] | y = 70: Punkt 1790 im Band; y = 280: 1363..1647 (285 px), Mitte 1505, Punkt 1460 im Band; y = 540: 993..1262 (270 px), Mitte 1127,5; y = 800: 657..925 (269 px), Mitte 791; y = 1040: 290..579 (290 px), Mitte 434,5 |
+| Südwest-Ende y = 1079 | Südwesten, breiter | 229..522 (294 px), Mitte 375,5; Verbreiterung 171 → 294 px nach Süden |
+
+Befund: Farbe identisch, an der Nordkante genau ein zusammenhängender Weg, durchgehender Diagonalweg von
+Nordosten nach Südwesten, kein Weg an anderer Stelle der Nordkante. **Kosmetische Hinweise (kein Bruch):** Die
+Füllung an der Nordkante ist 171 px breit statt ≈ 160 px (linke Kante 1734 statt ≈ 1745, +11 px; der dunkle Rand
+kommt beidseitig dazu); die Kreuzung-Füllung misst 146 px ohne Rand. Die Wegmitte liegt bei y = 280 mit 1505 um
+45 px rechts des Topologiepunkts 1460 (der Punkt liegt im 285-px-Band); y = 540/800/1040 weichen ≤ 10 px ab.
+Hintergrundkurve und Topologie-Punkte sind also nicht exakt deckungsgleich, aber die Verbindung ist durchgehend.
+
+### Befunde und Hinweise (Runde 4)
+
+1. **Test-Runner übersprang eine kaputte Testdatei still (behoben, `tests/run_tests.gd`):** `tests/test_datenlader.gd`
+   hatte durch einen QA-Tippfehler einen Parse-Fehler; `load()` liefert dann ein GDScript-Objekt, dessen `new()` zur
+   Laufzeit abbricht. Der Runner zählte die Datei mit, übersprang aber ihre 5 Tests und meldete fälschlich „Fehler: 0“
+   (88 statt 93 Tests). Fix: `if skript == null or not skript.can_instantiate()` mit Fehlermeldung. Nach Fix wieder
+   93 Tests. **Restrisiko:** Bricht eine Testmethode erst nach der ersten Prüfung mit einem Laufzeitfehler ab, zählt
+   der Runner sie weiter als OK (nur 0 Prüfungen werden erkannt); deshalb prüft QA die Logs zusätzlich auf `SCRIPT ERROR`
+   (Endstand: 0).
+2. **Tippfehler in eigenen neuen Tests (behoben):** `pruefer.prufe_wahr`/`prufe_gleich` in `test_welt_topologie.gd`
+   brachen zwei neue Prüfungen zur Laufzeit ab; korrigiert, Endlog 0 `SCRIPT ERROR`.
+3. **Schnittstellen-Abweichung der Run-Logik (nicht von QA geändert, Doku beim Lead):** Der Logik-Agent hat den
+   Gegner-Rückschlag auf `(2,0 + Runde × 0,3) × 1,5/2,2` gesenkt (Entwurf: `(6,0 + Runde × 0,8)`), weil sonst jedes
+   5-Tier-Team verliert. Außerdem ist `runde` die 1-basierte **Gegner-Nummer** (Miniboss jeder 5. Gegner, Boss jeder
+   10.); nach 80 Rundentakten (4:00) endet der Run z. B. mit `besiegte = 30, runde = 31`, nicht 80/81. Die Tests
+   prüfen die tatsächliche Semantik (240 s Timer, Miniboss bei Gegner 5, Boss bei 10, 80 Takte à 3 s).
+   Vom Lead nachgezogen: `docs/schnittstellen_runs.md`, `docs/welt_topologie.md`, `docs/plan.md`, `docs/design/progression.md`, `data/schema/schema.md`, Kopf von `run_autobattler.gd` und Hinweistext `runstein` nennen jetzt „Rundentakt alle 3 s (80 Takte = 4:00), Runde = Gegner-Nummer, Miniboss jeder 5., Boss jeder 10. Gegner“ und die Formel `(2,0 + Runde × 0,3)`.
+4. **Echter Spielstand:** Von den QA-Läufen nicht verändert (alle Tests nutzen `user://test_*.json`; mtime vor/nach
+   gleich `2026-12-26T01:41:13Z`). Er enthielt beim QA-Start bereits Runde-4-Felder im Standardzustand (`runs` 0/0/0,
+   `sammelplaetze` leer, `gebiete_besucht` ["hof", "waldsee"], `waldsee_besucht: true`, Gebiet `waldsee`) – offenbar
+   durch einen früheren Spielstart/Migration in dieser Runde, nicht durch QA. Kopie: `build/qa/spielstand_nachher.json`.
+5. **UI-Optik:** QA prüfte rechnerisch/über die Welt-Prüfung. Der Lead hat die Gebiete Kreuzung, Nordpfad, Waldlichtung
+   und Ressourcenlager bei 1280×720 als Screenshots angesehen und dabei zwei Kamera-Start-Korrekturen umgesetzt:
+   Waldlichtung `[800, 560]` → `[800, 360]` (Dämmerungshimmel mit Sonne/Mond/Sternen lag sonst außerhalb des Bildes)
+   und Ressourcenlager `[1000, 560]` → `[1000, 540]`, dazu Spot-Labels an den Kamerarand geklemmt (Holzfällerlager-Label
+   lag unter der HUD-Leiste bzw. am linken Bildrand). Daten, Fallback, Welt-Prüfung, Anti-Softlock-Test und
+   Test-Erwartungen nachgezogen; alle Läufe danach erneut grün. **Die Panels selbst (Guide, Run-Setup, Run, Sammel)
+   wurden nicht per Screenshot geprüft** – nur rechnerisch/Welt-Prüfung.
+6. **Restrisiken aus Runde 3 unverändert:** Tor-Sperre `waldsee_besucht` nur in der Welt-Szene durchgesetzt
+   (`GameState.gebiet_wechseln` und `--gebiet=` umgehen sie); kein Spieler-Avatar; kein Gerät/Emulator.
+
+### Offene Punkte (Runde 4)
+
+- **Gegenprüfung Combat/Idle:** erledigt – bestanden, keine Blocker (Punkt 7); Hinweise (Vorauswahl, Caching, Pause) offen, nicht kritisch.
+- **Debug-APK:** weiterhin offen (JDK 17, Android-SDK, Debug-Keystore fehlen; kein Gerät).
+- **Nicht geprüft:** Panels per Screenshot, Touch-Bedienung auf Gerät, Klang.
+- **Erledigt (Lead):** `docs/schnittstellen_runs.md` an Run-Formel und `runde`-Bedeutung angepasst (Befund 3); `starte()`-Robustheit, Statuszeile nach Run-Ende und Guide-Text korrigiert.
 
 ## Runde 3 – Stadt & angrenzende Gebiete (26.12.2026)
 

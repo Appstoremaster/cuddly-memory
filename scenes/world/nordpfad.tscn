@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/gebiet_layout.gd" id="1_layout"]
+
+[node name="Nordpfad" type="Node2D"]
+script = ExtResource("1_layout")
+gebiet_id = "nordpfad"
+editor_description = "Nordpfad (Runde 4): Waldweg von Süden (Kreuzung) nach Nordwesten zur Platzhalter-Lichtung. Norden = oben (kleineres y)."

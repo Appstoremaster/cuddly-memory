@@ -13,9 +13,9 @@ Jede Tierart gibt es im Besitz **genau einmal** (Roster). Nur Gegner in Kampf/Ko
 - **Kein Doppel aus Eiern:** Ein Ei liefert nie eine Art, die schon im Besitz ist. Erschöpfte Quellen liefern
   keine weiteren Tiere oder Eier dieser Art.
 - **Kein Softlock:** Jede Art, jedes Rezept und jedes Pflichtmaterial ist ab der Startkatze erreichbar
-  (Fixpunkt-Prüfung im automatischen Test). Alle acht Gebiete sind erreichbar (das Unbenannte Land offen im Westen
-  der Stadt; der Nordweg der Stadt zum Kolosseum ist anfangs von Speer-Wachen mit gekreuzten Speeren versperrt und
-  wird nach dem Besuch des Waldsees frei).
+  (Fixpunkt-Prüfung im automatischen Test). Alle neun Gebiete sind erreichbar (inkl. Nordpfad-Platzhalter; das
+  Unbenannte Land offen im Westen der Stadt; der Nordweg der Stadt zum Kolosseum ist anfangs von Speer-Wachen mit
+  gekreuzten Speeren versperrt und wird nach dem Besuch des Waldsees frei).
 - **Quests:** Im Prototyp sperren Quests keine Gebiete. `kurven.quests` (`q_kolosseum`, `q_bergwerk`, `q_eierladen`,
   `q_lichtung`) sind Ziele, die Aktivitäten und Belohnungen freischalten (Platzhalter, siehe `docs/design/roadmap.md`).
   Die einzige Tor-Sperre läuft über den Fortschritt (`fortschritt.waldsee_besucht`), nicht über Quests.
@@ -33,13 +33,13 @@ Jede Tierart gibt es im Besitz **genau einmal** (Roster). Nur Gegner in Kampf/Ko
 | 7 | Eichhörnchen | sammler | waldlichtung | `fund_eichhoernchen` (fund, Waldlichtung, N=6) | Holz 2,0 / waldlichtung | – | flink | gewöhnlich |
 | 8 | Hund | kaempfer | hof | `fund_hund` (fund, Waldlichtung, N=6) | – | – | stärke | selten |
 | 9 | Biene | sammler | waldlichtung | `ei_biene` (ei, Waldlichtung, N=10, 300 s) | – | Honig 0,8 (10) | unterstützung | selten |
-| 10 | Maulwurf | arbeiter | sackgasse | `fund_maulwurf` (fund, Waldlager, N=6) | Stein 2,0 / sackgasse | – | tank | gewöhnlich |
-| 11 | Esel | arbeiter | sackgasse | `ei_esel` (ei, Waldlager, N=10, 360 s) | Erz 1,5 / sackgasse | – | stärke | selten |
-| 12 | Fledermaus | kaempfer | sackgasse | `fund_fledermaus` (fund, Waldlager, N=8) | – | – | zauber | selten |
+| 10 | Maulwurf | arbeiter | sackgasse | `fund_maulwurf` (fund, Ressourcenlager, N=6) | Stein 2,0 / sackgasse | – | tank | gewöhnlich |
+| 11 | Esel | arbeiter | sackgasse | `ei_esel` (ei, Ressourcenlager, N=10, 360 s) | Erz 1,5 / sackgasse | – | stärke | selten |
+| 12 | Fledermaus | kaempfer | sackgasse | `fund_fledermaus` (fund, Ressourcenlager, N=8) | – | – | zauber | selten |
 | 13 | Taube | kaempfer | stadt | `ei_taube` (ei, Stadt, N=8, 240 s) | – | – | unterstützung | selten |
 | 14 | Kuh | brut | hof | `ei_kuh` (ei, Stadt, N=12, 420 s) | – | Butter 0,8 (30) | tank | selten |
 | 15 | Fuchs | kaempfer | waldlichtung | `ei_fuchs` (ei, Waldlichtung, N=14, 480 s) | – | – | flink | episch |
-| 16 | Eule | kaempfer | sackgasse | `ei_eule` (ei, Waldlager, N=14, 480 s) | – | – | zauber | episch |
+| 16 | Eule | kaempfer | sackgasse | `ei_eule` (ei, Ressourcenlager, N=14, 480 s) | – | – | zauber | episch |
 
 `N` = `garantie_n` (Zufallsfund mit Garantie nach N Versuchen). Brutzeit in Sekunden.
 Startkatze: Zufallsfunde aus dem Pool `holz`, `stein`, `beere` (je 1–2 Stück, weniger Menge als Spezialisten).

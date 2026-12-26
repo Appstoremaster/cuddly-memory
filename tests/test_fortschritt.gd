@@ -36,11 +36,16 @@ func test_waldsee_besuch_setzt_fortschritt_und_signal() -> void:
 	pruefer.pruefe_falsch(GameState.fortschritt_erfuellt("waldsee_besucht"), "vor dem Besuch nicht erfüllt")
 	pruefer.pruefe_wahr(GameState.gebiet_wechseln("waldsee"), "Wechsel in den Waldsee klappt")
 	pruefer.pruefe_wahr(GameState.fortschritt_erfuellt("waldsee_besucht"), "Waldsee-Besuch setzt waldsee_besucht")
-	pruefer.pruefe_gleich(_empfangen, ["waldsee_besucht"], "fortschritt_geaendert wird einmal mit 'waldsee_besucht' gemeldet")
+	pruefer.pruefe_gleich(_empfangen.count("waldsee_besucht"), 1, "fortschritt_geaendert meldet 'waldsee_besucht' genau einmal")
+	# Runde 4: Neues Fortschrittssignal 'gebiet:<id>' für besuchte Gebiete (Guide-Fortschritt) – zusaetzlich, genau einmal.
+	pruefer.pruefe_gleich(_empfangen.count("gebiet:waldsee"), 1, "erster Waldsee-Besuch meldet 'gebiet:waldsee' genau einmal (besuchte Gebiete)")
+	pruefer.pruefe_gleich(_empfangen.size(), 2, "erster Waldsee-Besuch meldet genau zwei Fortschrittssignale")
 	pruefer.pruefe_wahr(GameState.gebiet_wechseln("hof"), "Rückkehr in den Hof klappt")
 	pruefer.pruefe_wahr(GameState.fortschritt_erfuellt("waldsee_besucht"), "Flag bleibt nach der Rückkehr gesetzt")
 	pruefer.pruefe_wahr(GameState.gebiet_wechseln("waldsee"), "zweiter Waldsee-Besuch klappt")
-	pruefer.pruefe_gleich(_empfangen.size(), 1, "zweiter Besuch meldet das Signal nicht erneut")
+	pruefer.pruefe_gleich(_empfangen.count("waldsee_besucht"), 1, "zweiter Besuch meldet 'waldsee_besucht' nicht erneut")
+	pruefer.pruefe_gleich(_empfangen.count("gebiet:waldsee"), 1, "zweiter Besuch meldet 'gebiet:waldsee' nicht erneut")
+	pruefer.pruefe_gleich(_empfangen.size(), 2, "zweiter Besuch meldet keine weiteren Fortschrittssignale")
 	if EventBus.fortschritt_geaendert.is_connected(_empfange_fortschritt):
 		EventBus.fortschritt_geaendert.disconnect(_empfange_fortschritt)
 
@@ -121,7 +126,7 @@ func test_alter_runde2_spielstand_bekommt_westland() -> void:
 	GameState.neues_spiel()
 	pruefer.pruefe_wahr(SaveManager.laden(TEST_PFAD, T), "Runde-2-Spielstand (7 Gebiete) lädt" + _fehler_text())
 	var gebiete: Array = GameState.daten["freigeschaltet"]["gebiete"]
-	pruefer.pruefe_gleich(gebiete.size(), 8, "genau 8 Gebiete nach der Migration")
+	pruefer.pruefe_gleich(gebiete.size(), 9, "genau 9 Gebiete nach der Migration (inkl. Nordpfad)")
 	pruefer.pruefe_wahr(gebiete.has("westland"), "westland ist nach der Migration freigeschaltet")
 	for id: String in GameState.GEBIETE_BASIS:
 		pruefer.pruefe_wahr(gebiete.has(id), "Gebiet '%s' ist freigeschaltet" % id)
@@ -136,7 +141,7 @@ func test_zurueck_in_den_hof_aus_allen_gebieten() -> void:
 	for id: String in GameState.GEBIETE_BASIS:
 		if id != "hof":
 			andere.append(id)
-	pruefer.pruefe_gleich(andere.size(), 7, "sieben Gebiete außer dem Hof")
+	pruefer.pruefe_gleich(andere.size(), 8, "acht Gebiete außer dem Hof")
 	for ziel: String in andere:
 		GameState.neues_spiel()
 		pruefer.pruefe_wahr(GameState.gebiet_wechseln(ziel), "Wechsel nach '%s' klappt" % ziel)

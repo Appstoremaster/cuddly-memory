@@ -166,3 +166,12 @@ bis der Nutzer den Stil freigibt. Agent 1 und 6 bauen in der Zeit das Code-Gerü
 - **Debug-APK:** nicht gebaut. JDK 17, Android-SDK und Debug-Keystore fehlen; kein Android-Gerät/Emulator.
 - **Nächste Schritte:** APK-Werkzeuge einrichten und auf Gerät testen; Qualitäts-Pass Grafik; Idle-Produktion;
   Runs/Dungeons/Kolosseum/Quests; weitere Rigs, Accessoires, Audio.
+
+
+## 10. Runde 4 – Östliche Route & Ressourcen-Endgebiet (26.12.2026)
+
+- Kreuzung als Wald-Kreuzung: kleiner Fluss (180 px) mit begehbarer Holzbrücke; klare Wege nach Norden (neues Gebiet `nordpfad`), Süden (Ressourcenlager), Osten (Waldlichtung) und Westen (Hof).
+- Waldlichtung: permanente Dämmerung (Sonne halb am Horizont, Mond dominant, Sterne sichtbar), Lagerfeuer, Schild 1 „Guide/Fortschritt“ (kompakt) und Schild 2 „Run-Setup“ (bis zu 5 Tiere + Gebietswahl).
+- Runs: Test-Run als Auto-Battler. **Dauer 4 Minuten (240 s)** statt des früheren 3-Minuten-Scopes – Abweichung hier festgehalten und in Design-Doku sowie Tests aktualisiert; Rundentakt alle 3 s (80 Takte = 4:00), Runde = Gegner-Nummer (Miniboss jeder 5., Boss jeder 10. Gegner). Logik: `scripts/runs/run_autobattler.gd`, Konfiguration: `data/runs.json`.
+- Ressourcenlager (Süden der Kreuzung, Endgebiet ohne Weiterweg): Holzfällerlager (links), Erzmine (Mitte oben), Steinbruch (unten rechts); Tierauswahl je Sammel-Spot (max. 2 Tiere), Idle-Erträge laut `data/runs.json`.
+- Verbindliche Schnittstellen: `docs/schnittstellen_runs.md`; Topologie: `docs/welt_topologie.md` (Runde 4); Prüfung: `tests/REVIEW.md` Abschnitt „Runde 4“.

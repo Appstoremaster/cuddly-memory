@@ -106,8 +106,10 @@ func _test_dateien_sammeln() -> Array[String]:
 func _datei_ausfuehren(pfad: String, basis_skript: Script) -> void:
 	_anzahl_dateien += 1
 	var skript: Script = load(pfad) as Script
-	if skript == null:
-		_fehler.append("%s: Skript nicht ladbar (Parse-Fehler?)" % pfad)
+	# can_instantiate() faengt Parse-Fehler ab: ein kaputtes GDScript liefert sonst ein Objekt, dessen new()
+	# zur Laufzeit abbricht – die Datei wuerde dann still uebersprungen (Runde 4, QA-Befund).
+	if skript == null or not skript.can_instantiate():
+		_fehler.append("%s: Skript nicht ladbar oder nicht instanziierbar (Parse-Fehler?)" % pfad)
 		print("DATEI FEHLER  %s (nicht ladbar)" % pfad)
 		return
 	var instanz: Variant = skript.new()

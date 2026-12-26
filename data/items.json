@@ -25,7 +25,7 @@
       "icon": "erz",
       "max_stack": 999,
       "wert": 3,
-      "beschreibung": "Wertvolles Erz aus der Erzmine im Waldlager."
+      "beschreibung": "Wertvolles Erz aus der Erzmine im Ressourcenlager."
     },
     {
       "id": "gold",
@@ -241,7 +241,7 @@
       "icon": "ei_esel",
       "max_stack": 99,
       "wert": 50,
-      "beschreibung": "Brütet im Brutkasten einen Esel aus. Wird in der Erzmine im Waldlager gefunden."
+      "beschreibung": "Brütet im Brutkasten einen Esel aus. Wird in der Erzmine im Ressourcenlager gefunden."
     },
     {
       "id": "ei_taube",
@@ -268,7 +268,7 @@
       "icon": "ei_eule",
       "max_stack": 99,
       "wert": 80,
-      "beschreibung": "Brütet im Brutkasten eine Eule aus. Selten in der Erzmine im Waldlager."
+      "beschreibung": "Brütet im Brutkasten eine Eule aus. Selten in der Erzmine im Ressourcenlager."
     }
   ]
 }

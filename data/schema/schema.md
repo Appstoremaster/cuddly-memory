@@ -1,6 +1,6 @@
 # Daten-Schema (nur Agent 1 ändert diese Datei)
 
-Stand: 26.12.2026 (Runde 3), Schema-Version 1 (Save-Version 1).
+Stand: 26.12.2026 (Runde 4), Schema-Version 1 (Save-Version 1).
 Datendateien liegen unter `res://data/<name>.json` (JSON, UTF-8, keine Kommentare).
 Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 
@@ -62,7 +62,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
   "start_katze_menge": {"min": 1, "max": 2},
   "level": {"xp_basis": 100, "xp_wachstum": 1.35, "max_level": 50},
   "zuneigung": {"max": 100, "xp_pro_streicheln": 2, "xp_pro_fuettern": 5},
-  "run": {"zeitlimit_sekunden": 180, "zeitlimit_erweiterbar_sekunden": 60, "miniboss_alle": 5, "boss_alle": 10},
+  "run": {"zeitlimit_sekunden": 240, "zeitlimit_erweiterbar_sekunden": 0, "miniboss_alle": 5, "boss_alle": 10},
   "quests": [{"id": "q_kolosseum", "name": "Mutprobe", "schaltet_gebiet": "", "beschreibung": ""}]
 }
 ```
@@ -77,7 +77,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 | `start_katze_menge` | `{min, max}` | Menge je Zufallsfund |
 | `level` | Objekt | XP-Kurve |
 | `zuneigung` | Objekt | Grenzen und XP je Interaktion |
-| `run` | Objekt | Zeitlimit (3 Min., optional 4 Min., nie verlängerbar), Miniboss/Boss-Takt |
+| `run` | Objekt | Zeitlimit 4 Minuten (240 s, Runde 4; früherer 3-Minuten-Scope ist abgelöst), nicht verlängerbar (`zeitlimit_erweiterbar_sekunden = 0`), Miniboss/Boss-Takt |
 | `quests` | Liste | Quest-IDs mit Freischaltungen (mindestens `q_kolosseum`); IDs bleiben stabil (`q_bergwerk`, `q_lichtung`) |
 
 ## 2. `tiere.json`
@@ -118,7 +118,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 
 - `rolle`: `sammler` | `arbeiter` | `kaempfer` | `brut` | `mix`
 - `seltenheit`: `starter` | `gewoehnlich` | `selten` | `episch`
-- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `kreuzung` | `sackgasse` | `waldlichtung` | `ueberall`
+- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `kreuzung` | `nordpfad` | `sackgasse` | `waldlichtung` | `ueberall`
 - `arbeit`: Objekt oder `null`. `arbeitsort` = Gebiet oder Gebäudetyp, an dem gearbeitet wird.
 - `produkt`: Objekt oder `null`. `braucht_zuneigung` = Mindestwert (0 = egal).
 - `kampf.stil`: `flink` | `tank` | `staerke` | `zauber` | `unterstuetzung`
@@ -228,9 +228,10 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
   - `hinweis_gesperrt`: kurzer Satz (ein Satz, keine Textwand) für den Hinweis bei gesperrtem Tor; Pflicht, wenn `sperre` nicht leer ist.
   - `hinweis`: Pflicht, wenn `ziel` leer ist (Text im Platzhalter-Dialog).
 - Verbindungen sind beidseitig: Jeder Ausgang mit Ziel hat im Zielgebiet einen Rückweg.
-- `besonderheiten`: freie Liste, z. B. `rathaus`, `ausstatter`, `eierladen`, `eierladen_eiform`, `kolosseum_fern`, `nordweg_speerwachen`, `speerwachen`, `grosser_see`, `teich`, `fluss`, `angelplatz`, `bruecke`, `holzfaellerlager`, `erzmine`, `steinbruch`, `start_run`, `daemmerung`, `zaun`, `wege_platzieren`, `f150`, `platzhalter`, `unbenannt`.
+- `besonderheiten`: freie Liste, z. B. `rathaus`, `ausstatter`, `eierladen`, `eierladen_eiform`, `kolosseum_fern`, `nordweg_speerwachen`, `speerwachen`, `grosser_see`, `teich`, `fluss`, `angelplatz`, `bruecke`, `kreuzung`, `holzfaellerlager`, `erzmine`, `steinbruch`, `sammelplaetze`, `lagerfeuer`, `schild_guide`, `schild_run`, `start_run`, `daemmerung`, `nordweg`, `platzhalter`, `endgebiet`, `zaun`, `wege_platzieren`, `f150`, `unbenannt`.
   Im Waldsee steht **kein Brunnen** (`brunnen` ist nur eine Hof-Deko; der Waldsee hat `angelplatz`).
-- Gebiete (8): `hof`, `stadt`, `kolosseum`, `waldsee`, `westland` (Name „Unbenanntes Land“, begehbarer Platzhalter), `kreuzung`, `sackgasse` (Name „Waldlager“), `waldlichtung`.
+- Gebiete (9): `hof`, `stadt`, `kolosseum`, `waldsee`, `westland` (Name „Unbenanntes Land“, begehbarer Platzhalter), `kreuzung` (Wald-Kreuzung mit kleinem Fluss und begehbarer Brücke; 4 echte Ausgänge: Hof, Waldlichtung, Ressourcenlager, Nordpfad), `nordpfad` (Name „Nordpfad“, begehbarer Nordweg als Platzhalter, nur zurück zur Kreuzung), `sackgasse` (Name **„Ressourcenlager“**, Endgebiet ohne Weiterweg, nur zurück zur Kreuzung, Sammel-Spots), `waldlichtung` (Dämmerung, Lagerfeuer, Schilder Guide/Run, Runs; nur zurück zur Kreuzung).
+- Einziger Ausgang mit leerem Ziel (`""` + `hinweis`) ist der Hof-Südweg. Der ehemalige Kreuzung-Nord-Platzhalter ist der echte Ausgang `nordpfad`.
 
 ## 6. `gebaeude.json`
 
@@ -254,15 +255,17 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 ```
 
 - `kategorie`: `haus` | `stall` | `lager` | `stadt` | `betrieb` | `deko`
-- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `westland` | `kreuzung` | `sackgasse` | `waldlichtung` | `alle`
+- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `westland` | `kreuzung` | `nordpfad` | `sackgasse` | `waldlichtung` | `alle`
 - `platzierbar`: `true` = frei verschiebbar (Hof) und `kosten` nicht leer; `false` = fest stehendes Gebäude/Deko
-  (Stadt-Dienste, Betriebe im Waldlager, Speer-Wachen, Runstein); `kosten` darf dann leer sein.
+  (Stadt-Dienste, Betriebe im Ressourcenlager, Speer-Wachen, Runstein, Brücke, Lagerfeuer, Schilder); `kosten` darf dann leer sein.
 - `grafik`: PNG-Pfad (siehe Grafik-Pipeline). Fehlt die Datei, zeigt die Welt eine Platzhalter-Box.
 - `groesse_px` entspricht der PNG-Größe; der Fußpunkt (Bodenkontakt, unten mittig) ist der Anker.
 - IDs: `farmhaus`, `stall`, `lager`, `zaun`, `baum`, `busch`, `blumenbeet`, `stein`, `heuballen`, `brunnen`,
   `rathaus`, `ausstatter` (Name „Ausrüstungsladen“), `eierladen`, `kolosseum`, `holzfaellerlager`, `erzmine`,
   `steinbruch`, `speerwache`, `runstein`, `kolosseum_fern` (Stadt, ferner Blick), `wachen_gekreuzt` (Stadt, gesperrter Nordweg),
-  `angelplatz` (Waldsee), `tanne` (Wald). `brunnen` bleibt reine Hof-Deko.
+  `angelplatz` (Waldsee), `tanne` (Wald), **neu Runde 4:** `bruecke` (Kreuzung), `lagerfeuer` (Waldlichtung),
+  `schild_guide` (Waldlichtung), `schild_run` (Waldlichtung). `runstein` bleibt als Eintrag bestehen, wird aber nicht
+  mehr platziert. `brunnen` bleibt reine Hof-Deko.
 
 ## 7. `quellen.json`
 
@@ -280,7 +283,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 - `garantie_n`: Zufallsfunde mit Garantie nach N Versuchen (0 = kein Zufall). Erschöpfte Quellen liefern keine weiteren Tiere/Eier dieser Art.
 - `item_id`: Pflicht bei `typ = ei` (Ei-Item in `items.json`).
 - Fundgebiete: `waldsee` (Ente, Frosch, Eier Ziege/Huhn/Schaf), `waldlichtung` (Eichhörnchen, Hund, Biene, Fuchs),
-  `sackgasse`/Waldlager (Maulwurf, Esel, Fledermaus, Eule), `stadt` (Taube, Kuh), `hof` (Startkatze).
+  `sackgasse`/Ressourcenlager (Maulwurf, Esel, Fledermaus, Eule), `stadt` (Taube, Kuh), `hof` (Startkatze).
 
 ## 8. `rezepte.json`
 
@@ -295,7 +298,37 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 - `gebaeude`: `ausstatter` | `eierladen` | `brutkasten` | `rathaus` | eine Gebäude-ID aus `gebaeude.json`.
 - Transaktionen sind atomar: erst prüfen, dann entnehmen, dann hinzufügen.
 
-## 9. Spielstand (Save-Version 1, `res://core/game_state.gd`)
+## 9. `runs.json` (neu Runde 4)
+
+```json
+{
+  "dauer_sekunden": 240,
+  "max_tiere": 5,
+  "runden_sekunden": 3.0,
+  "miniboss_alle": 5,
+  "boss_alle": 10,
+  "gebiete": [
+    {"id": "waldlichtung", "name": "Waldlichtung", "beschreibung": "Ausgewogen.", "beute_faktor": {"holz": 1.0, "erz": 1.0, "stein": 1.0, "gold": 1.0}, "punkte_faktor": 1.0}
+  ],
+  "sammelplaetze": {
+    "holzfaellerlager": {"name": "Holzfällerlager", "ressource": "holz", "ertrag_pro_tier_minute": 2.0}
+  },
+  "sammel_max_tiere_pro_spot": 2
+}
+```
+
+| Feld | Typ | Bedeutung |
+| --- | --- | --- |
+| `dauer_sekunden` | Zahl | Run-Dauer: **240 s (4 Minuten)**; früherer 3-Minuten-Scope ist abgelöst (passt zu `kurven.run.zeitlimit_sekunden`) |
+| `max_tiere` | Zahl | höchstens 5 Tiere im Run-Team |
+| `runden_sekunden` | Zahl | Rundentakt in Sekunden (3.0 s → 80 Takte in 240 s = 4:00; `runde` = 1-basierte Gegner-Nummer) |
+| `miniboss_alle` | Zahl | jeder 5. Gegner ist ein Miniboss |
+| `boss_alle` | Zahl | jeder 10. Gegner ist ein Boss |
+| `gebiete[]` | Liste | wählbare Run-Gebiete: `id` (muss in `gebiete.json` existieren), `name`, `beschreibung`, `beute_faktor` (`holz`, `erz`, `stein`, `gold` > 0), `punkte_faktor` (> 0). Aktuell `waldlichtung`, `kreuzung`, `sackgasse` |
+| `sammelplaetze` | Objekt | drei Sammel-Spots im Ressourcenlager: `name`, `ressource` (Item-ID, Kategorie `ressource`), `ertrag_pro_tier_minute` (> 0). Werte: Holzfällerlager → `holz` 2.0, Erzmine → `erz` 1.5, Steinbruch → `stein` 2.0 |
+| `sammel_max_tiere_pro_spot` | Zahl | höchstens 2 Tiere je Sammel-Spot (ein Tier sammelt nur an einem Ort) |
+
+## 10. Spielstand (Save-Version 1, `res://core/game_state.gd`)
 
 ```json
 {
@@ -316,7 +349,10 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
     {"instanz_id": "gerade_1", "typ": "gerade", "gebiet": "hof", "position": [432.0, 856.0], "rotation": 0}
   ],
   "fortschritt": {"waldsee_besucht": false},
-  "freigeschaltet": {"gebiete": ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"], "quests": []},
+  "runs": {"gesamt": 0, "beste_runde": 0, "beste_punkte": 0},
+  "sammelplaetze": {"holzfaellerlager": [], "erzmine": [], "steinbruch": []},
+  "gebiete_besucht": ["hof"],
+  "freigeschaltet": {"gebiete": ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "nordpfad", "sackgasse", "waldlichtung", "westland"], "quests": []},
   "zuletzt_gesehen_utc": 1799999999,
   "uhr_marke_utc": 1799999999,
   "statistik": {"spielzeit_sekunden": 0.0, "tiere_gesamt": 1}
@@ -325,7 +361,10 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 
 - `zustand`: `laufen` | `fressen` | `schlafen` | `spielen` | `arbeiten`
 - `beschaeftigung`: `frei` | `arbeit` (freie Erweiterung für weitere Tätigkeiten)
-- Zusätzliche Felder sind erlaubt. GameState ergänzt fehlende Felder mit Standardwerten (`wege` wird als leere Liste ergänzt, `fortschritt` als `{"waldsee_besucht": false}`; alte Spielstände mit `gebiet == "waldsee"` bekommen `waldsee_besucht = true`, alte Gebiets-IDs werden auf `hof` bzw. die 8 Basis-Gebiete migriert).
+- Zusätzliche Felder sind erlaubt. GameState ergänzt fehlende Felder mit Standardwerten (`wege` wird als leere Liste ergänzt, `fortschritt` als `{"waldsee_besucht": false}`; alte Spielstände mit `gebiet == "waldsee"` bekommen `waldsee_besucht = true`, alte Gebiets-IDs werden auf `hof` bzw. die 9 Basis-Gebiete migriert).
+- `runs` (Runde 4): `gesamt` (Anzahl beendeter Runs), `beste_runde` (höchste `besiegte`), `beste_punkte`. Methoden: `GameState.runs_daten()`, `GameState.run_eintragen(runde, punkte)`. EventBus: `runs_geaendert`.
+- `sammelplaetze` (Runde 4): je Spot eine Liste von Tier-IDs (max. 2, nur eigene Tiere, jedes Tier nur an einem Ort). Methoden: `GameState.sammelplaetze()`, `sammelplatz_tiere(spot)`, `sammelplatz_tiere_setzen(spot, ids)`, `GameState.beute_gutschreiben(beute)`. EventBus: `sammelplaetze_geaendert`. Idle-Erträge schreibt `SammelLogik.anwenden(GameState, sekunden)` gut (Main, 1-s-Schritte).
+- `gebiete_besucht` (Runde 4): Liste besuchter Gebiets-IDs (Standard `["hof"]`), wird in `gebiet_wechseln` ergänzt; für den Guide-Fortschritt (x/9). Methoden: `GameState.gebiete_besucht()`, `gebiet_besucht(id)`.
 - `fortschritt`: Flags für Tor-Sperren (Runde 3). `waldsee_besucht` wird `true`, sobald `gebiet_wechseln("waldsee")` das erste Mal klappt; das Nordtor der Stadt zum Kolosseum (`sperre: "waldsee_besucht"`) ist dann frei. Methoden: `GameState.fortschritt_erfuellt(schluessel)`, `GameState.fortschritt_setzen(schluessel, wert)`; Konstante `GameState.FORTSCHRITT_STANDARD`.
 - `wege`: frei platzierbare Deko-Wegkacheln im Hof (Hay-Day-Prinzip).
   - `instanz_id`: eindeutig, z. B. `gerade_1`.
@@ -339,10 +378,10 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
   `weg_verschieben(id, position, rotation)`, `weg_entfernen(id)`, `weg_position(id)`, `weg_rotation(id)`.
   Werkzeug-Zustand (nicht gespeichert): `GameState.weg_werkzeug`, `GameState.weg_werkzeug_setzen(...)`.
 
-## 10. Eigenes Testformat (Agent 5, Anti-Softlock)
+## 11. Eigenes Testformat (Agent 5, Anti-Softlock)
 
 - Testdateien: `res://data/pruefungen/test_*.gd`, `extends RefCounted`, Methoden `test_*() -> void`.
 - Helfer: `Tests`-Objekt wird vom Runner unter dem Namen `pruefer` gesetzt, siehe `tests/test_basis.gd` (Agent 6).
 - Der Runner (`tests/run_tests.gd`) führt `res://tests/test_*.gd` und `res://data/pruefungen/test_*.gd` aus.
-- Geprüft werden zusätzlich: 8 Gebiete, beidseitige Ausgänge, Anker innerhalb `groesse_px`, gültige `art`,
-  `hinweis` bei leerem Ziel, `sperre`/`hinweis_gesperrt` (Stadt-Nordtor gesperrt bis `waldsee_besucht`, Waldsee ohne Sperre erreichbar, Kolosseum ab Start nicht erreichbar), kein Brunnen im Waldsee, PNG-Grafikpfade, keine Vektor-Rigs, Arbeitsorte der Betriebe im Waldlager.
+- Geprüft werden zusätzlich: 9 Gebiete, beidseitige Ausgänge, Anker innerhalb `groesse_px`, gültige `art`,
+  `hinweis` bei leerem Ziel (nur Hof-Südweg), `sperre`/`hinweis_gesperrt` (Stadt-Nordtor gesperrt bis `waldsee_besucht`, Waldsee ohne Sperre erreichbar, Kolosseum ab Start nicht erreichbar), Kreuzung mit 4 echten Ausgängen (Hof, Waldlichtung, Ressourcenlager, Nordpfad), Nordpfad/Ressourcenlager/Waldlichtung enden bei der Kreuzung, kein Brunnen im Waldsee, PNG-Grafikpfade, keine Vektor-Rigs, Arbeitsorte der Betriebe im Ressourcenlager, `runs.json` (Dauer 240 s = 4 Minuten, max. 5 Tiere, 3 Run-Gebiete, 3 Sammelplätze mit Raten).

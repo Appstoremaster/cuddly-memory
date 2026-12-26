@@ -1,0 +1,36 @@
+{
+  "dauer_sekunden": 240,
+  "max_tiere": 5,
+  "runden_sekunden": 3.0,
+  "miniboss_alle": 5,
+  "boss_alle": 10,
+  "gebiete": [
+    {
+      "id": "waldlichtung",
+      "name": "Waldlichtung",
+      "beschreibung": "Ausgewogen.",
+      "beute_faktor": {"holz": 1.0, "erz": 1.0, "stein": 1.0, "gold": 1.0},
+      "punkte_faktor": 1.0
+    },
+    {
+      "id": "kreuzung",
+      "name": "Wald-Kreuzung",
+      "beschreibung": "Mehr Begegnungen, mehr Punkte.",
+      "beute_faktor": {"holz": 0.8, "erz": 0.8, "stein": 0.8, "gold": 1.2},
+      "punkte_faktor": 1.25
+    },
+    {
+      "id": "sackgasse",
+      "name": "Ressourcenlager",
+      "beschreibung": "Mehr Rohstoffe.",
+      "beute_faktor": {"holz": 1.4, "erz": 1.4, "stein": 1.4, "gold": 0.7},
+      "punkte_faktor": 0.9
+    }
+  ],
+  "sammelplaetze": {
+    "holzfaellerlager": {"name": "Holzfällerlager", "ressource": "holz", "ertrag_pro_tier_minute": 2.0},
+    "erzmine": {"name": "Erzmine", "ressource": "erz", "ertrag_pro_tier_minute": 1.5},
+    "steinbruch": {"name": "Steinbruch", "ressource": "stein", "ertrag_pro_tier_minute": 2.0}
+  },
+  "sammel_max_tiere_pro_spot": 2
+}

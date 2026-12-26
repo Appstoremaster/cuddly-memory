@@ -40,7 +40,11 @@ Das Referenzbild selbst wird **nie** als Spielgrafik oder Textur verwendet.
   **Süden/Südwesten** werden nach vorn (unten) breiter (Stadt-Südwestweg 160 → 180 px; Fluss im Waldsee
   180 → 340 px). **Ferne Objekte** (z. B. `deko/kolosseum_fern.png` am Horizont der Stadt) sind kleiner,
   blasser und leicht bläulich entsättigt (Luftperspektive) – dasselbe Licht von oben links gilt weiter.
-- **Sonderfall Waldlichtung**: ewige Dämmerung – kühles Blauviolett, warme Laternen-Lichtpunkte.
+- **Sonderfall Waldlichtung (Runde 4)**: permanente Dämmerung. **Himmelband-Ausnahme nur dort:** oberes Band
+  y 0..260 zeigt Abendhimmel (Indigo/Violett oben → warmes Orange links am Horizont), **Sonne** halb am Horizont links
+  [300, 250] (r ≈ 40, warmes Glühen), **Mond dominant** [1120, 100] (r ≈ 62, hell mit Glühen), **Sterne sichtbar**
+  (viele kleine helle Punkte, einige größere), dunkle Wald-/Hügel-Silhouette am Horizont. Darunter gedämpfte blau-grüne
+  Wiese, warme Lichtpunkte (Lagerfeuer, Laternen).
 - **Verdeckung**: transparente PNGs, keine Rechteck-Hintergründe an Objekten; weiche Bodenschatten
   (eigene halbtransparente Ellipse bzw. im Objekt-PNG enthalten).
 
@@ -58,7 +62,10 @@ Das Referenzbild selbst wird **nie** als Spielgrafik oder Textur verwendet.
 | Himmel / Glas | `#bfe0f2`, `#dff0e3` |
 | Akzente | Orange `#e8772e` / `#c75f1f` (F150, Katze), Gelb `#f2c14e`, Rosa `#e6688a`, Blau `#4f7fb3` |
 | Kontur | `#4b372b` |
-| Dämmerung (Waldlichtung) | `#6f8a86`, `#5f7a7e`, `#7f9a8c`, Licht `#ffd76a` |
+| Dämmerung Wiese (Waldlichtung) | `#6f8a86`, `#5f7a7e`, `#7f9a8c`, `#8ea898` (Lichtung), Weg `#b7a98a`/Rand `#8f8468`, Glühwürmchen `#ffe38a` |
+| Dämmerung Himmel (Waldlichtung y 0..260) | Indigo `#23244e`, Violett `#5a3f7c`, Abendrot `#b55b63`, Sonne `#ffd27a`/Glut `#ffb45c`, Mond `#f4f1dc`/`#fffbe8`, Mond-Schatten `#cfc9b8`, Sterne `#fff6d8` |
+| Waldsilhouette / Hügel | `#18242f` (nah), `#243748` (fern) |
+| Brücke / Schilder / Feuer (Runde 4) | Holz `#c98d5f`/`#a86b3d`/`#8a5630`, Brett `#d8a06e`, Stein `#b8bcc0`/`#9aa0a6`/`#d6dade`, Flamme `#e8772e`/`#f2c14e`/`#fff1d6`, Glut/Funken `#ffd76a`, Stern `#f2c14e` |
 
 ## 4. Grafik-Pipeline (verbindlich)
 
@@ -96,8 +103,11 @@ sie sollen ausdrücklich **nicht** wie Endgrafik wirken. Endgültige Grafiken er
 - Hof: 3200 × 2000 px, Zaunrechteck x 240..2960, y 760..1640, Wegkacheln 96 × 96 px
 - Stadt: 3200 × 1800 px (größer als ein Screen, scrollbar) · Waldsee: 2400 × 1400 px (Wald, großer See, Teich,
   Fluss nach Südwesten, **kein Brunnen**) · Westland („Unbenanntes Land“): 1920 × 1080 px (begehbarer Platzhalter)
-- Straße F150: 200 px · Verbindungswege: 160 px (Norden 160 → 145 px) · Fluss Kreuzung: 260 px ·
-  Fluss Waldsee: 180 → 340 px · Brücke: 200 × 260 px
+- Straße F150: 200 px · Verbindungswege: 160 px (Norden 160 → 145 px) · **Kleiner Fluss Kreuzung (Runde 4): 180 px
+  (x 1100..1280)** · Fluss Waldsee: 180 → 340 px · **Brückendeck Kreuzung: 260 × 200 px** (`deko/bruecke.png`, Fußpunkt
+  [1190, 700], Deck x 1060..1320, y 500..700)
+- **Waldlichtung:** 1600 × 1000 px, Himmelband y 0..260 · **Nordpfad:** 1920 × 1080 px · **Ressourcenlager (`sackgasse`):**
+  1920 × 1080 px, Weg 160 px, Nordkante x ≈ 1745..1905
 - Bildschirm: 1280 × 720, Querformat; Kamera zoomt nicht.
 
 ## 7. Offene Punkte

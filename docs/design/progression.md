@@ -8,12 +8,13 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 ### Tag 1 (10–20 Minuten Spielzeit)
 
 - Startkatze begrüßen, Zufallsfunde `holz`, `stein`, `beere` entdecken.
-- Alle acht Gebiete ansehen: Hof (groß, scrollbar, Zaun), Stadt (deutlich größer als ein Bildschirm, scrollbar;
+- Alle neun Gebiete ansehen: Hof (groß, scrollbar, Zaun), Stadt (deutlich größer als ein Bildschirm, scrollbar;
   Rathaus mittig, Ausrüstungsladen, Eierladen in Eiform, Oststraße mit F150-Rückfahrt), Kolosseum (gewundener Nordweg,
   anfangs von Wachen mit gekreuzten Speeren versperrt – frei nach dem Besuch des Waldsees), Unbenanntes Land
   (offener Westweg, begehbarer Platzhalter), Waldsee (Waldgebiet mit großem See, Teich, Fluss nach Südwesten,
-  Angelplatz – kein Brunnen), Kreuzung (Fluss, Brücke), Waldlager/Sackgasse (Holzfällerlager, Erzmine, Steinbruch),
-  Waldlichtung (ewige Dämmerung).
+  Angelplatz – kein Brunnen), Kreuzung (Wald-Kreuzung mit kleinem Fluss und begehbarer Brücke), Nordpfad (Waldweg,
+  Platzhalter), Ressourcenlager/Sackgasse (Holzfällerlager, Erzmine, Steinbruch – drei Sammel-Spots mit Tierauswahl),
+  Waldlichtung (ewige Dämmerung, Lagerfeuer, Schilder „Guide“ und „Run“).
 - Ersten Fund an Land ziehen: Ente (Waldsee, Garantie nach 6 Besuchen) oder erstes Ei beim Angeln am Angelplatz
   am Waldsee (Ziege/Huhn/Schaf, Garantie nach 8–10 Versuchen).
 - Erstes Tier zur Arbeit schicken (Ziege → Holz, Ente → Stein) und den Ertrag sehen.
@@ -27,26 +28,27 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 - 6–8 Tierarten: Waldsee-Eier komplett (Ziege, Huhn, Schaf), Ente, Frosch, dazu Eichhörnchen oder Hund an der Waldlichtung.
 - Brutkasten verstehen: Ei einsetzen, Brutzeit (240–480 s) abwarten, schlüpfen sehen.
 - Erste Ausstatter-Rezepte: Futter, Wollstoff, Zaunbausatz, Blumenkasten, Leckerli.
-- Erster Run an der Waldlichtung (3 Minuten, bis zu 5 Tiere, Miniboss nach je 5 Runden, Boss nach je 10).
+- Erster Run an der Waldlichtung (4 Minuten, bis zu 5 Tiere, Miniboss jeder 5., Boss jeder 10. Gegner; Runde 4:
+  Test-Run als Auto-Battler mit Tier- und Gebietswahl – 4 Minuten statt früher 3 Minuten).
 - Kolosseum Rang 1–3 (Quest `q_kolosseum`, 3 Siege je Rang, Gold 50 → 150 pro Sieg, Richtwert). Der Nordweg in der
   Stadt wird frei, sobald der Waldsee im Süden besucht wurde.
-- Erstes Dungeon in der Erzmine im Waldlager (Belohnung: seltenes Accessoire, z. B. Flügelumhang, Ruhestein, Federkissen).
+- Erstes Dungeon in der Erzmine im Ressourcenlager (Belohnung: seltenes Accessoire, z. B. Flügelumhang, Ruhestein, Federkissen).
 - Ausbau: Lager (80 Holz, 40 Stein), danach Stall-Stufe 2 (Richtwert 120 Holz, 60 Stein).
 - Ziel am Wochenende: 8 Arten, 1 seltenes Accessoire, Lager gebaut.
 
 ### Monat 1 (langfristig, tägliche kurze Sitzungen)
 
 - 12–13 Tierarten, inklusive Maulwurf, Esel, Fledermaus, Taube und Kuh (Stadt-Eier im Eierladen).
-- Waldlager mit Erzmine, Steinbruch und Holzfällerlager als Erz-, Stein- und Holzquelle im Vollbetrieb (Maulwurf 2,0 Stein/min, Esel 1,5 Erz/min).
+- Ressourcenlager mit Erzmine, Steinbruch und Holzfällerlager als Erz-, Stein- und Holzquelle im Vollbetrieb (Maulwurf 2,0 Stein/min, Esel 1,5 Erz/min); dazu Idle-Sammel-Spots mit bis zu 2 Tieren je Spot (Holz 2,0/min·Tier, Erz 1,5/min·Tier, Stein 2,0/min·Tier laut `data/runs.json`).
 - Kolosseum Ränge 4–6 (1-gegen-mehrere, deutlich schwerer als Dungeons, nur manuell, kein Zeitlimit).
 - Alle Hof-Ausbaustufen mindestens Stufe 3 (Farmhaus, Basis, Lager, Stall).
 - Erste epische Accessoires aus Dungeons (z. B. Sonnensegel) und Accessoire-Sets über alle vier Plätze
   (Kopf, Rücken, Pfote links, Pfote rechts) zusammenstellen.
-- Ziel nach Monat 1: 13 Arten, 6 Accessoires, alle 8 Gebiete voll genutzt.
+- Ziel nach Monat 1: 13 Arten, 6 Accessoires, alle 9 Gebiete voll genutzt.
 
 ### Monat 3 (Sammlungs- und Langzeitziel)
 
-- Alle 16 Tierarten im Roster (Fuchs und Eule als seltene Eier aus Waldlichtung/Waldlager, Garantie nach je 14 Versuchen).
+- Alle 16 Tierarten im Roster (Fuchs und Eule als seltene Eier aus Waldlichtung/Ressourcenlager, Garantie nach je 14 Versuchen).
 - Kolosseum Ränge 7–9 und Endlos-Kämpfe nach dem Titel (Prinzip aus der Recherche zu Oblivion-Arenen).
 - Dungeons auf höchster Stufe für legendäre Artefakte; Krone über die Kolosseums-Quest.
 - Deko- und Skin-Sammlung (Edelsteine nur für Skins, Designs, Deko – siehe unten).
@@ -60,14 +62,15 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 | --- | --- | --- |
 | Ziege (Arbeit) | 2,5 Holz/min = 150 Holz/h | bester Holzlieferant im Hof |
 | Eichhörnchen (Arbeit) | 2,0 Holz/min = 120 Holz/h | Waldlichtung |
-| Maulwurf (Arbeit) | 2,0 Stein/min = 120 Stein/h | Erzmine im Waldlager |
-| Esel (Arbeit) | 1,5 Erz/min = 90 Erz/h | Erzmine im Waldlager |
+| Maulwurf (Arbeit) | 2,0 Stein/min = 120 Stein/h | Erzmine im Ressourcenlager |
+| Esel (Arbeit) | 1,5 Erz/min = 90 Erz/h | Erzmine im Ressourcenlager |
 | Ente (Arbeit) | 1,2 Stein/min = 72 Stein/h | Waldsee |
 | Katze (Arbeit) | 0,8 Holz/min = 48 Holz/h | Starttier, weniger als Spezialisten |
 | Tierprodukte | Milch 1,2/h · Frühstücksei 1,5/h · Wolle 1,0/h · Honig 0,8/h · Daunenfeder 1,0/h · Butter 0,8/h | Wolle ab 20, Honig ab 10, Butter ab 30 Zuneigung |
 | Rezepte | Veredelung: Wolle 4 → Wollstoff (Wert 30) · Beere 2 → Futter (Wert 4) | Ausstatter, Farmhaus, Eierladen, Brutkasten |
-| Runs (Waldlichtung) | Gold + Materialien + seltene Eier (Biene, Fuchs) | 3 Minuten, endlos skalierend |
-| Dungeons (Erzmine im Waldlager) | seltene Accessoires | nur manuell, kein Zeitlimit |
+| Runs (Waldlichtung, Schild „Run“) | Gold + Rohstoffe (Holz, Erz, Stein) + Punkte; seltene Eier (Biene, Fuchs) geplant | 4 Minuten (240 s; Runde 4, früher 3 Minuten), Auto-Battler-Test-Run, Miniboss/Boss-Takt, Beute je Run-Gebiet |
+| Dungeons (Erzmine im Ressourcenlager) | seltene Accessoires | nur manuell, kein Zeitlimit |
+| Sammel-Spots (Ressourcenlager) | Holz, Erz, Stein im Hintergrund (Idle) | 2 Tiere je Spot, Raten laut `data/runs.json` (2,0 / 1,5 / 2,0 pro Tier und Minute) |
 | Kolosseum (nördlich der Stadt; Nordweg erst nach Waldsee-Besuch frei) | Gold (Hauptquelle für Gold) | 1-gegen-mehrere, nur manuell, kein Zeitlimit |
 | Quests | einmalige Belohnungen (Gold, Accessoires, Freischaltungen) | `q_kolosseum`, `q_bergwerk`, `q_eierladen`, `q_lichtung` |
 
@@ -96,17 +99,23 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 
 ### Wildfahrten / Runs (Waldlichtung, Quest `q_lichtung`)
 
-- Team: bis zu 5 Tiere, eines davon Leitfigur (Anführer-Bonus).
-- Zeitlimit: **180 Sekunden** (3 Minuten). Einmalig auf **240 Sekunden** (4 Minuten) einstellbar
-  (`zeitlimit_erweiterbar_sekunden = 60`). Niemals länger.
-- Rundenbasiert nach Geschwindigkeit. Alle 5 Runden ein Miniboss (`miniboss_alle = 5`), alle 10 Runden ein Boss
-  (`boss_alle = 10`), danach endlos skalierend (Gegnerstufe steigt, Belohnung steigt mit Kappe).
-- Zuerst nur manuell. Später optionale Automatik mit festen Wenn-dann-Regeln, die **schlechter** ist als gutes
-  manuelles Spiel. 3×-Tempo wird im Spiel freigeschaltet (nicht mit Edelsteinen kaufbar).
-- Belohnung: Gold, Materialien, seltene Eier (Biene, Fuchs); keine Pflichtquelle hängt nur am Run-Erfolg
-  (Garantie-Funde sind auch über Erkundungen erreichbar).
+- Team: bis zu 5 Tiere aus dem eigenen Roster, Tierauswahl am Schild „Run“ in der Waldlichtung.
+- Zeitlimit: **240 Sekunden** (4 Minuten). Runde 4: Der frühere 3-Minuten-Scope (180 s) ist abgelöst; das
+  Test-Run-Zeitlimit ist fest 4 Minuten. `data/runs.json` (`dauer_sekunden = 240`) und `kurven.json`
+  (`zeitlimit_sekunden = 240`, `zeitlimit_erweiterbar_sekunden = 0`) stimmen überein. Niemals länger.
+- Rundenbasiert im festen Takt: alle 3 s ein Rundentakt (`runden_sekunden = 3.0`), also 80 Takte in 240 s = 4:00.
+  `runde` ist die 1-basierte Gegner-Nummer; Miniboss jeder 5. Gegner (`miniboss_alle = 5`), Boss jeder 10. Gegner
+  (`boss_alle = 10`). Ein Gegner braucht je nach HP mehrere Takte; nach 80 Takten endet der Run regulär mit Sieg
+  (Team lebt) und z. B. 30 besiegten Gegnern.
+- Prototyp (Runde 4): **Test-Run als Auto-Battler** (`scripts/runs/run_autobattler.gd`), deterministisch mit Seed
+  und ohne manuelle Eingriffe. Gebietswahl zwischen Waldlichtung, Wald-Kreuzung und Ressourcenlager (Beute- und
+  Punktefaktoren in `data/runs.json`). Später optionale Automatik mit festen Wenn-dann-Regeln; manuelles Spiel
+  bleibt stärker. 3×-Tempo wird später im Spiel freigeschaltet (nicht mit Edelsteinen kaufbar).
+- Belohnung im Test-Run: Rohstoffe (Holz, Erz, Stein) und Gold je besiegtem Gegner sowie Punkte für die Bestenliste
+  (`runs`: gesamt, beste_runde, beste_punkte); seltene Eier (Biene, Fuchs) bleiben für den Ausbau geplant. Keine
+  Pflichtquelle hängt nur am Run-Erfolg (Garantie-Funde sind auch über Erkundungen erreichbar).
 
-### Dungeons (Erzmine im Waldlager, Quest `q_bergwerk`)
+### Dungeons (Erzmine im Ressourcenlager, Quest `q_bergwerk`)
 
 - Raidartige Bosse, **nur manuell**, kein Zeitlimit.
 - Belohnung: seltene Artefakte = Accessoires mit `fundort: dungeon` (Flügelumhang, Ruhestein, Federkissen).
@@ -142,7 +151,7 @@ Die konkreten Kosten stehen im Spiel in `data/gebaeude.json` (Basispreise) plus 
 ## Anti-Softlock-Regeln (automatisch geprüft)
 
 Der Test `data/pruefungen/test_anti_softlock.gd` prüft bei jedem Testlauf:
-1. Fixpunkt ab Startkatze (Pool `holz`, `stein`, `beere` + Startgebiet Hof): alle 16 Tierarten, alle 8 Gebiete,
+1. Fixpunkt ab Startkatze (Pool `holz`, `stein`, `beere` + Startgebiet Hof): alle 16 Tierarten, alle 9 Gebiete,
    alle Rezepte und alle Pflichtmaterialien (Basis-Ressourcen, Pool-Items, Rezept-Zutaten, Arbeits- und
    Produkt-Items) sind erreichbar. Gold gilt als erreichbar, sobald Stadt (Kolosseum) und Waldlichtung (Runs) offen sind.
    Die Tor-Sperre am Stadt-Nordtor (`sperre: waldsee_besucht`) gilt im Fixpunkt als aufhebbar, weil der Waldsee
@@ -154,3 +163,6 @@ Der Test `data/pruefungen/test_anti_softlock.gd` prüft bei jedem Testlauf:
 4. Passive genau auf Stufe 3, 6 und 10; alle IDs eindeutig; alle Referenzen gültig.
 5. Gegenprobe mit absichtlich kaputten Daten (fehlende Quelle, unerreichbare Zutat, abgeschnittener Ausgang):
    Die Erreichbarkeitsprüfung muss die Lücken erkennen.
+6. Runs und Sammelplätze (Runde 4): `data/runs.json` hat 4 Minuten (240 s), höchstens 5 Tiere, 3 Run-Gebiete und
+   3 Sammel-Spots (Holz 2,0, Erz 1,5, Stein 2,0 pro Tier und Minute); `kurven.run.zeitlimit_sekunden` passt dazu.
+   9 Gebiete inkl. Nordpfad, Kreuzung mit 4 echten Ausgängen; nur der Hof-Südweg ist ein Platzhalter-Ausgang ohne Ziel.

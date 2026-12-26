@@ -1,6 +1,6 @@
 # Welt-Topologie und Nahtstellen (Farming Fighters)
 
-Stand: 26.12.2026 (Runde 3) · Agent 1 (Lead) · Verbindlich für Welt, UI, Daten, Grafik und Tests.
+Stand: 26.12.2026 (Runde 4) · Agent 1 (Lead) · Verbindlich für Welt, UI, Daten, Grafik und Tests.
 Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema.md](../data/schema/schema.md).
 
 ## 1. Darstellung (für alle Gebiete gleich)
@@ -16,7 +16,9 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
   in einem Y-sortierten Container: kleineres Y = weiter hinten.
 - **Licht:** warme Nachmittagssonne von **schräg oben links** (ca. 10–11 Uhr). Highlights oben links,
   weiche Schatten fallen nach **unten rechts** (Länge ca. 20–25 % der Objekthöhe).
-  Sonderfall **Waldlichtung:** ewige Dämmerung – kühles blauviolettes Umgebungslicht, warme Lichtpunkte (Laternen).
+  Sonderfall **Waldlichtung (permanente Dämmerung):** oberes Band y 0..260 zeigt Abendhimmel (Ausnahme zur
+  Top-Down-Fläche): Sonne halb am Horizont links, **Mond dominant**, **Sterne sichtbar**; Wiese kühl blau-grün,
+  warme Lichtpunkte (Feuer, Laternen).
 - **Palette:** wie `assets/art/referenz_stil.png` (nur Referenz für Farben, Perspektive, Licht, Proportionen):
   Wiese `#b7d48a`/`#a3c978`, Wege `#e6d5b0`/`#d4bd92`, Holz `#c98d5f`/`#a86b3d`, Dachziegel `#c8553d`/`#a8432f`,
   Kontur `#4b372b`, Himmel `#dff0e3`/`#bfe0f2` (Waldlichtung gedämpfter).
@@ -43,13 +45,12 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
                               |
                          Nordweg (S-Kurve, Speer-Wachen)
                               |
-[ Unbenanntes Land ] - [ STADT ] ----(F150, Osten)---- [ HOF ] ----(Osten)---- [ KREUZUNG ]
-        (Westen)            |                            |                         |  |  |
-                       (Südwesten)                  (Süden, freier             Nord  Süd Ost
-                            |                        Platzhalterweg)             |    |   |
-                     [ Waldsee ]                                             (gesperrt) | [ Waldlichtung ]
-                  (Wald, See, Teich, Fluss)                                              |
-                                                                                    [ Sackgasse / Waldlager ]
+[ Unbenanntes Land ] - [ STADT ] ----(F150, Osten)---- [ HOF ] ----(Osten)---- [ KREUZUNG ] ----(Osten)---- [ WALDLICHTUNG ]
+        (Westen)            |                            |                         |  |  |                 (Dämmerung, Lagerfeuer,
+                       (Südwesten)                  (Süden, freier             Nord  Süd  West-Ost            2 Schilder, Runs 4:00)
+                            |                        Platzhalterweg)             |    |
+                     [ Waldsee ]                                            [ NORDPFAD ] [ RESSOURCENLAGER ]
+                  (Wald, See, Teich, Fluss)                (Platzhalter)   (Holzfällerlager, Erzmine, Steinbruch)
 ```
 
 | ID | Name | Größe (px) | Rolle |
@@ -59,9 +60,10 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
 | `kolosseum` | Kolosseum | 1600 × 1000 | Arena, Weg mit zwei Speer-Wachen; von Stadt nur über freigegebenes Nordtor |
 | `waldsee` | Waldsee | **2400 × 1400** | Waldgebiet: großer See, Teich, Fluss nach Südwesten; kein Brunnen |
 | `westland` | Unbenanntes Land | 1920 × 1080 | begehbarer Platzhalter-Bereich westlich der Stadt |
-| `kreuzung` | Kreuzung | 1920 × 1080 | Fluss mit Brücke; Wege nach Norden, Süden, Osten, Westen (Hof) |
-| `sackgasse` | Waldlager | 1920 × 1080 | Endgebiet: Holzfällerlager, Erzmine, Steinbruch (Weg von NO nach SW) |
-| `waldlichtung` | Waldlichtung | 1600 × 1000 | Lichtung in ewiger Dämmerung, Runstein |
+| `kreuzung` | Kreuzung | 1920 × 1080 | Wald-Kreuzung: kleiner Fluss, begehbare Brücke; Wege nach Norden (Nordpfad), Süden (Ressourcenlager), Osten (Waldlichtung), Westen (Hof) |
+| `nordpfad` | Nordpfad | 1920 × 1080 | begehbarer Nordweg (Wald, Platzhalter-Lichtung) |
+| `sackgasse` | Ressourcenlager | 1920 × 1080 | Endgebiet ohne Weiterweg: Holzfällerlager (links), Erzmine (Mitte oben), Steinbruch (unten rechts) – drei Sammel-Spots |
+| `waldlichtung` | Waldlichtung | 1600 × 1000 | permanente Dämmerung (Sonne tief, Mond dominant, Sterne); Lagerfeuer, Schild Guide, Schild Run; Auto-Battler-Runs (4 min) |
 
 ### 2.1 hof (Hof) – 3200 × 2000
 
@@ -162,32 +164,79 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
 - **Kamera-Start:** `[1200, 760]`.
 - Der Bereich ist absichtlich **unbenannt** („Unbenanntes Land“) und dient als begehbarer Platzhalter.
 
-### 2.6 kreuzung (Kreuzung) – 1920 × 1080
+### 2.6 kreuzung (Wald-Kreuzung) – 1920 × 1080
 
-- Kreuzung Mitte **[900, 600]**; Fluss vertikal x 1040..1300 über die ganze Höhe (260 px).
-- **Brücke:** x 1040..1300, y 500..700 (200 px breit, 260 px lang) – verbindet West/Ost über den Fluss.
-- Wege: West (Hof) y 500..700, x 0..1040 · Ost (Waldlichtung) y 500..700, x 1300..1920 ·
-  Nord x 820..980, y 0..500 · Süd x 820..980, y 700..1080.
-- Ausgänge: `[90, 600]` → `hof` (label "Hof", seite "links") · `[1830, 600]` → `waldlichtung`
-  (label "Waldlichtung", seite "rechts") · `[900, 1010]` → `sackgasse` (label "Waldlager", seite "unten") ·
-  `[900, 70]` → `ziel: ""`, label "Nordpfad", seite "oben", hinweis "Nordpfad: noch gesperrt (Platzhalter).".
-  > Korrektur Runde 3: Die Kreuzung liegt laut Aufbau östlich des Hofes; der Weg nach Norden bleibt ein
-  > Hinweis-Platzhalter. Die Ausgänge der Kreuzung (Hof, Waldlager, Waldlichtung, Nordpfad-Hinweis) bleiben unverändert.
+- Kreuzung Mitte **[900, 600]**; **kleiner Fluss** vertikal x 1100..1280 (180 px) über die ganze Höhe.
+- **Begehbare Brücke:** Holzbrücke `deko/bruecke.png` (260 × 200) bei Fußpunkt **[1190, 700]**, überspannt den Fluss
+  (x 1060..1320, y 500..700). West- und Ostweg gehen nahtlos in die Brücke über; kein Tor, keine Sperre.
+- **Wege (3/4, klar lesbar):** West (Hof) y 500..700, x 0..1100 · Ost (Waldlichtung) y 500..700, x 1280..1920 ·
+  Nord (Nordpfad) x 820..980, y 0..500 · Süd (Ressourcenlager) x 820..980, y 700..1080.
+- **Ausgänge:** `[90, 600]` → `hof` (label "Hof", seite "links") · `[1830, 600]` → `waldlichtung`
+  (label "Waldlichtung", seite "rechts") · `[900, 1010]` → `sackgasse` (label "Ressourcenlager", seite "unten") ·
+  `[900, 70]` → `nordpfad` (label "Nordpfad", seite "oben"). Alle `art: "tor"`, keine Sperre, kein leerer Ziel-Hinweis.
+- **Standard-Deko (Wald, Fußpunkte):** tanne [220, 200] · tanne [520, 170] · tanne [700, 150] · tanne [1420, 180] ·
+  tanne [1720, 200] · tanne [260, 900] · tanne [600, 930] · tanne [1420, 930] · tanne [1740, 880] ·
+  baum [260, 470] · baum [1660, 470] · busch [600, 780] · busch [1420, 780] · busch [1020, 880] · busch [1000, 300].
+- **Kamera-Start:** `[900, 560]`.
 
-### 2.7 sackgasse (Waldlager) – 1920 × 1080
+### 2.7 sackgasse (Ressourcenlager) – 1920 × 1080 (Endgebiet ohne Weiterweg)
 
-- **Wegführung von Nordosten nach Südwesten:** Band 160 px breit über [1720, 60] → [1300, 380] → [900, 640] → [320, 980].
-- Holzfällerlager: Fußpunkt **[1400, 330]** (PNG 380 × 260).
-- Erzmine: Fußpunkt **[980, 600]** (PNG 360 × 260).
-- Steinbruch: Fußpunkt **[560, 860]** (PNG 360 × 240).
-- Einziger Ausgang: `anker: [1760, 90]`, `ziel: "kreuzung"`, `label: "Kreuzung"`, `seite: "rechts"`.
+- **Wegführung von Nordosten nach Südwesten (nahtlos von der Kreuzung):** Band 160 px breit über
+  [1790, −20] → [1460, 280] → [1120, 540] → [800, 800] → [440, 1040]. Der Weg erreicht die Nordkante (y = 0)
+  bei x ≈ 1745..1905 (160 px, gleiche Farbe/Rand wie der Kreuzung-Südweg). **Norden = oben (kleineres y)** – in
+  Skript und Szene gleich dokumentiert.
+- **Drei Sammel-Spots (Fußpunkte):**
+  - **Holzfällerlager (links):** [420, 560] (PNG 380 × 260) → Ressource `holz`
+  - **Erzmine (Mitte oben):** [1120, 270] (PNG 360 × 260) → Ressource `erz`
+  - **Steinbruch (unten rechts):** [1560, 880] (PNG 360 × 240) → Ressource `stein`
+- **Einziger Ausgang:** `anker: [1790, 70]`, `ziel: "kreuzung"`, `label: "Kreuzung"`, `seite: "rechts"`, `art: "tor"`.
+- **Standard-Deko:** tanne [140, 280] · tanne [720, 220] · tanne [1760, 360] · tanne [240, 820] · tanne [1180, 720] ·
+  baum [1700, 640] · busch [700, 520] · busch [1300, 860] · stein [1000, 920].
+- **Interaktion:** Tipp auf einen Spot öffnet das kompakte **Sammel-Panel** (Tierauswahl, max. 2 Tiere je Spot;
+  jedes Tier sammelt nur an einem Ort). In-World-Text nur Spot-Name + kleine Zeile „x/2 Tiere“. Erträge laut
+  `data/runs.json` (Holz 2,0/min·Tier, Erz 1,5/min·Tier, Stein 2,0/min·Tier); automatische Gutschrift im Spiel
+  (Main, 1-s-Schritte), Zuordnung im Spielstand `sammelplaetze`.
+- **Kamera-Start:** `[1000, 540]` (so liegt das Label „Holzfällerlager“ frei unter der HUD-Leiste).
 
-### 2.8 waldlichtung (Waldlichtung) – 1600 × 1000 (ewige Dämmerung)
+### 2.8 waldlichtung (Waldlichtung) – 1600 × 1000 (permanente Dämmerung)
 
-- Lichtung Mitte [800, 520]; Runstein: Fußpunkt **[800, 620]** (PNG 160 × 140, Platzhalter-Aktion „Start der Runs“).
-- Weg vom Westen: x 0..260, y 740..900; `anker: [90, 820]`, `ziel: "kreuzung"`, `label: "Kreuzung"`,
-  `seite: "links"`.
-- Farbstimmung: gedämpftes Blau/Violett, warme Laternen-Lichtpunkte (Palette in `stil_leitfaden.md`).
+- **Himmel:** oberes Band y 0..260 als Abendhimmel (Ausnahme zur Top-Down-Fläche): oben Indigo/Violett, Horizont
+  links warm orange; **Sonne** halb am Horizont links [300, 250] (r ≈ 40, warmes Glühen); **Mond dominant**
+  [1120, 100] (r ≈ 62, hell mit Glühen); **Sterne sichtbar** (viele kleine helle Punkte, einige größere); dunkle
+  Wald-/Hügel-Silhouette am Horizont.
+- Wiese gedämpft blau-grün; Weg vom Westen x 0..260, y 740..900; `anker: [90, 820]`, `ziel: "kreuzung"`,
+  `label: "Kreuzung"`, `seite: "links"`, `art: "tor"`.
+- **Lagerfeuer:** `deko/lagerfeuer.png` (140 × 120) Fußpunkt **[800, 560]**; Tipp → kurzer Hinweis
+  „Lagerfeuer: Wärmt die Gruppe. Runs startest du am Schild ‚Run‘.“ (kein Run-Start).
+- **Schild 1 (Guide/Leaderboard):** `deko/schild_guide.png` (150 × 170) Fußpunkt **[560, 640]**; Label „Guide“
+  darüber. Tipp → kompaktes Guide-Panel: Mechanik-Übersicht in max. 4 kurzen Zeilen + Fortschrittsstand
+  (Gebiete besucht x/9, Tiere, Runs, bester Run: Runde/Punkte).
+- **Schild 2 (Run-Setup):** `deko/schild_run.png` (150 × 170) Fußpunkt **[1040, 640]**; Label „Run“ darüber.
+  Tipp → kompaktes Run-Setup-Panel: Tierauswahl (max. 5 Tiere, Toggle), Gebietswahl (3 Optionen aus
+  `data/runs.json`: Waldlichtung, Wald-Kreuzung, Ressourcenlager), Knopf „Run starten (4:00)“.
+- **Test-Run (Auto-Battler):** **4 Minuten = 240 Sekunden** (Abweichung zum früheren 3-Minuten-Scope ist in
+  Plan, Design-Doku und Tests aktualisiert), Rundentakt alle 3 s (80 Takte = 4:00), `runde` = Gegner-Nummer
+  (Miniboss jeder 5., Boss jeder 10. Gegner);
+  Team-HP/Schaden aus `data/tiere.json` (`kampf.basis_leben`, `kampf.basis_angriff`); Beute/Punkte je Gebiet
+  (Faktoren in `data/runs.json`); Anzeige: Timer, Runde, Team-HP, Gegner, kurzes Log; Ende bei Zeit abgelaufen
+  oder Team besiegt; Ergebnis-Panel mit Beute; Gutschrift über `GameState.beute_gutschreiben` und
+  `GameState.run_eintragen`. Schnittstellen: `docs/schnittstellen_runs.md`.
+- **Runstein** wird nicht mehr platziert (Platzhalter `deko/runstein.png` bleibt ungenutzt).
+- **Standard-Deko:** tanne [260, 420] · tanne [1340, 420] · tanne [300, 760] · tanne [1280, 760] · baum [180, 300] ·
+  baum [1420, 300] · busch [1160, 880] · busch [480, 880].
+- **Kamera-Start:** `[800, 360]` (so ist das Himmelband y 0..260 mit Sonne, Mond und Sternen im Bild).
+
+### 2.9 nordpfad (Nordpfad) – 1920 × 1080 (begehbarer Nordweg, Platzhalter)
+
+- Waldweg von Süden (Kreuzung): x 820..980, y 1080..620, dann Bogen nach Westen [880, 520] → [760, 420] → [620, 360],
+  endet auf einer kleinen Lichtung [560, 380]; 160 px breit.
+- Platzhalter-Schild `deko/tor.png` bei **[520, 430]** mit Aktion (Dialog „[PLATZHALTER] Nordpfad: Hier geht der Weg
+  später weiter.“).
+- **Ausgang:** `seite: "unten"`, `anker: [900, 1010]`, `ziel: "kreuzung"`, `label: "Kreuzung"`, `art: "tor"`.
+- **Standard-Deko:** tanne [200, 260] · tanne [460, 180] · tanne [1300, 220] · tanne [1600, 260] · tanne [1760, 520] ·
+  tanne [1400, 760] · tanne [160, 760] · tanne [420, 860] · tanne [1380, 900] · baum [1080, 420] · baum [1540, 620] ·
+  busch [640, 700] · busch [1120, 880].
+- **Kamera-Start:** `[900, 600]`.
 
 ## 3. Datenfelder (siehe `data/schema/schema.md`)
 
@@ -199,6 +248,14 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
   setzt `waldsee_besucht = true`; `GameState.fortschritt_erfuellt(schluessel)` prüft es.
 - `data/gebaeude.json`: `grafik` = `res://assets/art/gebaeude/<id>.png` bzw. `res://assets/art/deko/<id>.png`.
 - Spielstand: Feld `wege` (Liste aus `instanz_id`, `typ`, `gebiet`, `position`, `rotation`).
+- **Neu (Runde 4):** `data/runs.json` (Run- und Sammel-Konfiguration: `dauer_sekunden: 240`, `max_tiere: 5`,
+  `runden_sekunden: 3.0`, `miniboss_alle: 5`, `boss_alle: 10`, `gebiete[]` mit `beute_faktor`/`punkte_faktor`,
+  `sammelplaetze` {spot: {name, ressource, ertrag_pro_tier_minute}}).
+- **Neu im Spielstand (Runde 4):** `runs` {gesamt, beste_runde, beste_punkte}, `sammelplaetze` {holzfaellerlager: [],
+  erzmine: [], steinbruch: []} (max. 2 Tiere je Spot, jedes Tier nur an einem Ort), `gebiete_besucht` (Liste der
+  besuchten Gebiets-IDs für den Guide-Fortschritt).
+- **Neue Deko-IDs (Runde 4):** `bruecke` (kreuzung), `lagerfeuer`, `schild_guide`, `schild_run` (waldlichtung);
+  `runstein` bleibt als Eintrag, wird aber nicht mehr platziert. Gebiet `nordpfad` neu (9 Gebiete insgesamt).
 - Gebäude-IDs: `holzfaellerlager`, `erzmine`, `steinbruch`, `speerwache`, `runstein`, `brunnen` (nur Hof),
   `ausstatter` (Name „Ausrüstungsladen“). **Neu:** `kolosseum_fern` (Deko, stadt), `wachen_gekreuzt` (Deko, stadt),
   `angelplatz` (Deko, waldsee), `tanne` (Deko; Hof/Waldsee/Westland).
@@ -215,9 +272,10 @@ Der Nutzer kann jede Datei später unter **gleichem Namen und gleicher Größe**
 | `assets/art/hintergrund/kolosseum.png` | 1600 × 1000 | Sandboden, Weg Süden |
 | `assets/art/hintergrund/waldsee.png` | **2400 × 1400** | Waldboden, großer See, Teich, Fluss nach Südwesten, Weg Nordosten |
 | `assets/art/hintergrund/westland.png` | **1920 × 1080** | Offene Wiese mit Hügeln, Weg von Osten (y 880..1040) mit runder Endung |
-| `assets/art/hintergrund/kreuzung.png` | 1920 × 1080 | Wiese, Fluss, Brücke, vier Wege |
-| `assets/art/hintergrund/sackgasse.png` | 1920 × 1080 | Waldboden, Diagonalweg NO→SW |
-| `assets/art/hintergrund/waldlichtung.png` | 1600 × 1000 | Dämmerungswiese, Weg Westen |
+| `assets/art/hintergrund/kreuzung.png` | 1920 × 1080 | Wald-Kreuzung: kleiner Fluss (x 1100..1280), Brückendeck, vier Wege |
+| `assets/art/hintergrund/sackgasse.png` | 1920 × 1080 | Waldboden, Diagonalweg NO→SW (Nordkante x ≈ 1745..1905) |
+| `assets/art/hintergrund/waldlichtung.png` | 1600 × 1000 | Abendhimmel (Sonne links, Mond dominant, Sterne), gedämpfte Wiese, Weg Westen |
+| `assets/art/hintergrund/nordpfad.png` | **1920 × 1080** | Waldweg von Süden nach Nordwesten zur kleinen Lichtung |
 | `assets/art/gebaeude/farmhaus.png` | 360 × 280 | Bauernhaus |
 | `assets/art/gebaeude/stall.png` | 330 × 290 | Stall |
 | `assets/art/gebaeude/lager.png` | 200 × 160 | Lager |
@@ -242,6 +300,10 @@ Der Nutzer kann jede Datei später unter **gleichem Namen und gleicher Größe**
 | `assets/art/deko/runstein.png` | 160 × 140 | Runstein (Lichtung) |
 | `assets/art/deko/tor.png` | 160 × 120 | Tor / Wegweiser für Gebietsausgänge (ohne F150) |
 | `assets/art/deko/angelplatz.png` | **140 × 80** | Angelplatz am See (Steg/Angelpose) – ersetzt den Brunnen im Waldsee |
+| `assets/art/deko/bruecke.png` | **260 × 200** | Begehbare Holzbrücke (Planken, Geländer, Pfosten) über den Fluss |
+| `assets/art/deko/lagerfeuer.png` | **140 × 120** | Lagerfeuer (Steinring, Scheite, Flamme, warmes Glühen) |
+| `assets/art/deko/schild_guide.png` | **150 × 170** | Schild „Guide“ (Buch-/Stern-Symbol) |
+| `assets/art/deko/schild_run.png` | **150 × 170** | Schild „Run“ (gekreuzte Klingen/Flagge) |
 | `assets/art/hof/zaun_segment.png` | 192 × 96 | Zaunsegment, **durchsichtig** (Alpha ≤ 0,55) |
 | `assets/art/wege/weg_gerade.png` | 96 × 96 | Wegkachel gerade |
 | `assets/art/wege/weg_kurve.png` | 96 × 96 | Wegkachel Kurve |
@@ -269,7 +331,8 @@ Der Nutzer kann jede Datei später unter **gleichem Namen und gleicher Größe**
 | Stadt ↔ Westland | Westweg x 0..700, y 880..1040 (160 px, waagerecht), Anker [70, 960] | Westland Ostweg y 880..1040 (160 px, waagerecht), Anker [1840, 960] | gleiche Breite, gleiche Höhe (Mitte 960), waagerecht, offen |
 | Stadt ↔ Waldsee (Südwest) | Südwestweg [1220, 1280] → [860, 1800], 160 → 180 px, Anker [880, 1720] | Waldsee Nordostweg [2160, 40] → [1470, 640], 160 px, Anker [2220, 80] | beide diagonal von NO nach SW, 160 px am Rand |
 | Hof ↔ Kreuzung | Hof Ostweg y 1000..1160, Anker [3030, 1080] | Kreuzung Westweg y 500..700, Anker [90, 600] | waagerecht, 160 px |
-| Kreuzung ↔ Waldlager | Kreuzung Südweg x 820..980, Anker [900, 1010] | Waldlager Nordostweg, Anker [1760, 90] | 160 px, NO→SW |
+| Kreuzung ↔ Ressourcenlager | Kreuzung Südweg x 820..980 (160 px, senkrecht), Anker [900, 1010] | Ressourcenlager Nordostweg 160 px, erreicht die Nordkante bei x ≈ 1745..1905, Anker [1790, 70] | gleiche Breite/Farbe; Richtung Süd → Südwest; nahtlos |
+| Kreuzung ↔ Nordpfad | Kreuzung Nordweg x 820..980, Anker [900, 70] | Nordpfad Südweg x 820..980, Anker [900, 1010] | 160 px, senkrecht, oben/unten |
 | Kreuzung ↔ Waldlichtung | Kreuzung Ostweg y 500..700, Anker [1830, 600] | Waldlichtung Westweg y 740..900, Anker [90, 820] | waagerecht, 160 px |
 | Hof ↔ Stadt (F150) | siehe oben | siehe oben | nur per Truck, Hin- und Rückfahrt |
 
