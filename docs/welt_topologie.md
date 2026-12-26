@@ -1,6 +1,6 @@
 # Welt-Topologie und Nahtstellen (Farming Fighters)
 
-Stand: 26.12.2026 · Agent 1 (Lead) · Verbindlich für Welt, UI, Daten, Grafik und Tests.
+Stand: 26.12.2026 (Runde 3) · Agent 1 (Lead) · Verbindlich für Welt, UI, Daten, Grafik und Tests.
 Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema.md](../data/schema/schema.md).
 
 ## 1. Darstellung (für alle Gebiete gleich)
@@ -8,8 +8,10 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
 - **Perspektive:** 3/4-Top-Down (klassische Handheld-Farm-Ansicht). Grundriss ist ein **rechtwinkliges Raster**
   (quadratische Kacheln, keine Rauten). Keine Kameradrehung, kein perspektivischer Zoom.
 - **Fluchtlinien:** senkrechte Kanten bleiben senkrecht; Tiefe = Y (unten = vorn). Von oben sichtbare Flächen
-  nehmen ca. **ein Drittel** der Objekthöhe ein, die Frontseite ca. zwei Drittel. Runde Dinge (Brunnen, Baumkronen)
-  werden als flache Ellipsen gezeichnet. Dächer und Frontfassaden sind gleichzeitig sichtbar; keine Seitenwände.
+  nehmen ca. **ein Drittel** der Objekthöhe ein, die Frontseite ca. zwei Drittel. Runde Dinge (Brunnen, Baumkronen,
+  Seen) werden als flache Ellipsen gezeichnet. Dächer und Frontfassaden sind gleichzeitig sichtbar; keine Seitenwände.
+- **Wege nach Norden:** nie flach gerade nach oben, sondern **geschwungen (S-Kurve)** und nach hinten schmaler
+  wirkend (160 px unten, ca. 140–150 px am oberen Rand). Wege nach Süden/Südwesten werden nach vorn breiter.
 - **Anker (Ursprung) jedes Objekts:** **Fußpunkt unten mittig** (`position` = Bodenkontakt). Alle Objekte stehen
   in einem Y-sortierten Container: kleineres Y = weiter hinten.
 - **Licht:** warme Nachmittagssonne von **schräg oben links** (ca. 10–11 Uhr). Highlights oben links,
@@ -20,37 +22,43 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
   Kontur `#4b372b`, Himmel `#dff0e3`/`#bfe0f2` (Waldlichtung gedämpfter).
 - **Wegbreiten (Weltpixel):**
   - Straße für den Ford F150 (Hof ↔ Stadt): **200 px**
-  - Verbindungswege zwischen Gebieten: **160 px**
+  - Verbindungswege zwischen Gebieten: **160 px** (Norden 160 → 140–150 px)
   - Hof-Dekorationswege (platzierbare Kacheln): Raster **96 × 96 px**, Kachel = 96 × 96 px
   - Fluss (Kreuzung): **260 px** breit; Brücke **200 px** breit × **260 px** lang
+  - Fluss im Waldsee: 180 px an der Seemündung → **340 px** am Südwestrand (perspektivisch breiter)
   - Zaun im Hof: Rechteck x 240..2960, y 760..1640; Zaun-PNG 192 × 96 px, Ursprung unten mittig
 - **Kamera:** `Camera2D` mit Clamping auf `0..groesse_px` (Weltgröße). Wischen/Ziehen auf freier Fläche bewegt die
   Kamera (Touch + Maus); Ziehen auf Gebäude/Weg verschiebt das Objekt (Kamera bleibt stehen). Das HUD liegt fest
   im `CanvasLayer` (1280×720) und scrollt nicht mit. Startfokus je Gebiet: `kamera_start` in `data/gebiete.json`
-  (z. B. Hof `[900, 1100]`, Stadt `[1280, 560]`), sonst Gebietsmitte.
+  (z. B. Hof `[900, 1100]`, Stadt `[1600, 900]`), sonst Gebietsmitte.
+- **Zurück-Taste (Android) / Escape (Desktop):** schließt zuerst ein offenes Panel; sonst vom aktuellen Gebiet
+  zurück in den **Hof** (nie beenden). Im Hof selbst passiert nichts.
 - **Grafik:** ausschließlich `Sprite2D` mit PNG-Platzhaltern aus `assets/art/...` (siehe Abschnitt 4). Keine
   `Polygon2D`-Kunstwerke, keine `_draw()`-Grafiken für Gebäude, Tiere, Wege oder Deko.
 
 ## 2. Gebiete und Verbindungen
 
 ```
-                    [ Kolosseum ] (Norden der Stadt)
-                         |
-   [ Westtor offen ] - [ STADT ] ----(F150, Osten)---- [ HOF ] ----(Osten)---- [ KREUZUNG ]
-                         |                              |                         |  |  |
-                  (Südwesten)                      (Süden, freier             Nord  Süd Ost
-                         |                        Platzhalterweg)             |    |   |
-                    [ Waldsee ]                                          (gesperrt) | [ Waldlichtung ]
-                                                                                   |
-                                                                            [ Sackgasse / Waldlager ]
+                         [ Kolosseum ]  (Norden der Stadt, gesperrt bis Waldsee besucht)
+                              |
+                         Nordweg (S-Kurve, Speer-Wachen)
+                              |
+[ Unbenanntes Land ] - [ STADT ] ----(F150, Osten)---- [ HOF ] ----(Osten)---- [ KREUZUNG ]
+        (Westen)            |                            |                         |  |  |
+                       (Südwesten)                  (Süden, freier             Nord  Süd Ost
+                            |                        Platzhalterweg)             |    |   |
+                     [ Waldsee ]                                             (gesperrt) | [ Waldlichtung ]
+                  (Wald, See, Teich, Fluss)                                              |
+                                                                                    [ Sackgasse / Waldlager ]
 ```
 
 | ID | Name | Größe (px) | Rolle |
 | --- | --- | --- | --- |
 | `hof` | Hof | 3200 × 2000 | Startgebiet, groß, scrollbar, Zaun, Wege platzieren, F150 nach Westen |
-| `stadt` | Stadt | 2560 × 1440 | Rathaus mittig, Ausrüstungsladen, Eierladen (Eiform), Nordweg Kolosseum, Westtor, Südweg Waldsee |
-| `kolosseum` | Kolosseum | 1600 × 1000 | Arena, Weg mit zwei Speer-Wachen |
-| `waldsee` | Waldsee | 1920 × 1080 | See mit Fluss nach Südwesten, Angelplatz |
+| `stadt` | Stadt | **3200 × 1800** | deutlich größer als ein Screen, scrollbar; Rathaus mittig; Ausrüstungsladen, Eierladen (Eiform); Nordweg (gesperrt), Westweg, Südwestweg, Oststraße |
+| `kolosseum` | Kolosseum | 1600 × 1000 | Arena, Weg mit zwei Speer-Wachen; von Stadt nur über freigegebenes Nordtor |
+| `waldsee` | Waldsee | **2400 × 1400** | Waldgebiet: großer See, Teich, Fluss nach Südwesten; kein Brunnen |
+| `westland` | Unbenanntes Land | 1920 × 1080 | begehbarer Platzhalter-Bereich westlich der Stadt |
 | `kreuzung` | Kreuzung | 1920 × 1080 | Fluss mit Brücke; Wege nach Norden, Süden, Osten, Westen (Hof) |
 | `sackgasse` | Waldlager | 1920 × 1080 | Endgebiet: Holzfällerlager, Erzmine, Steinbruch (Weg von NO nach SW) |
 | `waldlichtung` | Waldlichtung | 1600 × 1000 | Lichtung in ewiger Dämmerung, Runstein |
@@ -59,7 +67,7 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
 
 - **Zaun:** Rechteck x 240..2960, y 760..1640 (durchsichtig, Alpha ≤ 0,55; verdeckt die Szene nicht).
 - **Tiere laufen frei:** Rect2(300, 800, 2600, 780) – innerhalb des Zauns; sie brechen nicht aus.
-- **Straße Westen (Hof ↔ Stadt):** Rechteck x 0..240, y 1060..1260 (200 px breit).
+- **Straße Westen (Hof ↔ Stadt):** Rechteck x 0..240, y 1060..1260 (200 px breit, waagerecht).
   - Ford F150 (orange, `res://assets/art/fahrzeuge/f150.png`, zeigt im PNG nach rechts): in Hof geparkt bei
     Fußpunkt **[150, 1200]**, gespiegelt (Blick nach Westen). Antippen startet die Fahrt: Truck fährt nach links
     aus dem Bild (x bis −300, Motorensound), danach `GameState.gebiet_wechseln("stadt")`.
@@ -82,36 +90,79 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
   oben und unten, `weg_kurve` = Anschluss oben und rechts, `weg_kreuzung` = alle vier, `weg_ende` = Anschluss oben
   (Abschluss unten).
 
-### 2.2 stadt (Stadt) – 2560 × 1440
+### 2.2 stadt (Stadt) – 3200 × 1800 (deutlich größer als ein Screen, scrollbar)
 
-- Rathaus **mittig**: Fußpunkt **[1280, 620]**, PNG 520 × 420, `seite: "tor"`-Aktion (Dialog).
-- Ausrüstungsladen: `ausstatter`, Fußpunkt **[640, 760]**, PNG 340 × 300.
-- Eierladen in **Eiform**: `eierladen`, Fußpunkt **[1900, 760]**, PNG 300 × 340.
-- **Nordweg zum Kolosseum:** Weg x 1180..1340, y 0..420; `anker: [1260, 80]`, `ziel: "kolosseum"`,
-  `label: "Kolosseum"`, `seite: "oben"`. Auf dem Weg stehen am Kolosseum zwei Speer-Wachen.
-- **West-Ausgang offen:** `anker: [60, 900]`, `ziel: ""`,
-  `hinweis: "Westtor: offen für spätere Gebiete (Platzhalter)."`, `label: "Westtor"`, `seite: "links"`.
-- **Südweg zum Waldsee (Südwesten):** Weg von [560, 980] nach [440, 1440];
-  `anker: [480, 1360]`, `ziel: "waldsee"`, `label: "Waldsee"`, `seite: "unten"`.
-- **Ost-Ausgang zum Hof (Rückfahrt):** Straße x 2160..2560, y 1080..1280; F150 geparkt bei **[2330, 1260]**
-  (Blick nach Osten). `anker: [2500, 1180]`, `ziel: "hof"`, `label: "Hof (Rückfahrt)"`, `art: "f150"`,
-  `seite: "rechts"`. Antippen: Truck fährt nach rechts aus dem Bild, dann Wechsel zum Hof.
+- **Rathaus (Ankerpunkt, relativ mittig):** Fußpunkt **[1600, 1020]**, PNG 520 × 420, Dialog „Rathaus“.
+- **Ausrüstungsladen:** `ausstatter`, Fußpunkt **[880, 1180]**, PNG 340 × 300 (links unterhalb des Rathauses).
+- **Eierladen in Eiform:** `eierladen`, Fußpunkt **[2330, 1180]**, PNG 300 × 340 (rechts unterhalb des Rathauses).
+- **Platz/Pflaster:** helle Pflasterfläche (Ellipse) um das Rathaus, Mitte [1600, 1080], ca. 2000 × 1120 px.
+- **Oststraße zum Hof (F150-Rückfahrt nach rechts):** Straße x 2550..3200, y 1360..1560 (200 px breit, waagerecht,
+  gleiche Breite und Richtung wie die Hof-Weststraße).
+  - F150 geparkt bei **[2960, 1540]** (Blick nach Osten). `anker: [3140, 1460]`, `ziel: "hof"`,
+    `label: "Hof (Rückfahrt)"`, `art: "f150"`, `seite: "rechts"`. Tipp: Truck fährt nach rechts aus dem Bild
+    (x bis 3520), dann Wechsel zum Hof.
+- **Westweg (offen) → Unbenanntes Land:** Straße x 0..700, y 880..1040 (160 px breit, waagerecht; gleiche Höhe
+  wie der Westland-Ostweg). `anker: [70, 960]`, `ziel: "westland"`, `label: "Unbenanntes Land"`, `art: "tor"`,
+  `seite: "links"`.
+  Tor-Sprite (`deko/tor.png`) am Anker.
+- **Südwestweg → Waldsee:** geschwungener Weg 160 px breit: [1220, 1280] → [1140, 1460] → [1000, 1620] → [860, 1800];
+  wird nach vorn (Süden) leicht breiter (160 → 180 px). `anker: [880, 1720]`, `ziel: "waldsee"`,
+  `label: "Waldsee"`, `art: "tor"`, `seite: "unten"`.
+- **Nordweg → Kolosseum (gewunden, anfangs gesperrt):**
+  - Verlauf (Mitte, 160 px breit, am oberen Rand ca. 145 px): [1540, 700] → [1530, 600] → [1420, 500] →
+    [1410, 400] → [1480, 300] → [1490, 200] → [1460, 120]. **S-Kurve, nicht flach gerade.**
+  - **Kolosseum im Hintergrund klein sichtbar:** Sprite `deko/kolosseum_fern.png` (320 × 190) bei Fußpunkt
+    **[1740, 330]**, hinter dem Nordweg (y = 330).
+  - **Tor oben:** `anker: [1460, 100]`, `ziel: "kolosseum"`, `label: "Kolosseum"`, `art: "tor"`, `seite: "oben"`,
+    `sperre: "waldsee_besucht"`,
+    `hinweis_gesperrt: "Die Wachen kreuzen die Speere. Erst den Waldsee im Süden erkunden."`
+  - **Wachen mit gekreuzten Speeren (gesperrt):** Sprite `deko/wachen_gekreuzt.png` (240 × 190) auf dem Weg bei
+    Fußpunkt **[1435, 430]**. Tipp auf die Wachen oder das Tor → **ein kurzer Hinweis** (ein Satz, keine Textwand):
+    Dialog „Wachen am Nordweg“ mit `hinweis_gesperrt`. Kein Gebietswechsel.
+  - **Freigegeben (nach `waldsee_besucht`):** `wachen_gekreuzt.png` ausgeblendet, stattdessen zwei
+    `deko/speerwache.png` (110 × 180) seitlich des Weges bei **[1265, 430]** und **[1555, 430]**; Tor antippbar →
+    `gebiet_wechseln("kolosseum")`.
+- **Standard-Deko Stadt (wenn leer):** baum [360, 620] · baum [2820, 620] · busch [520, 760] · busch [2660, 820] ·
+  blumenbeet [1280, 880] · blumenbeet [1920, 880].
+- **Kamera-Start:** `[1600, 900]`.
 
 ### 2.3 kolosseum (Kolosseum) – 1600 × 1000
 
 - Arena: Fußpunkt **[800, 560]**, PNG 760 × 480; Dialog `[PLATZHALTER]`.
 - Zwei Speer-Wachen: Fußpunkte **[660, 760]** und **[940, 760]** (`res://assets/art/deko/speerwache.png`, 110 × 180).
-- Weg vom Südtor: x 720..880, y 800..1000; `anker: [800, 960]`, `ziel: "stadt"`, `label: "Stadt"`,
+- Weg vom Südtor: x 720..880, y 800..1000 (160 px); `anker: [800, 960]`, `ziel: "stadt"`, `label: "Stadt"`,
   `seite: "unten"`.
+- Erreichbar nur über das Nordtor der Stadt (Sperre `waldsee_besucht`; siehe 2.2).
 
-### 2.4 waldsee (Waldsee) – 1920 × 1080
+### 2.4 waldsee (Waldsee) – 2400 × 1400 (Waldgebiet: großer See, Teich, Fluss; **kein Brunnen**)
 
-- See: Mitte [1200, 620] (Wasserfläche ca. 900 × 460); Fluss fließt nach **Südwesten** (Band von [820, 760] nach [180, 1080]).
-- Angelplatz (Platzhalter-Aktion): Fußpunkt **[820, 480]**.
-- Weg vom Nordosten: x 1620..1780, y 0..180; `anker: [1780, 120]`, `ziel: "stadt"`, `label: "Stadt"`,
-  `seite: "rechts"`.
+- **Großer See:** Zentrum [1020, 860], Wasser-Ellipse ca. 1180 × 620 (rx 590, ry 310) mit Sandufer.
+- **Teich (klein, separat):** Zentrum [1970, 940], Ellipse ca. 380 × 210 (rx 190, ry 105), mit Schilf.
+- **Fluss:** fließt vom Südwestrand des Sees nach **Südwesten** aus dem Bild: Band 180 px an der Seemündung,
+  nach vorn breiter werdend auf **340 px** am Südwestrand; Mitte: [560, 1080] → [380, 1200] → [160, 1340] → [−60, 1440].
+- **Weg vom Nordosten (von der Stadt):** geschwungen, 160 px breit: [2160, 40] → [1940, 180] → [1780, 340] →
+  [1650, 500] → [1470, 640] (endet am Ostufer).
+  `anker: [2220, 80]`, `ziel: "stadt"`, `label: "Stadt"`, `art: "tor"`, `seite: "rechts"`.
+- **Angelplatz (statt Brunnen):** Sprite `deko/angelplatz.png` (140 × 80) am Nordufer, Fußpunkt **[1120, 520]**;
+  Tipp öffnet den kurzen Dialog „Angelplatz“ (`[PLATZHALTER]`). **Kein Brunnen-Sprite und keine Brunnen-Aktion.**
+- **Standard-Deko Wald (Tannen/Bäume, Fußpunkte):** tanne [260, 360] · tanne [560, 250] · tanne [900, 180] ·
+  tanne [1240, 160] · tanne [1560, 130] · tanne [2240, 260] · tanne [2120, 440] · tanne [2260, 760] ·
+  tanne [1700, 1160] · tanne [2180, 1200] · tanne [1420, 1260] · tanne [470, 560] · tanne [760, 400] ·
+  baum [240, 520] · busch [1360, 560] · busch [2250, 900].
+- **Kamera-Start:** `[1150, 760]`.
 
-### 2.5 kreuzung (Kreuzung) – 1920 × 1080
+### 2.5 westland (Unbenanntes Land) – 1920 × 1080 (begehbarer Platzhalter)
+
+- Offene Wiese mit sanften Hügeln am Horizont (gleiche 3/4-Perspektive und Lichtrichtung wie alle Gebiete).
+- **Weg von Osten (von der Stadt):** waagerecht y 880..1040 (160 px breit, Mitte 960; gleiche Höhe wie der
+  Stadt-Westweg), von x 1920 bis x 1080; endet bei [1072, 960] in einer runden Platzhalter-Endung (kein Tor,
+  kein Brunnen). `anker: [1840, 960]`, `ziel: "stadt"`, `label: "Stadt"`, `art: "tor"`, `seite: "rechts"`.
+- **Standard-Deko (Platzhalter):** baum [420, 520] · baum [760, 380] · baum [1500, 520] · busch [1240, 800] ·
+  busch [560, 920] · stein [860, 820] · blumenbeet [1180, 700].
+- **Kamera-Start:** `[1200, 760]`.
+- Der Bereich ist absichtlich **unbenannt** („Unbenanntes Land“) und dient als begehbarer Platzhalter.
+
+### 2.6 kreuzung (Kreuzung) – 1920 × 1080
 
 - Kreuzung Mitte **[900, 600]**; Fluss vertikal x 1040..1300 über die ganze Höhe (260 px).
 - **Brücke:** x 1040..1300, y 500..700 (200 px breit, 260 px lang) – verbindet West/Ost über den Fluss.
@@ -120,8 +171,10 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
 - Ausgänge: `[90, 600]` → `hof` (label "Hof", seite "links") · `[1830, 600]` → `waldlichtung`
   (label "Waldlichtung", seite "rechts") · `[900, 1010]` → `sackgasse` (label "Waldlager", seite "unten") ·
   `[900, 70]` → `ziel: ""`, label "Nordpfad", seite "oben", hinweis "Nordpfad: noch gesperrt (Platzhalter).".
+  > Korrektur Runde 3: Die Kreuzung liegt laut Aufbau östlich des Hofes; der Weg nach Norden bleibt ein
+  > Hinweis-Platzhalter. Die Ausgänge der Kreuzung (Hof, Waldlager, Waldlichtung, Nordpfad-Hinweis) bleiben unverändert.
 
-### 2.6 sackgasse (Waldlager) – 1920 × 1080
+### 2.7 sackgasse (Waldlager) – 1920 × 1080
 
 - **Wegführung von Nordosten nach Südwesten:** Band 160 px breit über [1720, 60] → [1300, 380] → [900, 640] → [320, 980].
 - Holzfällerlager: Fußpunkt **[1400, 330]** (PNG 380 × 260).
@@ -129,7 +182,7 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
 - Steinbruch: Fußpunkt **[560, 860]** (PNG 360 × 240).
 - Einziger Ausgang: `anker: [1760, 90]`, `ziel: "kreuzung"`, `label: "Kreuzung"`, `seite: "rechts"`.
 
-### 2.7 waldlichtung (Waldlichtung) – 1600 × 1000 (ewige Dämmerung)
+### 2.8 waldlichtung (Waldlichtung) – 1600 × 1000 (ewige Dämmerung)
 
 - Lichtung Mitte [800, 520]; Runstein: Fußpunkt **[800, 620]** (PNG 160 × 140, Platzhalter-Aktion „Start der Runs“).
 - Weg vom Westen: x 0..260, y 740..900; `anker: [90, 820]`, `ziel: "kreuzung"`, `label: "Kreuzung"`,
@@ -138,12 +191,17 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
 
 ## 3. Datenfelder (siehe `data/schema/schema.md`)
 
-- `data/gebiete.json`: ein Eintrag pro Gebiet mit `groesse_px`, `ausgaenge[]` (`seite`, `ziel`, `label`, `quest`,
-  `anker: [x, y]`, `art`: `tor` | `f150`, `hinweis` bei leerem Ziel) und `besonderheiten`.
+- `data/gebiete.json`: ein Eintrag pro Gebiet (8) mit `groesse_px`, `kamera_start`, `ausgaenge[]` (`seite`, `ziel`,
+  `label`, `quest`, `anker: [x, y]`, `art`: `tor` | `f150`, `hinweis` bei leerem Ziel) und `besonderheiten`.
+- **Neu (Runde 3) in `ausgaenge[]`:** `sperre` (Name eines Fortschritts-Schlüssels, `""` = offen; aktuell
+  `"waldsee_besucht"` am Stadt-Nordtor) und `hinweis_gesperrt` (kurzer Satz für den Hinweis bei gesperrtem Tor).
+- **Neu im Spielstand:** `fortschritt` (Dictionary, Standard `{"waldsee_besucht": false}`). `gebiet_wechseln("waldsee")`
+  setzt `waldsee_besucht = true`; `GameState.fortschritt_erfuellt(schluessel)` prüft es.
 - `data/gebaeude.json`: `grafik` = `res://assets/art/gebaeude/<id>.png` bzw. `res://assets/art/deko/<id>.png`.
-- Spielstand: neues Feld `wege` (Liste aus `instanz_id`, `typ`, `gebiet`, `position`, `rotation`).
-- Neue Gebäude-IDs: `holzfaellerlager` (Name „Holzfällerlager“), `erzmine`, `steinbruch`; `ausstatter` heißt
-  im Spiel „Ausrüstungsladen“; `speerwache` ist Deko im Gebiet `kolosseum`.
+- Spielstand: Feld `wege` (Liste aus `instanz_id`, `typ`, `gebiet`, `position`, `rotation`).
+- Gebäude-IDs: `holzfaellerlager`, `erzmine`, `steinbruch`, `speerwache`, `runstein`, `brunnen` (nur Hof),
+  `ausstatter` (Name „Ausrüstungsladen“). **Neu:** `kolosseum_fern` (Deko, stadt), `wachen_gekreuzt` (Deko, stadt),
+  `angelplatz` (Deko, waldsee), `tanne` (Deko; Hof/Waldsee/Westland).
 
 ## 4. Platzhalter-Grafiken (1:1 überschreibbar)
 
@@ -153,9 +211,10 @@ Der Nutzer kann jede Datei später unter **gleichem Namen und gleicher Größe**
 | Pfad | Größe (px) | Inhalt (Platzhalter) |
 | --- | --- | --- |
 | `assets/art/hintergrund/hof.png` | 3200 × 2000 | Wiese, Straße Westen, Wege Osten/Süden, Zaunlinie, Teichandeutung |
-| `assets/art/hintergrund/stadt.png` | 2560 × 1440 | Pflaster, Straßen, Wege Nord/West/Süd/Ost |
+| `assets/art/hintergrund/stadt.png` | **3200 × 1800** | Pflaster/Plaza um Rathaus, Oststraße, Westweg, geschwungener Nordweg (S-Kurve), Südwestweg |
 | `assets/art/hintergrund/kolosseum.png` | 1600 × 1000 | Sandboden, Weg Süden |
-| `assets/art/hintergrund/waldsee.png` | 1920 × 1080 | Wiese, See, Fluss, Weg Nordosten |
+| `assets/art/hintergrund/waldsee.png` | **2400 × 1400** | Waldboden, großer See, Teich, Fluss nach Südwesten, Weg Nordosten |
+| `assets/art/hintergrund/westland.png` | **1920 × 1080** | Offene Wiese mit Hügeln, Weg von Osten (y 880..1040) mit runder Endung |
 | `assets/art/hintergrund/kreuzung.png` | 1920 × 1080 | Wiese, Fluss, Brücke, vier Wege |
 | `assets/art/hintergrund/sackgasse.png` | 1920 × 1080 | Waldboden, Diagonalweg NO→SW |
 | `assets/art/hintergrund/waldlichtung.png` | 1600 × 1000 | Dämmerungswiese, Weg Westen |
@@ -170,15 +229,19 @@ Der Nutzer kann jede Datei später unter **gleichem Namen und gleicher Größe**
 | `assets/art/gebaeude/erzmine.png` | 360 × 260 | Erzmine |
 | `assets/art/gebaeude/steinbruch.png` | 360 × 240 | Steinbruch |
 | `assets/art/deko/baum.png` | 230 × 240 | Baum |
+| `assets/art/deko/tanne.png` | **200 × 260** | Tanne (Wald) |
 | `assets/art/deko/busch.png` | 110 × 60 | Busch |
 | `assets/art/deko/blumenbeet.png` | 120 × 64 | Blumenbeet |
 | `assets/art/deko/stein.png` | 52 × 40 | Stein |
 | `assets/art/deko/heuballen.png` | 108 × 66 | Heuballen |
 | `assets/art/deko/zaun.png` | 150 × 70 | Deko-Zaunstück |
-| `assets/art/deko/brunnen.png` | 140 × 140 | Brunnen |
-| `assets/art/deko/speerwache.png` | 110 × 180 | Speer-Wache |
+| `assets/art/deko/brunnen.png` | 140 × 140 | Brunnen (nur Hof/Kreuzung-Deko, **nicht** im Waldsee) |
+| `assets/art/deko/speerwache.png` | 110 × 180 | Speer-Wache (Kolosseum; Stadt offen) |
+| `assets/art/deko/wachen_gekreuzt.png` | **240 × 190** | Zwei Wachen mit gekreuzten Speeren (Stadt-Nordweg, gesperrt) |
+| `assets/art/deko/kolosseum_fern.png` | **320 × 190** | Kolosseum klein am Horizont (Stadt, Hintergrund) |
 | `assets/art/deko/runstein.png` | 160 × 140 | Runstein (Lichtung) |
 | `assets/art/deko/tor.png` | 160 × 120 | Tor / Wegweiser für Gebietsausgänge (ohne F150) |
+| `assets/art/deko/angelplatz.png` | **140 × 80** | Angelplatz am See (Steg/Angelpose) – ersetzt den Brunnen im Waldsee |
 | `assets/art/hof/zaun_segment.png` | 192 × 96 | Zaunsegment, **durchsichtig** (Alpha ≤ 0,55) |
 | `assets/art/wege/weg_gerade.png` | 96 × 96 | Wegkachel gerade |
 | `assets/art/wege/weg_kurve.png` | 96 × 96 | Wegkachel Kurve |
@@ -197,7 +260,22 @@ Der Nutzer kann jede Datei später unter **gleichem Namen und gleicher Größe**
 | `assets/art/accessoires/platzhalter.png` | 72 × 72 | Accessoire-Platzhalter |
 | `assets/art/referenz_stil.png` | 1392 × 752 | Stil-Referenz (KI), **nicht im Spiel** |
 
-## 5. Offene Punkte für später
+## 5. Nahtstellen-Check (Übergänge ohne Perspektiv-Bruch)
+
+| Übergang | Stadt | Nachbargebiet | Regel |
+| --- | --- | --- | --- |
+| Stadt ↔ Hof | Oststraße x 2550..3200, y 1360..1560 (200 px, waagerecht), F150 bei [2960, 1540], Anker [3140, 1460] | Hof Weststraße x 0..240, y 1060..1260 (200 px, waagerecht), F150 bei [150, 1200] | gleiche Breite, waagerecht, F150 fährt rechts raus / links rein |
+| Stadt ↔ Kolosseum (Nord) | Nordweg S-Kurve oben bei x ≈ 1460, y 120, 160 → 145 px, Anker [1460, 100]; Wachen [1435, 430]; Kolosseum fern [1740, 330] | Kolosseum Südweg x 720..880, y 800..1000 (160 px, senkrecht), Anker [800, 960] | Weg endet oben mittig, Ziel liegt nördlich; gesperrt bis `waldsee_besucht` |
+| Stadt ↔ Westland | Westweg x 0..700, y 880..1040 (160 px, waagerecht), Anker [70, 960] | Westland Ostweg y 880..1040 (160 px, waagerecht), Anker [1840, 960] | gleiche Breite, gleiche Höhe (Mitte 960), waagerecht, offen |
+| Stadt ↔ Waldsee (Südwest) | Südwestweg [1220, 1280] → [860, 1800], 160 → 180 px, Anker [880, 1720] | Waldsee Nordostweg [2160, 40] → [1470, 640], 160 px, Anker [2220, 80] | beide diagonal von NO nach SW, 160 px am Rand |
+| Hof ↔ Kreuzung | Hof Ostweg y 1000..1160, Anker [3030, 1080] | Kreuzung Westweg y 500..700, Anker [90, 600] | waagerecht, 160 px |
+| Kreuzung ↔ Waldlager | Kreuzung Südweg x 820..980, Anker [900, 1010] | Waldlager Nordostweg, Anker [1760, 90] | 160 px, NO→SW |
+| Kreuzung ↔ Waldlichtung | Kreuzung Ostweg y 500..700, Anker [1830, 600] | Waldlichtung Westweg y 740..900, Anker [90, 820] | waagerecht, 160 px |
+| Hof ↔ Stadt (F150) | siehe oben | siehe oben | nur per Truck, Hin- und Rückfahrt |
+
+## 6. Offene Punkte für später
 
 - Endgültige Grafiken (ersetzt der Nutzer 1:1 in `assets/art/`).
 - Echte Sounds (Motor-Synthese ist Platzhalter), Musik, Quests, Idle-Produktion, Kämpfe.
+- Kolosseum-Kampfbetrieb und Freischalt-Quest (aktuell reicht der Besuch des Waldsees).
+- Namensfindung und Ausbau des „Unbenannten Landes“.

@@ -8,8 +8,11 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 ### Tag 1 (10–20 Minuten Spielzeit)
 
 - Startkatze begrüßen, Zufallsfunde `holz`, `stein`, `beere` entdecken.
-- Alle sieben Gebiete ansehen: Hof (groß, scrollbar, Zaun), Stadt (Rathaus, Ausrüstungsladen, Eierladen), Kolosseum,
-  Waldsee (Angelplatz, Frösche), Kreuzung (Fluss, Brücke), Waldlager/Sackgasse (Holzfällerlager, Erzmine, Steinbruch),
+- Alle acht Gebiete ansehen: Hof (groß, scrollbar, Zaun), Stadt (deutlich größer als ein Bildschirm, scrollbar;
+  Rathaus mittig, Ausrüstungsladen, Eierladen in Eiform, Oststraße mit F150-Rückfahrt), Kolosseum (gewundener Nordweg,
+  anfangs von Wachen mit gekreuzten Speeren versperrt – frei nach dem Besuch des Waldsees), Unbenanntes Land
+  (offener Westweg, begehbarer Platzhalter), Waldsee (Waldgebiet mit großem See, Teich, Fluss nach Südwesten,
+  Angelplatz – kein Brunnen), Kreuzung (Fluss, Brücke), Waldlager/Sackgasse (Holzfällerlager, Erzmine, Steinbruch),
   Waldlichtung (ewige Dämmerung).
 - Ersten Fund an Land ziehen: Ente (Waldsee, Garantie nach 6 Besuchen) oder erstes Ei beim Angeln am Angelplatz
   am Waldsee (Ziege/Huhn/Schaf, Garantie nach 8–10 Versuchen).
@@ -25,7 +28,8 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 - Brutkasten verstehen: Ei einsetzen, Brutzeit (240–480 s) abwarten, schlüpfen sehen.
 - Erste Ausstatter-Rezepte: Futter, Wollstoff, Zaunbausatz, Blumenkasten, Leckerli.
 - Erster Run an der Waldlichtung (3 Minuten, bis zu 5 Tiere, Miniboss nach je 5 Runden, Boss nach je 10).
-- Kolosseum Rang 1–3 (Quest `q_kolosseum`, 3 Siege je Rang, Gold 50 → 150 pro Sieg, Richtwert).
+- Kolosseum Rang 1–3 (Quest `q_kolosseum`, 3 Siege je Rang, Gold 50 → 150 pro Sieg, Richtwert). Der Nordweg in der
+  Stadt wird frei, sobald der Waldsee im Süden besucht wurde.
 - Erstes Dungeon in der Erzmine im Waldlager (Belohnung: seltenes Accessoire, z. B. Flügelumhang, Ruhestein, Federkissen).
 - Ausbau: Lager (80 Holz, 40 Stein), danach Stall-Stufe 2 (Richtwert 120 Holz, 60 Stein).
 - Ziel am Wochenende: 8 Arten, 1 seltenes Accessoire, Lager gebaut.
@@ -38,7 +42,7 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 - Alle Hof-Ausbaustufen mindestens Stufe 3 (Farmhaus, Basis, Lager, Stall).
 - Erste epische Accessoires aus Dungeons (z. B. Sonnensegel) und Accessoire-Sets über alle vier Plätze
   (Kopf, Rücken, Pfote links, Pfote rechts) zusammenstellen.
-- Ziel nach Monat 1: 13 Arten, 6 Accessoires, alle 7 Gebiete voll genutzt.
+- Ziel nach Monat 1: 13 Arten, 6 Accessoires, alle 8 Gebiete voll genutzt.
 
 ### Monat 3 (Sammlungs- und Langzeitziel)
 
@@ -64,7 +68,7 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 | Rezepte | Veredelung: Wolle 4 → Wollstoff (Wert 30) · Beere 2 → Futter (Wert 4) | Ausstatter, Farmhaus, Eierladen, Brutkasten |
 | Runs (Waldlichtung) | Gold + Materialien + seltene Eier (Biene, Fuchs) | 3 Minuten, endlos skalierend |
 | Dungeons (Erzmine im Waldlager) | seltene Accessoires | nur manuell, kein Zeitlimit |
-| Kolosseum (nördlich der Stadt) | Gold (Hauptquelle für Gold) | 1-gegen-mehrere, nur manuell, kein Zeitlimit |
+| Kolosseum (nördlich der Stadt; Nordweg erst nach Waldsee-Besuch frei) | Gold (Hauptquelle für Gold) | 1-gegen-mehrere, nur manuell, kein Zeitlimit |
 | Quests | einmalige Belohnungen (Gold, Accessoires, Freischaltungen) | `q_kolosseum`, `q_bergwerk`, `q_eierladen`, `q_lichtung` |
 
 ### Ausgaben (Senken)
@@ -138,9 +142,11 @@ Die konkreten Kosten stehen im Spiel in `data/gebaeude.json` (Basispreise) plus 
 ## Anti-Softlock-Regeln (automatisch geprüft)
 
 Der Test `data/pruefungen/test_anti_softlock.gd` prüft bei jedem Testlauf:
-1. Fixpunkt ab Startkatze (Pool `holz`, `stein`, `beere` + Startgebiet Hof): alle 16 Tierarten, alle 7 Gebiete,
+1. Fixpunkt ab Startkatze (Pool `holz`, `stein`, `beere` + Startgebiet Hof): alle 16 Tierarten, alle 8 Gebiete,
    alle Rezepte und alle Pflichtmaterialien (Basis-Ressourcen, Pool-Items, Rezept-Zutaten, Arbeits- und
    Produkt-Items) sind erreichbar. Gold gilt als erreichbar, sobald Stadt (Kolosseum) und Waldlichtung (Runs) offen sind.
+   Die Tor-Sperre am Stadt-Nordtor (`sperre: waldsee_besucht`) gilt im Fixpunkt als aufhebbar, weil der Waldsee
+   ohne Sperre erreichbar ist. Die Gegenprobe zeigt: Ohne den Südwestweg zum Waldsee bleibt das Kolosseum gesperrt.
 2. Jede Tierart hat genau eine Pflichtquelle; jede Ei-Quelle hat ein Ei-Item mit Kategorie `ei` und eine Brutzeit > 0;
    Zufallsquellen haben `garantie_n >= 1`.
 3. Jedes Accessoire hat Vorteil, Nachteil sowie je mindestens einen positiven und negativen Wert; alle drei Slots

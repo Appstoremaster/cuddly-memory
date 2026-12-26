@@ -35,6 +35,11 @@ Das Referenzbild selbst wird **nie** als Spielgrafik oder Textur verwendet.
 - **Licht**: warme Nachmittagssonne von **schräg oben links** (ca. 10–11 Uhr). Highlights oben links,
   weiche Schatten fallen nach **unten rechts** (ca. 20–25 % der Objekthöhe). Konturfarbe dunkelbraun
   `#4b372b`, mittlere Stärke (2–4 px bei 1280×720), nie reines Schwarz.
+- **Wege mit Perspektive (Runde 3):** Wege nach **Norden** laufen nie flach gerade nach oben, sondern als
+  **geschwungene S-Kurve** und werden nach hinten schmaler (160 → 145 px, z. B. Stadt-Nordweg). Wege nach
+  **Süden/Südwesten** werden nach vorn (unten) breiter (Stadt-Südwestweg 160 → 180 px; Fluss im Waldsee
+  180 → 340 px). **Ferne Objekte** (z. B. `deko/kolosseum_fern.png` am Horizont der Stadt) sind kleiner,
+  blasser und leicht bläulich entsättigt (Luftperspektive) – dasselbe Licht von oben links gilt weiter.
 - **Sonderfall Waldlichtung**: ewige Dämmerung – kühles Blauviolett, warme Laternen-Lichtpunkte.
 - **Verdeckung**: transparente PNGs, keine Rechteck-Hintergründe an Objekten; weiche Bodenschatten
   (eigene halbtransparente Ellipse bzw. im Objekt-PNG enthalten).
@@ -89,7 +94,10 @@ sie sollen ausdrücklich **nicht** wie Endgrafik wirken. Endgültige Grafiken er
 
 - Tier: ca. 110–150 px breit, 100–130 px hoch · Gebäude: 200–520 px breit, 160–420 px hoch (Kolosseum 760 × 480)
 - Hof: 3200 × 2000 px, Zaunrechteck x 240..2960, y 760..1640, Wegkacheln 96 × 96 px
-- Straße F150: 200 px · Verbindungswege: 160 px · Fluss: 260 px · Brücke: 200 × 260 px
+- Stadt: 3200 × 1800 px (größer als ein Screen, scrollbar) · Waldsee: 2400 × 1400 px (Wald, großer See, Teich,
+  Fluss nach Südwesten, **kein Brunnen**) · Westland („Unbenanntes Land“): 1920 × 1080 px (begehbarer Platzhalter)
+- Straße F150: 200 px · Verbindungswege: 160 px (Norden 160 → 145 px) · Fluss Kreuzung: 260 px ·
+  Fluss Waldsee: 180 → 340 px · Brücke: 200 × 260 px
 - Bildschirm: 1280 × 720, Querformat; Kamera zoomt nicht.
 
 ## 7. Offene Punkte

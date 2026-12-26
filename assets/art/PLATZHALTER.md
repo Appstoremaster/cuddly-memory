@@ -1,6 +1,13 @@
 # Platzhalter-Grafiken (1:1 überschreibbar)
 
-Stand: 26.12.2026 · Agent 2 · erzeugt mit `tools/platzhalter_erzeugen.gd` (Godot headless, ~5 s).
+Stand: 26.12.2026 (Runde 3: Stadt 3200×1800, Waldsee 2400×1400, Westland neu) · Agent 2 · erzeugt mit
+`tools/platzhalter_erzeugen.gd` (Godot headless, ~8 s, 48 PNGs + Referenzbild).
+
+**Neu in Runde 3:** `hintergrund/stadt.png` (3200 × 1800, gewundener Nordweg), `hintergrund/waldsee.png` (2400 × 1400,
+großer See, Teich, Fluss nach Südwesten), `hintergrund/westland.png` (1920 × 1080, offene Wiese) sowie die Deko-Dateien
+`deko/tanne.png`, `deko/kolosseum_fern.png`, `deko/wachen_gekreuzt.png` und `deko/angelplatz.png`.
+**Waldsee:** Dort gibt es **keinen Brunnen** – der Angelplatz (`deko/angelplatz.png`) ersetzt ihn. `deko/brunnen.png`
+bleibt nur als Hof-Deko erhalten.
 Alle Dateien liegen unter `assets/art/`. Der Nutzer kann **jede Datei einzeln ersetzen**:
 **gleicher Name, gleiche Pixelgröße, gleicher Anker.** Danach `godot --headless --path . --import` laufen lassen.
 
@@ -25,9 +32,10 @@ Alle Dateien liegen unter `assets/art/`. Der Nutzer kann **jede Datei einzeln er
 | Datei | Größe | Inhalt |
 | --- | --- | --- |
 | `hintergrund/hof.png` | 3200 × 2000 | Wiese, Straße Westen (x 0..240, y 1060..1260), Zaunlinie, Wege Osten (y 1000..1160) und Süden (x 1520..1680), Teich-Andeutung |
-| `hintergrund/stadt.png` | 2560 × 1440 | Pflaster, Platz, Nordweg (x 1180..1340), Westtor (y 820..980), Oststraße (y 1080..1280), Südweg nach Südwesten |
+| `hintergrund/stadt.png` | 3200 × 1800 | Pflaster-Ellipse um das Rathaus (Mitte 1600, 1080), **geschwungener Nordweg** (S-Kurve, 160 → 145 px), Westweg (x 0..700, y 1000..1160), Oststraße (x 2550..3200, y 1360..1560, 200 px), Südwestweg (160 → 180 px), Hügel + Häuserzeile am Horizont |
 | `hintergrund/kolosseum.png` | 1600 × 1000 | Sandboden, Südtor-Weg (x 720..880), Fahnen |
-| `hintergrund/waldsee.png` | 1920 × 1080 | See (Mitte 1200, 620), Fluss nach Südwesten, Nordost-Weg (x 1620..1780, y 0..180) |
+| `hintergrund/waldsee.png` | 2400 × 1400 | Waldboden; großer See (Mitte 1020, 860, rx 590, ry 310), Teich (Mitte 1970, 940), Fluss nach Südwesten (180 → 340 px), Nordost-Weg (geschwungen, 160 px, [2160,40] → [1470,640]); **kein Brunnen** |
+| `hintergrund/westland.png` | 1920 × 1080 | Offene Wiese, sanfte Hügel am Horizont, Weg von Osten (y 1000..1160) mit runder Endung bei [980, 1080] |
 | `hintergrund/kreuzung.png` | 1920 × 1080 | Fluss (x 1040..1300), Brücke (y 500..700), Wege West/Ost/Nord/Süd |
 | `hintergrund/sackgasse.png` | 1920 × 1080 | Waldboden, Diagonalweg Nordosten → Südwesten (160 breit) |
 | `hintergrund/waldlichtung.png` | 1600 × 1000 | Dämmerungswiese, Westweg (y 740..900), warme Lichtpunkte |
@@ -57,7 +65,11 @@ Alle Dateien liegen unter `assets/art/`. Der Nutzer kann **jede Datei einzeln er
 | `deko/stein.png` | 52 × 40 | Stein |
 | `deko/heuballen.png` | 108 × 66 | Heuballen |
 | `deko/zaun.png` | 150 × 70 | Deko-Zaunstück (deckend) |
-| `deko/brunnen.png` | 140 × 140 | Brunnen mit Dach |
+| `deko/brunnen.png` | 140 × 140 | Brunnen mit Dach (nur Hof-Deko – **nicht im Waldsee**) |
+| `deko/tanne.png` | 200 × 260 | Tanne (Wald, drei Nadel-Ebenen, Licht oben links) |
+| `deko/kolosseum_fern.png` | 320 × 190 | Kolosseum am Horizont: kleiner, blassere/leicht bläuliche Farben (Luftperspektive) |
+| `deko/wachen_gekreuzt.png` | 240 × 190 | Zwei Speer-Wachen mit **deutlich gekreuzten Speeren** (X) und Schilden – Blockade des Stadt-Nordwegs |
+| `deko/angelplatz.png` | 140 × 80 | Angelplatz am Seeufer (kleiner Holzsteg mit Angelrute, keine Brunnenform) |
 | `deko/speerwache.png` | 110 × 180 | Speer-Wache (Wache mit Speer und Schild) |
 | `deko/runstein.png` | 160 × 140 | Runstein mit leuchtenden Runen |
 | `deko/tor.png` | 160 × 120 | Tor / Wegweiser für Gebietsausgänge |

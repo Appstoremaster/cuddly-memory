@@ -13,6 +13,7 @@ const GEBIET_NAMEN: Dictionary = {
 	"kreuzung": "Kreuzung",
 	"sackgasse": "Waldlager",
 	"waldlichtung": "Waldlichtung",
+	"westland": "Unbenanntes Land",
 }
 const ROLLE_NAMEN: Dictionary = {
 	"sammler": "Sammler",

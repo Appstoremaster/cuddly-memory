@@ -7,11 +7,103 @@ mit Godot 4.8-stable; **kein** Android-Gerät und **kein** Emulator.
 Legende: **offen** = nicht vorhanden/nicht prüfbar · **teilweise** = nur ein Teil selbst geprüft ·
 **erledigt** = geprüft und in Ordnung (Einschränkungen stehen dabei).
 
-> **Hinweis (Runde 2, 26.12.2026):** Die Abschnitte ab „Abnahme-Checkliste (11 Punkte)“ beschreiben den Stand der
-> Vektor-Runde (Runde 1). Der Nutzer hat die Vektor-Pipeline gestoppt. Es gilt der neue Abschnitt **„Runde 2 –
-> Welt-Topologie & PNG-Platzhalter“** direkt unten; er löst die Grafik- und Gebiets-Punkte aus Runde 1 ab.
+> **Hinweis (Runde 3, 26.12.2026):** Aktueller Stand ist **„Runde 3 – Stadt & angrenzende Gebiete“** direkt unten.
+> Die Abschnitte zu Runde 2 und zur Vektor-Runde (Runde 1) sind historisch.
 
-## Runde 2 – Welt-Topologie & PNG-Platzhalter (26.12.2026)
+## Runde 3 – Stadt & angrenzende Gebiete (26.12.2026)
+
+Grundlage: Auftrag des Nutzers (Stadt deutlich größer und scrollbar; Rathaus mittig; Ausrüstungsladen und Eierladen
+in Eiform; F150-Rückfahrt nach rechts; geschwungener Nordweg mit fernem Kolosseum, anfangs gesperrt durch Wachen mit
+gekreuzten Speeren und kurzem Hinweis; offener Westweg in einen unbenannten begehbaren Bereich; Waldsee als
+Waldgebiet mit großem See, Teich und Fluss nach Südwesten, **ohne Brunnen**) und `docs/welt_topologie.md` (Runde 3).
+Dieser Abschnitt ist die **Gegenprüfung Navigation/UX + Test-Suite** (Agent 6). Die **Gegenprüfung Welt
+(Übergangs-Anchors auf Perspektiv-Bruch)** hat ein separater Prüf-Agent gemacht; ihr Ergebnis hat der Lead in
+Punkt 10 nachgetragen. Alles lief auf Windows mit Godot 4.8-stable, headless; **kein** Android-Gerät, **kein** Emulator.
+
+### Abnahmetabelle Runde 3
+
+| # | Kriterium | Stand | Nachweis / Befund |
+| --- | --- | --- | --- |
+| 1 | Stadt deutlich größer als ein Screen, Touch-/Drag-Scrolling | **erledigt** (ohne Gerät) | Stadt 3200×1800 = 2,5 × 2,5 Screens bei 1280×720; `data/gebiete.json` + Fallback `gebiet_layout.gd`; Kamera-Start [1600, 900] (`test_gebiete_vollstaendig_und_groessen`, `KAMERA_START_SOLL`); Kamera-Limits/-Klemmung und Pan auf freier Fläche prüft die Welt-Prüfung (352/0) mit derselben `Camera2D`-Logik wie im Hof; Touch-Ziehen ist nur über die gemeinsame Eingabe-Kette belegt, nicht auf Gerät. |
+| 2 | Rathaus relativ mittig als Ankerpunkt | **erledigt** | Rathaus bei [1600, 1020] in 3200×1800 (Daten + Standard-Stadt in `gebiet_layout.gd`); Kamera-Start [1600, 900] zeigt es mittig; Welt-Prüfung: Position, nicht verschiebbar, Dialog „Rathaus“. |
+| 3 | Ausrüstungsladen + Eierladen (klare Eiform als Sprite2D-Platzhalter-Slot) | **erledigt** | `ausstatter` (Name „Ausrüstungsladen“) [880, 1180], `eierladen` [2330, 1180]; `assets/art/gebaeude/eierladen.png` 300×340 in Eiform (PNG-Platzhalter, 1:1 überschreibbar); `test_gebaeude_grafik_ist_png_mit_passender_groesse` (223 Prüfungen); Welt-Prüfung. |
+| 4 | Verbindung zurück zum Hof über die Straße mit F150-Rückfahrt nach rechts | **erledigt** (ohne Gerät; Sound nicht gehört) | Stadt: Oststraße y 1360..1560 (200 px), F150 [2960, 1540], Ausgang `rechts` → hof, Anker [3140, 1460], `art: "f150"`; Tipp → Tween nach rechts + Motorsound → Wechsel; Hof-Einfahrt von links. Welt-Prüfung: Fahrt `stadt→hof` und Einfahrt in den Hof; `test_ausgaenge_und_anker_stimmen_mit_topologie` (242). |
+| 5 | Nordweg perspektivisch nach oben (geschwungen, nicht flach gerade) | **erledigt** (Details Punkt 10) | S-Kurve [1540,700] → [1530,600] → [1420,500] → [1410,400] → [1480,300] → [1490,200] → [1460,120], 160 → 145 px, im Hintergrund-PNG `stadt.png`; Tor-Anker [1460, 100]; Welt-Prüfung. |
+| 6 | Kolosseum klein im Hintergrund sichtbar | **erledigt** | Sprite `deko/kolosseum_fern.png` 320×190 bei [1740, 330] (blassere Farben, hinter Nordweg/Wachen, nicht antippbar); `test_runde3_stadt_waldsee_westland`; Welt-Prüfung (Fernblick vorhanden). |
+| 7 | Nordweg begehbar, anfangs gesperrt: Wachen mit gekreuzten Speeren blockieren, sauberes Feedback ohne Textwand | **erledigt** (ohne Gerät) | Daten: `sperre: "waldsee_besucht"` + `hinweis_gesperrt` = ein Satz (69 Zeichen, Test verlangt 10–140); Welt: `wachen_gekreuzt.png` (240×190) auf dem Weg bei [1435, 430]; Tipp auf Wachen **oder** Tor öffnet nur den kurzen Dialog „Wachen am Nordweg“ mit exakt dem Satz, **kein** Gebietswechsel (Welt-Prüfung Z. 422–437); `gebiet_wechseln("waldsee")` setzt `waldsee_besucht` (`tests/test_fortschritt.gd`); danach `wachen_gekreuzt` weg, zwei `speerwache.png` seitlich [1265, 430]/[1555, 430] (linke Wache nach der Perspektiv-Prüfung von 1315 auf 1265 verschoben, damit sie nicht in den Wegrad ragt), Tor → Kolosseum (Welt-Prüfung). |
+| 8 | Westen: offener Ausgang in einen unbenannten begehbaren Platzhalter-Bereich | **erledigt** | Neu `westland` „Unbenanntes Land“ 1920×1080 (`scenes/world/westland.tscn`), Westtor [70, 960] ↔ [1840, 960] (Wegband y 880..1040 auf beiden Seiten nach der Perspektiv-Prüfung, vorher 1000..1160 bzw. außerhalb des PNGs), offen; 7 Standard-Deko-Objekte; Namen in `main.gd`, `hud.gd`, Tieren; Tests + Welt-Prüfung (Westland lädt, Tor → Stadt, 7 Deko-Objekte). |
+| 9 | Süden: Waldgebiet mit großem See (kein Brunnen), Teich, Fluss nach Südwesten | **erledigt** | `waldsee` 2400×1400, `hintergrund/waldsee.png` 2400×1400: großer See [1020, 860], Teich [1970, 940], Fluss nach Südwesten (180 → 340 px), Weg Nordosten, 13 Tannen, Angelplatz [1120, 520]; **kein Brunnen-Sprite, keine Brunnen-Aktion** (Welt-Prüfung); Besonderheiten ohne `brunnen` (Test); Brunnen bleibt nur Hof-Deko. |
+| 10 | Gegenprüfung Welt: Anker Stadt↔Hof, Stadt↔Nord, Stadt↔West, Stadt↔Süd auf Perspektiv-Bruch | **erledigt** (ein Blocker behoben und nachgeprüft) | Unabhängiger Prüf-Agent (26.12.2026), Urteil zunächst 1 Blocker: **Stadt↔Hof bestanden** (Pixelprobe: `stadt.png` x=3199 Weg y 1360..1559 = 200 px, `hof.png` x=0 Weg y 1060..1259 = 200 px, waagerecht, gleiche Farbe; Anker/Doku/Code deckungsgleich; Fahrtrichtungen stimmen). **Stadt↔Nord bestanden** (echte S-Kurve: Wegmitte y=700 x1539 → y=450 x1415 → y=250 x1484 → y=100 x1459; 160 → 145 px; Wachen [1435, 430] auf dem Weg; `kolosseum_fern` [1740, 330] dahinter; beidseitig Tor-Abschluss; Stadt 145 px vs. Kolosseum 160 px ≈ 10 %, durch Tor verdeckt = akzeptabel). **Stadt↔Süd bestanden** (Stadt y=1799 Weg x 762..982 Mitte 872; Waldsee y=0 Weg x 2062..2237 Mitte 2149; beide Richtung SW, Farbe gleich; 180 vs. 160 px = 10–12 % = kleiner Hinweis; Waldsee: großer See, separater Teich, Fluss nach SW 180→340 px, kein Brunnen, Angelplatz da). **Stadt↔West zunächst durchgefallen:** der Westland-Weg lag mit Mitte y=1080 genau auf der unteren PNG-Kante (an x=1919 nur 88 px statt 160 px Weg) → **vom Lead behoben:** Stadt-Westweg und Westland-Ostweg liegen jetzt beide auf y 880..1040 (Mitte 960), Anker [70, 960] bzw. [1840, 960], runde Wegendung bei [1072, 960]; Doku, `data/gebiete.json`, Fallback, Welt-Prüfung und Tests nachgezogen. **Nachprüfung (Lead, Pixelprobe):** `stadt.png` x=0 und `westland.png` x=1919: Weg exakt y 880..1039 (160 px), Rand `#bfa77b` bei y 880, Füllung `#e6d5b0` von 890..1030, Wiese ab y 1040 → Kanten deckungsgleich. Zusätzlich linke freie Wache [1315, 430] → [1265, 430] (ragte ~40 px in den Wegrad). Kosmetische Hinweise: Oststraßen-Mittelstreifen nur in der Stadt; Waldsee-Wegbeginn 160 px statt 180 px. |
+| 11 | Zurück-Taste → Hof | **erledigt (statisch + GameState-Ebene; nicht auf Gerät)** | `scenes/main/main.gd`: `NOTIFICATION_WM_GO_BACK_REQUEST` (Z. 125–132) → offenes Panel: nichts (Panel schließt selbst), sonst `GameState.gebiet_wechseln("hof")`; `_unhandled_input` (Z. 108–115): `KEY_ESCAPE` (Desktop) gleich und respektiert `_ist_modal_offen()` (Z. 258–269); HUD-Knopf „Zum Hof“ (`hud.gd` Z. 186, 374–376, sichtbar nur `gebiet != "hof"`, Z. 388); `test_zurueck_in_den_hof_aus_allen_gebieten` (22 Prüfungen, alle 7 Nicht-Hof-Gebiete) + `test_navigation_und_sperren_im_code_belegt`. **Nicht ausgeführt:** echte Main-Instanz mit Tastendruck (würde den echten Spielstand laden) und Android-Gerät. |
+| 12 | Kollisionen/Sperren an den Speer-Wachen | **erledigt** (ohne Gerät) | Siehe 7: blockierendes Wachen-Sprite auf dem Weg + Tor-Sperre + kurzer Hinweis; kein Avatar, der physisch kollidiert. **Restrisiko:** `GameState.gebiet_wechseln("kolosseum")` und Start `--gebiet=kolosseum` umgehen die Sperre, weil sie nur in der Welt-Szene geprüft wird (kein Softlock). |
+| 13 | Test-Suite | **erledigt** | **9 Dateien · 82 Tests · 3314 Prüfungen · 0 Fehler** · `TESTS_OK 82`; Welt **352/0**; Tiere **261/0**; Import/Headless 0 Fehler; Anti-Softlock 14 Tests grün. |
+| 14 | Debug-APK | **offen** | Export erneut versucht: Exit 1, keine APK. Debug-Keystore, Java-SDK 17 und Android-SDK (`platform-tools`) fehlen weiterhin; kein Gerät/Emulator. |
+
+### Automatische Läufe (26.12.2026, Runde 3)
+
+| Lauf | Befehl | Ergebnis |
+| --- | --- | --- |
+| Import | `--headless --path . --import` | Exit 0 · 0 Fehler-/Warnzeilen |
+| Start/Parse | `--headless --path . --quit` | Exit 0 · **0** Zeilen mit `SCRIPT ERROR` / `ERROR` / `WARNING` |
+| Test-Runner | `--headless --path . --script res://tests/run_tests.gd` | Exit 0 · **9 Dateien · 82 Tests · 3314 Prüfungen · 0 Fehler** · `TESTS_OK 82` |
+| Welt/Gebiete (Agent 3) | `--headless --path . --script res://scenes/world/pruefung_platzierung.gd` | Exit 0 · **PRUEFUNG Agent 3: 352 Prüfungen, 0 Fehler** · `PRUEFUNG_PLATZIERUNG_OK 352` |
+| Tiere (Agent 4) | `--headless --path . --script res://scripts/animals/pruefung_tiere.gd` | Exit 0 · **PRUEFUNG_TIERE_OK 261 Pruefungen, 0 Fehler** |
+| Android-Export | `--headless --path . --export-debug "Android Debug" build/agent6/farming-fighters.apk` | Exit 1 · keine APK · Keystore, Java-SDK, Android-SDK „platform-tools“ fehlen |
+
+Hinweis: Im Runner-Log erscheint `ERROR: Parse JSON failed. Error at line 0: Expected key` – das ist die erwartete
+Meldung aus `tests/test_save_manager.gd` (absichtlich kaputte Spielstanddatei), kein Testfehler.
+
+Tests je Datei im Runner (Summe 82):
+
+| Datei | Tests | Inhalt |
+| --- | --- | --- |
+| `tests/test_fortschritt.gd` | 9 | **neu:** `fortschritt`-Standard, `fortschritt_erfuellt`/`fortschritt_setzen`, Waldsee-Besuch setzt Flag + Signal, Save/Load-Roundtrip, alte Spielstände ohne `fortschritt`/im Waldsee/mit 7 Gebieten (→ `westland`), Rückkehr in den Hof aus allen 7 Gebieten, Code-Belege für Zurück-Taste/Escape/HUD/Wachen-Sperre |
+| `tests/test_welt_topologie.gd` | 12 | auf Runde 3 umgestellt: 8 Gebiete + Größen, Kamera-Starts, 16 Ausgänge + Anker, Tor-Sperre `stadt→kolosseum` = `waldsee_besucht` + kurzer Hinweis, Gegenrichtungen/F150/Erreichbarkeit (ohne Sperre kein Kolosseum, Waldsee erreichbar), 23 Gebäude/Deko-Einträge inkl. 4 neuer PNGs, 48 Platzhalter-PNGs, Waldsee ohne Brunnen, Westland, Runde-3-Datentest (18 Prüfungen) |
+| `tests/test_wege.gd` | 8 | Gebietszahl auf 8 angepasst (`westland` nach Migration freigeschaltet) |
+| `tests/test_game_state.gd` | 9 | unverändert grün |
+| `tests/test_save_manager.gd` | 10 | unverändert grün |
+| `tests/test_prototyp_start.gd` | 6 | unverändert grün |
+| `tests/test_datenlader.gd` | 5 | unverändert grün |
+| `tests/test_zeitquelle.gd` | 9 | unverändert grün |
+| `data/pruefungen/test_anti_softlock.gd` | 14 | von Agent 5 auf 8 Gebiete, Sperre und neue Deko erweitert |
+
+### Navigation/UX-Gegenprüfung (Ergebnis)
+
+- **Zurück-Taste → Hof:** bestanden auf Code- und GameState-Ebene. Android meldet `NOTIFICATION_WM_GO_BACK_REQUEST`:
+  Ist ein Panel offen (`ist_offen()`), macht Main nichts (das Panel schließt sich selbst); sonst wechselt Main vom
+  aktuellen Gebiet in den Hof und beendet die App nicht. Desktop-Escape (`_unhandled_input`, `KEY_ESCAPE`) nutzt
+  dieselbe Logik und respektiert `_ist_modal_offen()`. Der HUD-Knopf „Zum Hof“ ist in allen 7 Nicht-Hof-Gebieten
+  sichtbar und ruft `GameState.gebiet_wechseln("hof")`. Aus allen 7 Gebieten klappt der Wechsel in den Hof (Test).
+  Im Hof selbst tut die Zurück-Taste nichts (kein Beenden). **Nicht geprüft:** echte Tastendruck-/Geräteausführung.
+- **Kollisionen/Sperren an den Speer-Wachen:** bestanden. Gesperrt: `wachen_gekreuzt.png` steht auf dem Nordweg
+  [1435, 430], Tor [1460, 100] ist nicht durchlässig; Tipp auf Wachen oder Tor öffnet den kurzen Dialog „Wachen am
+  Nordweg“ mit genau `hinweis_gesperrt` und wechselt das Gebiet nicht. Nach Waldsee-Besuch: gekreuzte Wachen weg,
+  zwei `speerwache.png` seitlich [1315, 430]/[1555, 430], Tor führt ins Kolosseum, Südtor dort zurück in die Stadt.
+  Ein Spieler-Avatar existiert nicht; „Kollision“ heißt hier blockierendes Sprite + gesperrter Ausgang.
+- **HUD/Namen:** „Unbenanntes Land“ in HUD, Main und Tieren; HUD-Wege-Panel weiter nur im Hof.
+- **Restrisiken:** Tor-Sperre nur in der Welt-Szene durchgesetzt (siehe Befund 1); `--gebiet=`-Startargumente
+  umgehen Sperren (Testhilfe); kein Touch-Gerät.
+
+### Befunde aus der Navigation/UX-Gegenprüfung (nicht von Agent 6 geändert)
+
+1. **klein/mittel – Tor-Sperre nicht zentral:** `GameState.gebiet_wechseln("kolosseum")` prüft nur
+   `ist_gebiet_freigeschaltet`; die Sperre `waldsee_besucht` steht in `data/gebiete.json` und wird nur in
+   `scenes/world/gebiet_layout.gd` ausgewertet (Z. 658–680 `_ausgang_gesperrt`/`_wachen_bauen`, Z. 1246–1256 `_tor_getippt`). Ein direkter Aufruf
+   oder `--gebiet=kolosseum` (Main Z. 72–75) führt ins Kolosseum. Kein Softlock, aber die Sperre ist nicht zentral
+   erzwungen. Vorschlag: Sperre in `GameState.gebiet_wechseln` (Schlüssel am Zielgebiet oder Ausgang) prüfen.
+2. **Hinweis – Zurück-Taste nur statisch geprüft:** Main wurde nicht instanziiert (lädt den echten Spielstand);
+   belegt sind Code, GameState-Wechsel aus allen Gebieten und HUD-Knopf. Kein Gerät/Emulator.
+3. **Hinweis – kein Avatar:** Wachen blockieren über Sprite + Tor-Sperre; es gibt keine physische Kollision.
+4. **Hinweis – Startargumente:** `--gebiet=<id>` und die Sandbox-Leiste in Main umgehen Tor-Sperren (gewollt für Tests).
+
+### Offene Punkte (Runde 3)
+
+- **Gegenprüfung Welt/Perspektiv-Anchors (Punkt 10):** erledigt – drei Übergänge bestanden, ein Blocker (Westland-Weg außerhalb des PNGs) wurde vom Lead behoben und per Pixelprobe nachgeprüft.
+- **Debug-APK:** weiterhin offen – JDK 17, Android-SDK, Debug-Keystore fehlen; kein Android-Gerät/Emulator.
+- **Nicht geprüft:** Zurück-Taste auf Gerät, Touch-Scroll in der Stadt auf Gerät, Motorsound anhören, Endgrafiken.
+- **Empfehlung:** Tor-Sperre zusätzlich zentral in `GameState.gebiet_wechseln` absichern (Befund 1).
+
+## Runde 2 – Welt-Topologie & PNG-Platzhalter (26.12.2026) – historisch
 
 Grundlage: Auftrag des Nutzers (Harter Stopp für Polygon2D-Grafik; Sprite2D + PNG-Platzhalter; neue Welt mit
 Stadt, großem Hof, Kreuzung, Waldlager, Waldlichtung; transparenter Zaun; platzierbare Wege; Ford F150 mit

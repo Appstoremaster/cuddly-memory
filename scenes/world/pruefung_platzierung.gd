@@ -1,5 +1,5 @@
 extends SceneTree
-## Eigene Prüfung von Agent 3: Welt-Topologie, Kamera, Zaun, Wege, Tore, F150-Fahrt, HUD-Panel.
+## Eigene Prüfung von Agent 3: Welt-Topologie, Kamera, Zaun, Wege, Tore, Wachen-Sperre, F150-Fahrt, HUD.
 ## Aufruf: godot --headless --path . --script res://scenes/world/pruefung_platzierung.gd
 ## Exit-Code 0 = alles grün, 1 = Fehler.
 ##
@@ -12,28 +12,53 @@ const AUTOLOADS: Array[String] = ["EventBus", "GameState", "SaveManager"]
 
 const ERWARTETE_GROESSEN: Dictionary = {
 	"hof": Vector2(3200, 2000),
-	"stadt": Vector2(2560, 1440),
+	"stadt": Vector2(3200, 1800),
 	"kolosseum": Vector2(1600, 1000),
-	"waldsee": Vector2(1920, 1080),
+	"waldsee": Vector2(2400, 1400),
+	"westland": Vector2(1920, 1080),
 	"kreuzung": Vector2(1920, 1080),
 	"sackgasse": Vector2(1920, 1080),
 	"waldlichtung": Vector2(1600, 1000),
 }
-## Ausgänge laut docs/welt_topologie.md: [seite, ziel, anker].
+## Ausgänge laut docs/welt_topologie.md (Runde 3): [seite, ziel, anker].
 const AUSGAENGE_SOLL: Dictionary = {
 	"hof": [["links", "stadt", Vector2(150, 1200)], ["rechts", "kreuzung", Vector2(3030, 1080)], ["unten", "", Vector2(1600, 1960)]],
-	"stadt": [["oben", "kolosseum", Vector2(1260, 80)], ["links", "", Vector2(60, 900)], ["unten", "waldsee", Vector2(480, 1360)], ["rechts", "hof", Vector2(2500, 1180)]],
+	"stadt": [["links", "westland", Vector2(70, 960)], ["rechts", "hof", Vector2(3140, 1460)], ["unten", "waldsee", Vector2(880, 1720)], ["oben", "kolosseum", Vector2(1460, 100)]],
 	"kolosseum": [["unten", "stadt", Vector2(800, 960)]],
-	"waldsee": [["rechts", "stadt", Vector2(1780, 120)]],
+	"waldsee": [["rechts", "stadt", Vector2(2220, 80)]],
+	"westland": [["rechts", "stadt", Vector2(1840, 960)]],
 	"kreuzung": [["links", "hof", Vector2(90, 600)], ["rechts", "waldlichtung", Vector2(1830, 600)], ["unten", "sackgasse", Vector2(900, 1010)], ["oben", "", Vector2(900, 70)]],
 	"sackgasse": [["rechts", "kreuzung", Vector2(1760, 90)]],
 	"waldlichtung": [["links", "kreuzung", Vector2(90, 820)]],
 }
-## Standard-Hof laut docs/welt_topologie.md 2.1: [typ, x, y].
+const SPERRE_SOLL: String = "waldsee_besucht"
+const HINWEIS_GESPERRT_SOLL: String = "Die Wachen kreuzen die Speere. Erst den Waldsee im Süden erkunden."
+const KAMERA_START_SOLL: Dictionary = {
+	"hof": Vector2(900, 1100),
+	"stadt": Vector2(1600, 900),
+	"waldsee": Vector2(1150, 760),
+	"westland": Vector2(1200, 760),
+}
+## Standard-Inhalte laut docs/welt_topologie.md 2.1/2.2/2.4/2.5: [typ, x, y].
 const HOF_STANDARD: Array = [
 	["farmhaus", 700.0, 1100.0], ["stall", 2420.0, 1100.0], ["lager", 1520.0, 990.0], ["brunnen", 1880.0, 1360.0],
 	["heuballen", 1200.0, 1400.0], ["blumenbeet", 980.0, 1260.0], ["blumenbeet", 2680.0, 1420.0], ["baum", 460.0, 900.0],
 	["baum", 2760.0, 880.0], ["baum", 1560.0, 860.0], ["busch", 620.0, 1520.0], ["stein", 2120.0, 1500.0],
+]
+const STADT_STANDARD: Array = [
+	["rathaus", 1600.0, 1020.0], ["ausstatter", 880.0, 1180.0], ["eierladen", 2330.0, 1180.0],
+	["baum", 360.0, 620.0], ["baum", 2820.0, 620.0], ["busch", 520.0, 760.0], ["busch", 2660.0, 820.0],
+	["blumenbeet", 1280.0, 880.0], ["blumenbeet", 1920.0, 880.0],
+]
+const WALDSEE_STANDARD: Array = [
+	["tanne", 260.0, 360.0], ["tanne", 560.0, 250.0], ["tanne", 900.0, 180.0], ["tanne", 1240.0, 160.0],
+	["tanne", 1560.0, 130.0], ["tanne", 2240.0, 260.0], ["tanne", 2120.0, 440.0], ["tanne", 2260.0, 760.0],
+	["tanne", 1700.0, 1160.0], ["tanne", 2180.0, 1200.0], ["tanne", 1420.0, 1260.0], ["tanne", 470.0, 560.0],
+	["tanne", 760.0, 400.0], ["baum", 240.0, 520.0], ["busch", 1360.0, 560.0], ["busch", 2250.0, 900.0],
+]
+const WESTLAND_STANDARD: Array = [
+	["baum", 420.0, 520.0], ["baum", 760.0, 380.0], ["baum", 1500.0, 520.0],
+	["busch", 1240.0, 800.0], ["busch", 560.0, 920.0], ["stein", 860.0, 820.0], ["blumenbeet", 1180.0, 700.0],
 ]
 
 var _fehler: Array[String] = []
@@ -91,9 +116,11 @@ func _alle_pruefungen() -> void:
 	if gs == null or sm == null:
 		_fehler.append("Autoloads GameState/SaveManager nicht gefunden")
 		return
-	# --- 1. Szenen, Größen, Ausgänge, keine Polygon-Grafik ---
+
+	# --- 1. Szenen, Größen, Ausgänge, Sperre, keine Polygon-Grafik ---
 	for gebiet: String in ERWARTETE_GROESSEN.keys():
 		_pruefe(ResourceLoader.exists("res://scenes/world/%s.tscn" % gebiet), "Szene existiert: scenes/world/%s.tscn" % gebiet)
+	_pruefe(_fallback_stimmt(), "GEBIETS_FALLBACK stimmt mit der Topologie-Doku überein (8 Gebiete, Anker, Sperre)")
 	gs.neues_spiel()
 	for gebiet: String in ERWARTETE_GROESSEN.keys():
 		var layout: Node2D = await _layout_laden(gebiet)
@@ -102,7 +129,23 @@ func _alle_pruefungen() -> void:
 		_pruefe(str(layout.get("gebiet_id")) == gebiet, "Gebiet-ID stimmt: " + gebiet)
 		_pruefe(layout.gebiet_groesse().distance_to(ERWARTETE_GROESSEN[gebiet] as Vector2) <= 0.01, "Größe %s: ist %s" % [gebiet, str(layout.gebiet_groesse())])
 		_pruefe(layout.hintergrund_knoten() != null and layout.hintergrund_knoten().texture != null, "Hintergrund-PNG geladen: " + gebiet)
-		_pruefe(_ausgaenge_stimmen(layout, AUSGAENGE_SOLL[gebiet] as Array), "Ausgänge/Anker %s stimmen mit Topologie überein" % gebiet)
+		_pruefe(_ausgaenge_stimmen(layout.ausgaenge(), AUSGAENGE_SOLL[gebiet] as Array), "Ausgänge/Anker %s stimmen mit Topologie überein" % gebiet)
+		if KAMERA_START_SOLL.has(gebiet):
+			var start_soll: Vector2 = KAMERA_START_SOLL[gebiet] as Vector2
+			# In der Headless-Prüfung ist das Sichtfeld anders (1280×1280) als im Fenster (1280×720):
+			# deshalb Wunsch-Start laut Doku und geklemmte Kameraposition getrennt prüfen.
+			_pruefe(layout._kamera_start().distance_to(start_soll) <= 0.01, "Kamera-Startwunsch %s: ist %s, soll %s" % [gebiet, str(layout._kamera_start()), str(start_soll)])
+			_pruefe(layout.kamera_position().distance_to(layout._klemme_kamera(start_soll)) <= 0.5, "Kamera-Start %s (geklemmt): ist %s" % [gebiet, str(layout.kamera_position())])
+		if gebiet == "stadt":
+			var nord: Dictionary = _ausgang_finden(layout.ausgaenge(), "kolosseum")
+			_pruefe(str(nord.get("sperre", "")) == SPERRE_SOLL, "Stadt-Nordtor hat die Sperre waldsee_besucht (ist '%s')" % str(nord.get("sperre", "")))
+			_pruefe(str(nord.get("hinweis_gesperrt", "")) == HINWEIS_GESPERRT_SOLL, "Stadt-Nordtor hat den kurzen Hinweis (ist '%s')" % str(nord.get("hinweis_gesperrt", "")))
+			for ausgang: Dictionary in layout.ausgaenge():
+				if str(ausgang.get("ziel", "")) != "kolosseum":
+					_pruefe(str(ausgang.get("sperre", "")) == "", "Stadt-Ausgang %s ist offen (keine Sperre)" % str(ausgang.get("ziel", "")))
+		else:
+			for ausgang: Dictionary in layout.ausgaenge():
+				_pruefe(str(ausgang.get("sperre", "")) == "", "Ausgang %s/%s hat keine Sperre" % [gebiet, str(ausgang.get("ziel", ""))])
 		_pruefe(_zaehle_polygonen(layout) == 0, "Keine Polygon2D/Line2D in %s" % gebiet)
 		for geb: Dictionary in layout.gebaeude_liste_anzeige():
 			_pruefe(geb["knoten"] is Sprite2D, "Gebäude %s ist Sprite2D" % str(geb.get("instanz_id", "")))
@@ -119,13 +162,7 @@ func _alle_pruefungen() -> void:
 	if hof == null:
 		return
 	_pruefe(hof.gebaeude_anzahl() == 12, "Standard-Hof hat 12 Gebäude/Deko (ist %d)" % hof.gebaeude_anzahl())
-	for eintrag: Array in HOF_STANDARD:
-		var typ: String = str(eintrag[0])
-		var zaehler: int = 0
-		for geb: Dictionary in hof.gebaeude_liste_anzeige():
-			if str(geb["typ"]) == typ:
-				zaehler += 1
-		_pruefe(zaehler >= 1, "Standard-Hof enthält " + typ)
+	_pruefe(_standard_positionen_stimmen(hof, HOF_STANDARD), "Standard-Hof steht an den Positionen der Topologie-Doku")
 	var standard_ids: Array = ["farmhaus_1", "stall_1", "lager_1", "brunnen_1", "heuballen_1", "blumenbeet_1", "blumenbeet_2", "baum_1", "baum_2", "baum_3", "busch_1", "stein_1"]
 	for i: int in HOF_STANDARD.size():
 		var soll: Vector2 = Vector2(float(HOF_STANDARD[i][1]), float(HOF_STANDARD[i][2]))
@@ -176,7 +213,6 @@ func _alle_pruefungen() -> void:
 	# Kamera schwenken per Maus auf freier Fläche: (1300, 850) + (60, 40) → Kamera (840, 1060)
 	await _maus_drag(hof, Vector2(1300, 850), Vector2(1360, 890))
 	_pruefe(hof.kamera_position().distance_to(Vector2(840, 1060)) <= 0.5, "Ziehen auf freier Fläche schwenkt die Kamera: ist %s" % str(hof.kamera_position()))
-	# Kamera bleibt auch bei großem Zug im Weltbereich
 	hof.kamera_setzen(Vector2(900, 1100))
 	await _maus_drag(hof, Vector2(1300, 850), Vector2(6300, 5850))
 	_pruefe(hof.kamera_position().distance_to(sicht * 0.5) <= 0.5, "Großer Zug wird auf Kamera-Limit geklemmt: ist %s" % str(hof.kamera_position()))
@@ -186,10 +222,8 @@ func _alle_pruefungen() -> void:
 	_pruefe(gs.gebaeude_position("farmhaus_1").distance_to(Vector2(900, 1200)) <= 0.5, "Farmhaus per Maus verschoben nach (900, 1200): ist %s" % str(gs.gebaeude_position("farmhaus_1")))
 	_pruefe(hof.gebaeude_knoten("farmhaus_1").position.distance_to(Vector2(900, 1200)) <= 0.5, "Farmhaus-Sprite steht an der neuen Position")
 	_pruefe(hof.kamera_position().distance_to(Vector2(900, 1100)) <= 0.5, "Gebäude-Ziehen schwenkt die Kamera nicht: ist %s" % str(hof.kamera_position()))
-	# Tippen verschiebt nichts
 	_maus_tippen(hof, Vector2(900, 1050))
 	_pruefe(gs.gebaeude_position("farmhaus_1").distance_to(Vector2(900, 1200)) <= 0.5, "Tippen auf das Farmhaus verschiebt nichts")
-	# Ziehen über den Rand hinaus wird auf den Hofbereich geklemmt
 	await _maus_drag(hof, Vector2(2420, 1000), Vector2(4420, 3000))
 	var stall_pos: Vector2 = gs.gebaeude_position("stall_1")
 	_pruefe(stall_pos.distance_to(Vector2(2860, 1560)) <= 0.5, "Gebäude-Zug wird geklemmt auf (2860, 1560): ist %s" % str(stall_pos))
@@ -224,10 +258,8 @@ func _alle_pruefungen() -> void:
 			var ks: Sprite2D = hof_w.wege_kacheln()[id1] as Sprite2D
 			_pruefe(ks is Sprite2D and ks.texture != null, "Wegkachel nutzt PNG-Textur")
 			_pruefe(ks.position.distance_to(Vector2(1104, 952)) <= 0.01, "Wegkachel-Sprite steht auf der Rastermitte")
-		# Belegte Zelle: kein zweites Stück
 		_maus_tippen(hof_w, Vector2(1104, 952))
 		_pruefe(gs.wege_liste("hof").size() == 1, "Belegte Zelle nimmt keine zweite Kachel an")
-		# Zweite Kachel, Kurve, gedreht
 		gs.weg_werkzeug_setzen(true, "kurve", 1, false)
 		_maus_tippen(hof_w, Vector2(1200, 952))  # Zelle (9,1)
 		_pruefe(gs.wege_liste("hof").size() == 2, "Zweite Wegkachel angelegt")
@@ -239,26 +271,20 @@ func _alle_pruefungen() -> void:
 		_pruefe(gs.weg_rotation(id2) == 1, "Kurven-Kachel Rotation 1 (90°)")
 		if hof_w.wege_kacheln().has(id2):
 			_pruefe(is_equal_approx((hof_w.wege_kacheln()[id2] as Sprite2D).rotation_degrees, 90.0), "Kurven-Sprite ist um 90° gedreht")
-		# Kachel verschieben: id1 von (8,1) nach (8,3) = (1104, 1144)
 		await _maus_drag(hof_w, Vector2(1104, 952), Vector2(1104, 1144))
 		_pruefe(gs.weg_position(id1).distance_to(Vector2(1104, 1144)) <= 0.5, "Wegkachel per Ziehen verschoben nach (1104, 1144): ist %s" % str(gs.weg_position(id1)))
 		_pruefe(hof_w.kamera_position().distance_to(Vector2(900, 1100)) <= 0.5, "Kachel-Ziehen schwenkt die Kamera nicht")
-		# Verschieben auf belegte Zelle schlägt fehl
 		await _maus_drag(hof_w, Vector2(1200, 952), Vector2(1104, 1144))
 		_pruefe(gs.weg_position(id2).distance_to(Vector2(1200, 952)) <= 0.01, "Kachel bleibt bei belegter Zielzelle stehen")
-		# Zelle unter Gebäude: kein Legen
 		gs.weg_werkzeug_setzen(true, "gerade", 0, false)
 		_maus_tippen(hof_w, Vector2(624, 952))  # Zelle (3,2) unter dem Farmhaus
 		_pruefe(gs.wege_liste("hof").size() == 2, "Unter Gebäuden wird keine Wegkachel gelegt")
-		# Außerhalb des Rasters: kein Legen
 		_maus_tippen(hof_w, Vector2(1500, 1580))
 		_pruefe(gs.wege_liste("hof").size() == 2, "Außerhalb des Wegerasters wird nichts gelegt")
-		# Entfernen
 		gs.weg_werkzeug_setzen(true, "", -1, true)
 		_maus_tippen(hof_w, Vector2(1104, 1144))
 		_pruefe(gs.wege_liste("hof").size() == 1, "Wegkachel per Entfernen-Modus gelöscht (ist %d)" % gs.wege_liste("hof").size())
 		_pruefe(not hof_w.wege_kacheln().has(id1), "Gelöschte Wegkachel ist nicht mehr sichtbar")
-		# Speichern / Laden
 		_pruefe(sm.speichern(TEST_PFAD), "Weg-Speichern: " + str(sm.letzter_fehler))
 		gs.neues_spiel()
 		_pruefe(gs.wege_liste("hof").is_empty(), "Neues Spiel hat keine Wege")
@@ -277,7 +303,6 @@ func _alle_pruefungen() -> void:
 				var ks2: Sprite2D = hof_w2.wege_kacheln()[id2] as Sprite2D
 				_pruefe(ks2.position.distance_to(Vector2(1200, 952)) <= 0.5, "Wegkachel-Sprite nach Neuladen an alter Position")
 				_pruefe(is_equal_approx(ks2.rotation_degrees, 90.0), "Wegkachel-Sprite nach Neuladen mit 90°")
-			# Ohne Werkzeug-Modus wird beim Tippen nichts gelegt
 			_maus_tippen(hof_w2, Vector2(1104, 952))
 			_pruefe(gs.wege_liste("hof").size() == 1, "Ohne Wege-Modus wird beim Tippen nichts gelegt")
 			await _layout_freigeben(hof_w2)
@@ -289,20 +314,21 @@ func _alle_pruefungen() -> void:
 	var hof2: Node2D = await _layout_laden("hof", 0.03)
 	if hof2 == null:
 		return
-	# Tor mit leerem Ziel öffnet Hinweis
 	_maus_tippen(hof2, Vector2(1600, 1920))
 	_pruefe(hof2.dialog_ist_offen(), "Südweg (leeres Ziel) öffnet den Hinweis-Dialog")
 	_pruefe(gs.aktuelles_gebiet() == "hof", "Südweg wechselt das Gebiet nicht")
 	if hof2.dialog_ist_offen():
 		hof2.dialog_schliessen()
 		_pruefe(not hof2.dialog_ist_offen(), "Hinweis-Dialog lässt sich schließen")
-	# Tor Osten → Kreuzung
 	_maus_tippen(hof2, Vector2(3030, 1030))
 	_pruefe(gs.aktuelles_gebiet() == "kreuzung", "Tor Osten wechselt zur Kreuzung (ist: %s)" % gs.aktuelles_gebiet())
 	gs.gebiet_wechseln("hof")
-	# HUD: Wege-Panel
+	# HUD: Wege-Panel + Gebietsnamen (8 Gebiete)
 	var hud: Control = _hud_laden()
 	if hud != null:
+		_pruefe(str(hud.call("_gebiets_name", "westland")) == "Unbenanntes Land", "HUD-Name für Westland ist 'Unbenanntes Land' (ist '%s')" % str(hud.call("_gebiets_name", "westland")))
+		_pruefe(str(hud.call("_gebiets_name", "stadt")) == "Stadt", "HUD-Name für die Stadt ist 'Stadt'")
+		_pruefe(str(hud.call("_gebiets_name", "waldsee")) == "Waldsee", "HUD-Name für den Waldsee ist 'Waldsee'")
 		_pruefe(hud.wege_knopf() != null and hud.wege_knopf().visible, "HUD zeigt im Hof den Wege-Knopf")
 		_pruefe(not hud.wege_panel_offen(), "Wege-Panel ist anfangs geschlossen")
 		hud.wege_knopf().pressed.emit()
@@ -328,7 +354,6 @@ func _alle_pruefungen() -> void:
 			fertig_knopf.pressed.emit()
 		_pruefe(not hud.wege_panel_offen(), "Fertig-Knopf schließt das Wege-Panel")
 		_pruefe(not bool(gs.weg_werkzeug.get("aktiv", false)), "Fertig beendet den Wege-Modus")
-		# Gebietswechsel blendet das Panel aus
 		hud.wege_knopf().pressed.emit()
 		_pruefe(hud.wege_panel_offen(), "Wege-Panel erneut offen")
 		gs.gebiet_wechseln("stadt")
@@ -353,47 +378,170 @@ func _alle_pruefungen() -> void:
 		_pruefe(hof2.truck_knoten().position.x <= 150.0 - 500.0, "F150 ist nach links aus dem Bild gefahren (x=%.0f)" % hof2.truck_knoten().position.x)
 	await _layout_freigeben(hof2)
 
-	# --- 5. Stadt ---
-	gs.gebiet_wechseln("stadt")
+	# --- 5. Stadt (Runde 3): Ankerpunkt, Kolosseum fern, gesperrter Nordweg ---
 	var stadt: Node2D = await _layout_laden("stadt", 0.03)
 	if stadt != null:
 		_pruefe(str(gs.letzte_ankunft) == "", "Ankunfts-Merker in der Stadt verarbeitet")
-		_pruefe(stadt.gebaeude_anzahl() == 3, "Stadt hat 3 feste Gebäude (ist %d)" % stadt.gebaeude_anzahl())
-		_pruefe(gs.gebaeude_position("rathaus_1").distance_to(Vector2(1280, 620)) <= 0.01, "Rathaus steht mittig bei (1280, 620): ist %s" % str(gs.gebaeude_position("rathaus_1")))
-		_pruefe(gs.gebaeude_position("ausstatter_1").distance_to(Vector2(640, 760)) <= 0.01, "Ausrüstungsladen steht bei (640, 760)")
-		_pruefe(gs.gebaeude_position("eierladen_1").distance_to(Vector2(1900, 760)) <= 0.01, "Eierladen steht bei (1900, 760)")
+		_pruefe(stadt.gebiet_groesse().distance_to(Vector2(3200, 1800)) <= 0.01, "Stadt ist 3200×1800 (deutlich größer als ein Screen)")
+		_pruefe(stadt.gebaeude_anzahl() == STADT_STANDARD.size(), "Stadt hat %d Standard-Objekte (ist %d)" % [STADT_STANDARD.size(), stadt.gebaeude_anzahl()])
+		_pruefe(_standard_positionen_stimmen(stadt, STADT_STANDARD), "Stadt-Standard (Rathaus mittig, Läden, Deko) steht laut Topologie-Doku")
+		_pruefe(gs.gebaeude_position("rathaus_1").distance_to(Vector2(1600, 1020)) <= 0.01, "Rathaus steht mittig bei (1600, 1020): ist %s" % str(gs.gebaeude_position("rathaus_1")))
+		_pruefe(gs.gebaeude_position("ausstatter_1").distance_to(Vector2(880, 1180)) <= 0.01, "Ausrüstungsladen steht bei (880, 1180): ist %s" % str(gs.gebaeude_position("ausstatter_1")))
+		_pruefe(gs.gebaeude_position("eierladen_1").distance_to(Vector2(2330, 1180)) <= 0.01, "Eierladen steht bei (2330, 1180): ist %s" % str(gs.gebaeude_position("eierladen_1")))
 		_pruefe(stadt.gebaeude_knoten("rathaus_1") != null and stadt.gebaeude_knoten("rathaus_1").texture != null, "Rathaus-Grafik geladen")
+		var eier_knoten: Sprite2D = stadt.gebaeude_knoten("eierladen_1")
+		_pruefe(eier_knoten != null and eier_knoten.texture != null and eier_knoten.texture.get_size().distance_to(Vector2(300, 340)) <= 0.01, "Eierladen nutzt die Eiform-PNG (300×340)")
+		# Kolosseum im Hintergrund klein sichtbar
+		var fern: Sprite2D = null
+		for s: Sprite2D in stadt.statische_deko_knoten():
+			if s.name == "Deko_kolosseum_fern":
+				fern = s
+		_pruefe(fern != null, "Kolosseum ist im Hintergrund der Stadt sichtbar (Deko_kolosseum_fern)")
+		if fern != null:
+			_pruefe(fern.position.distance_to(Vector2(1740, 330)) <= 0.01, "Kolosseum-Fernblick steht bei (1740, 330): ist %s" % str(fern.position))
+			_pruefe(fern.texture != null and fern.texture.get_size().distance_to(Vector2(320, 190)) <= 0.01, "Kolosseum-Fernblick nutzt PNG 320×190")
+			_pruefe(str(fern.get_meta("grafik_pfad", "")).ends_with("deko/kolosseum_fern.png"), "Kolosseum-Fernblick nutzt kolosseum_fern.png")
+		# F150 an der Oststraße
 		_pruefe(stadt.truck_knoten() != null, "F150 steht in der Stadt")
 		if stadt.truck_knoten() != null:
-			_pruefe(stadt.truck_knoten().position.distance_to(Vector2(2330, 1260)) <= 0.01, "F150 in der Stadt geparkt bei (2330, 1260): ist %s" % str(stadt.truck_knoten().position))
+			_pruefe(stadt.truck_knoten().position.distance_to(Vector2(2960, 1540)) <= 0.01, "F150 in der Stadt geparkt bei (2960, 1540): ist %s" % str(stadt.truck_knoten().position))
 			_pruefe(stadt.truck_knoten().scale.x > 0.0, "F150 in der Stadt blickt nach Osten")
 		_pruefe(stadt.tor_knoten("hof") == stadt.truck_knoten(), "Rückfahrt-Knopf (Hof) ist der F150")
 		_pruefe(stadt.tor_knoten("kolosseum") != null, "Nordweg-Tor zum Kolosseum existiert")
-		_pruefe(stadt.tor_knoten("waldsee") != null, "Südweg-Tor zum Waldsee existiert")
-		_pruefe(stadt.tor_knoten("") != null, "Westtor (offen) existiert")
-		# Rathaus antippen → Dialog, nicht verschiebbar
-		_maus_tippen(stadt, Vector2(1280, 450))
-		_pruefe(stadt.dialog_ist_offen(), "Tippen auf das Rathaus öffnet den Platzhalter-Dialog")
+		_pruefe(stadt.tor_knoten("waldsee") != null, "Südwest-Tor zum Waldsee existiert")
+		_pruefe(stadt.tor_knoten("westland") != null, "Westtor zum Unbenannten Land existiert")
+		_pruefe(stadt.tor_knoten("") == null, "Stadt hat kein Tor mit leerem Ziel mehr")
+		# Rathaus: Dialog, nicht verschiebbar
+		_maus_tippen(stadt, Vector2(1600, 900))
+		_pruefe(stadt.dialog_ist_offen() and stadt.dialog_titel() == "Rathaus", "Tippen auf das Rathaus öffnet den Rathaus-Dialog (Titel: '%s')" % stadt.dialog_titel())
 		if stadt.dialog_ist_offen():
 			stadt.dialog_schliessen()
 		var rathaus_pos: Vector2 = gs.gebaeude_position("rathaus_1")
-		await _maus_drag(stadt, Vector2(1280, 450), Vector2(1380, 520))
+		await _maus_drag(stadt, Vector2(1600, 900), Vector2(1700, 970))
 		_pruefe(gs.gebaeude_position("rathaus_1").distance_to(rathaus_pos) <= 0.01, "Rathaus lässt sich nicht verschieben")
-		# Westtor
-		_maus_tippen(stadt, Vector2(60, 850))
-		_pruefe(stadt.dialog_ist_offen(), "Westtor öffnet den Hinweis-Dialog")
-		_pruefe(gs.aktuelles_gebiet() == "stadt", "Westtor wechselt das Gebiet nicht")
+		# Nordweg gesperrt: gekreuzte Wachen blockieren
+		_pruefe(not gs.fortschritt_erfuellt("waldsee_besucht"), "Frischer Spielstand: Waldsee noch nicht besucht")
+		_pruefe(stadt.tor_gesperrt("kolosseum"), "Nordtor zum Kolosseum ist am Anfang gesperrt")
+		_pruefe(not stadt.tor_gesperrt("waldsee") and not stadt.tor_gesperrt("westland") and not stadt.tor_gesperrt("hof"), "Westland, Waldsee und Hof sind offen")
+		var wachen_gesperrt: Sprite2D = stadt.wachen_gekreuzt_knoten()
+		_pruefe(wachen_gesperrt != null, "Wachen mit gekreuzten Speeren stehen am Nordweg")
+		if wachen_gesperrt != null:
+			_pruefe(wachen_gesperrt.position.distance_to(Vector2(1435, 430)) <= 0.01, "Gekreuzte Wachen stehen bei (1435, 430): ist %s" % str(wachen_gesperrt.position))
+			_pruefe(wachen_gesperrt.texture != null and wachen_gesperrt.texture.get_size().distance_to(Vector2(240, 190)) <= 0.01, "Wachen-PNG 240×190 geladen")
+			_pruefe(str(wachen_gesperrt.get_meta("grafik_pfad", "")).ends_with("deko/wachen_gekreuzt.png"), "Gekreuzte Wachen nutzen wachen_gekreuzt.png")
+		_pruefe(stadt.wachen_knoten().size() == 1, "Gesperrt: genau die gekreuzten Wachen sind da (ist %d)" % stadt.wachen_knoten().size())
+		_maus_tippen(stadt, Vector2(1435, 380))
+		_pruefe(stadt.dialog_ist_offen(), "Tippen auf die Wachen öffnet den Hinweis")
+		_pruefe(stadt.dialog_titel() == "Wachen am Nordweg", "Hinweis-Titel ist 'Wachen am Nordweg' (ist '%s')" % stadt.dialog_titel())
+		_pruefe(stadt.dialog_text() == HINWEIS_GESPERRT_SOLL, "Hinweis ist der kurze Satz aus den Daten (ist '%s')" % stadt.dialog_text())
+		_pruefe(gs.aktuelles_gebiet() == "stadt", "Wachen-Tipp wechselt das Gebiet nicht")
 		if stadt.dialog_ist_offen():
 			stadt.dialog_schliessen()
-		# F150 Stadt → Hof
-		_maus_tippen(stadt, Vector2(2330, 1200))
-		_pruefe(stadt.ist_fahrt_aktiv(), "Tippen auf den F150 (Stadt) startet die Rückfahrt")
+		_maus_tippen(stadt, Vector2(1460, 60))
+		_pruefe(stadt.dialog_ist_offen() and stadt.dialog_text() == HINWEIS_GESPERRT_SOLL, "Gesperrtes Nordtor zeigt denselben kurzen Hinweis")
+		_pruefe(gs.aktuelles_gebiet() == "stadt", "Gesperrtes Nordtor wechselt nicht zum Kolosseum")
+		if stadt.dialog_ist_offen():
+			stadt.dialog_schliessen()
+		# Westtor: offen ins Unbenannte Land
+		_maus_tippen(stadt, Vector2(70, 910))
+		_pruefe(gs.aktuelles_gebiet() == "westland", "Westtor führt ins Unbenannte Land (ist: %s)" % gs.aktuelles_gebiet())
+		await _layout_freigeben(stadt)
+
+	# --- 5b. Westland (begehbarer Platzhalter) ---
+	var westland: Node2D = await _layout_laden("westland")
+	if westland != null:
+		_pruefe(westland.gebiet_groesse().distance_to(Vector2(1920, 1080)) <= 0.01, "Westland ist 1920×1080")
+		_pruefe(westland.gebaeude_anzahl() == WESTLAND_STANDARD.size(), "Westland hat %d Standard-Deko-Objekte (ist %d)" % [WESTLAND_STANDARD.size(), westland.gebaeude_anzahl()])
+		_pruefe(_standard_positionen_stimmen(westland, WESTLAND_STANDARD), "Westland-Deko steht laut Topologie-Doku")
+		_pruefe(westland.truck_knoten() == null, "Westland hat keinen F150")
+		_pruefe(westland.aktionen().is_empty(), "Westland hat keine Aktionen (nur Platzhalter)")
+		_pruefe(westland.tor_knoten("stadt") != null, "Westland hat das Tor zurück zur Stadt")
+		_pruefe(westland.tor_knoten("stadt").position.distance_to(Vector2(1840, 960)) <= 0.01, "Westland-Tor steht bei (1840, 960)")
+		_maus_tippen(westland, Vector2(1840, 910))
+		_pruefe(gs.aktuelles_gebiet() == "stadt", "Westland → Stadt klappt (ist: %s)" % gs.aktuelles_gebiet())
+		await _layout_freigeben(westland)
+
+	# --- 5c. Waldsee: Besuch entsperrt das Nordtor; kein Brunnen ---
+	gs.gebiet_wechseln("waldsee")
+	_pruefe(gs.fortschritt_erfuellt("waldsee_besucht"), "Besuch des Waldsees setzt waldsee_besucht")
+	var waldsee: Node2D = await _layout_laden("waldsee")
+	if waldsee != null:
+		_pruefe(waldsee.gebiet_groesse().distance_to(Vector2(2400, 1400)) <= 0.01, "Waldsee ist 2400×1400")
+		_pruefe(waldsee.gebaeude_anzahl() == WALDSEE_STANDARD.size(), "Waldsee hat %d Standard-Bäume/-Büsche (ist %d)" % [WALDSEE_STANDARD.size(), waldsee.gebaeude_anzahl()])
+		_pruefe(_standard_positionen_stimmen(waldsee, WALDSEE_STANDARD), "Waldsee-Wald steht laut Topologie-Doku")
+		_pruefe(_zaehle_typ(waldsee, "tanne") == 13, "Waldsee hat 13 Tannen (ist %d)" % _zaehle_typ(waldsee, "tanne"))
+		_pruefe(_zaehle_typ(waldsee, "brunnen") == 0, "Waldsee hat kein Brunnen-Gebäude")
+		_pruefe(not _enthaelt_grafik(waldsee, "brunnen"), "Waldsee enthält kein Sprite mit brunnen.png")
+		_pruefe(not _enthaelt_knotennamen(waldsee, "brunnen"), "Waldsee enthält keinen Knoten namens Brunnen")
+		_pruefe(waldsee.aktionen().size() == 1, "Waldsee hat genau eine Aktion (Angelplatz, ist %d)" % waldsee.aktionen().size())
+		if waldsee.aktionen().size() == 1:
+			var akt: Dictionary = waldsee.aktionen()[0]
+			_pruefe(str(akt.get("titel", "")) == "Angelplatz", "Waldsee-Aktion heißt Angelplatz (ist '%s')" % str(akt.get("titel", "")))
+			_pruefe(not str(akt.get("text", "")).to_lower().contains("brunnen"), "Angelplatz-Text erwähnt keinen Brunnen")
+			_pruefe(str(akt.get("text", "")).contains("Angelplatz am See"), "Angelplatz-Text beschreibt den See")
+			var akt_knoten: Sprite2D = akt.get("knoten") as Sprite2D
+			_pruefe(akt_knoten != null and akt_knoten.position.distance_to(Vector2(1120, 520)) <= 0.01, "Angelplatz steht bei (1120, 520): ist %s" % str(akt_knoten.position if akt_knoten != null else Vector2.ZERO))
+			_pruefe(akt_knoten != null and akt_knoten.texture != null and akt_knoten.texture.get_size().distance_to(Vector2(140, 80)) <= 0.01, "Angelplatz nutzt PNG 140×80")
+		_maus_tippen(waldsee, Vector2(1120, 480))
+		_pruefe(waldsee.dialog_ist_offen() and waldsee.dialog_titel() == "Angelplatz", "Tippen auf den Angelplatz öffnet den Dialog 'Angelplatz'")
+		if waldsee.dialog_ist_offen():
+			waldsee.dialog_schliessen()
+		_maus_tippen(waldsee, Vector2(2220, 40))
+		_pruefe(gs.aktuelles_gebiet() == "stadt", "Waldsee → Stadt klappt (ist: %s)" % gs.aktuelles_gebiet())
+		await _layout_freigeben(waldsee)
+
+	# --- 5d. Stadt nach Waldsee-Besuch: Wachen treten zur Seite, Nordtor offen ---
+	gs.gebiet_wechseln("stadt")
+	var stadt_frei: Node2D = await _layout_laden("stadt")
+	if stadt_frei != null:
+		_pruefe(not stadt_frei.tor_gesperrt("kolosseum"), "Nordtor ist nach dem Waldsee-Besuch offen")
+		_pruefe(stadt_frei.wachen_gekreuzt_knoten() == null, "Gekreuzte Wachen sind verschwunden")
+		_pruefe(stadt_frei.wachen_knoten().size() == 2, "Zwei Speer-Wachen stehen seitlich des Weges (ist %d)" % stadt_frei.wachen_knoten().size())
+		if stadt_frei.wachen_knoten().size() == 2:
+			var w1: Sprite2D = stadt_frei.wachen_knoten()[0]
+			var w2: Sprite2D = stadt_frei.wachen_knoten()[1]
+			_pruefe(w1.position.distance_to(Vector2(1265, 430)) <= 0.01, "Freie Wache 1 bei (1265, 430): ist %s" % str(w1.position))
+			_pruefe(w2.position.distance_to(Vector2(1555, 430)) <= 0.01, "Freie Wache 2 bei (1555, 430): ist %s" % str(w2.position))
+			_pruefe(w1.texture != null and w1.texture.get_size().distance_to(Vector2(110, 180)) <= 0.01, "Freie Wachen nutzen speerwache.png (110×180)")
+		_maus_tippen(stadt_frei, Vector2(1265, 380))
+		_pruefe(stadt_frei.dialog_ist_offen() and stadt_frei.dialog_titel() == "Speer-Wachen", "Tippen auf eine freie Wache gibt einen kurzen Gruß")
+		if stadt_frei.dialog_ist_offen():
+			stadt_frei.dialog_schliessen()
+		_maus_tippen(stadt_frei, Vector2(1460, 60))
+		_pruefe(gs.aktuelles_gebiet() == "kolosseum", "Freies Nordtor führt zum Kolosseum (ist: %s)" % gs.aktuelles_gebiet())
+		await _layout_freigeben(stadt_frei)
+
+	# --- 5e. Kolosseum ---
+	gs.gebiet_wechseln("kolosseum")
+	var kolosseum: Node2D = await _layout_laden("kolosseum")
+	if kolosseum != null:
+		_pruefe(kolosseum.gebaeude_anzahl() == 1, "Kolosseum hat die Arena (ist %d)" % kolosseum.gebaeude_anzahl())
+		_pruefe(gs.gebaeude_position("kolosseum_1").distance_to(Vector2(800, 560)) <= 0.01, "Arena bei (800, 560)")
+		_pruefe(kolosseum.statische_deko_knoten().size() == 2, "Zwei Speer-Wachen stehen am Kolosseum (ist %d)" % kolosseum.statische_deko_knoten().size())
+		if kolosseum.statische_deko_knoten().size() == 2:
+			_pruefe(kolosseum.statische_deko_knoten()[0].position.distance_to(Vector2(660, 760)) <= 0.01, "Speer-Wache 1 bei (660, 760)")
+			_pruefe(kolosseum.statische_deko_knoten()[1].position.distance_to(Vector2(940, 760)) <= 0.01, "Speer-Wache 2 bei (940, 760)")
+			_pruefe(kolosseum.statische_deko_knoten()[0].texture != null, "Speer-Wachen-Grafik geladen")
+		_maus_tippen(kolosseum, Vector2(800, 450))
+		_pruefe(kolosseum.dialog_ist_offen(), "Tippen auf die Arena öffnet Dialog")
+		if kolosseum.dialog_ist_offen():
+			kolosseum.dialog_schliessen()
+		_maus_tippen(kolosseum, Vector2(800, 920))
+		_pruefe(gs.aktuelles_gebiet() == "stadt", "Kolosseum → Stadt klappt (ist: %s)" % gs.aktuelles_gebiet())
+		await _layout_freigeben(kolosseum)
+
+	# --- 5f. F150 Rückfahrt Stadt → Hof (Oststraße, nach rechts) ---
+	gs.gebiet_wechseln("stadt")
+	var stadt_ret: Node2D = await _layout_laden("stadt", 0.03)
+	if stadt_ret != null:
+		_maus_tippen(stadt_ret, Vector2(2960, 1480))
+		_pruefe(stadt_ret.ist_fahrt_aktiv(), "Tippen auf den F150 (Stadt) startet die Rückfahrt nach rechts")
 		await create_timer(0.3).timeout
 		_pruefe(gs.aktuelles_gebiet() == "hof", "Nach der Rückfahrt: Gebiet ist Hof (ist: %s)" % gs.aktuelles_gebiet())
 		_pruefe(str(gs.letzte_ankunft) == "hof_von_stadt", "Ankunfts-Merker hof_von_stadt gesetzt: ist '%s'" % str(gs.letzte_ankunft))
-		if stadt.truck_knoten() != null:
-			_pruefe(stadt.truck_knoten().position.x >= 2330.0 + 500.0, "F150 ist nach rechts aus dem Bild gefahren (x=%.0f)" % stadt.truck_knoten().position.x)
-		await _layout_freigeben(stadt)
+		if stadt_ret.truck_knoten() != null:
+			_pruefe(stadt_ret.truck_knoten().position.x >= 2960.0 + 500.0, "F150 ist nach rechts aus dem Bild gefahren (x=%.0f)" % stadt_ret.truck_knoten().position.x)
+		await _layout_freigeben(stadt_ret)
 
 	# --- 6. Ankunft in Hof: F150 fährt von links ein ---
 	var hof3: Node2D = await _layout_laden("hof", 0.03, false)
@@ -445,58 +593,122 @@ func _alle_pruefungen() -> void:
 		if waldlichtung.dialog_ist_offen():
 			waldlichtung.dialog_schliessen()
 		await _layout_freigeben(waldlichtung)
-	gs.gebiet_wechseln("kolosseum")
-	var kolosseum: Node2D = await _layout_laden("kolosseum")
-	if kolosseum != null:
-		_pruefe(kolosseum.gebaeude_anzahl() == 1, "Kolosseum hat die Arena (ist %d)" % kolosseum.gebaeude_anzahl())
-		_pruefe(gs.gebaeude_position("kolosseum_1").distance_to(Vector2(800, 560)) <= 0.01, "Arena bei (800, 560)")
-		_pruefe(kolosseum.statische_deko_knoten().size() == 2, "Zwei Speer-Wachen stehen am Kolosseum (ist %d)" % kolosseum.statische_deko_knoten().size())
-		if kolosseum.statische_deko_knoten().size() == 2:
-			_pruefe(kolosseum.statische_deko_knoten()[0].position.distance_to(Vector2(660, 760)) <= 0.01, "Speer-Wache 1 bei (660, 760)")
-			_pruefe(kolosseum.statische_deko_knoten()[1].position.distance_to(Vector2(940, 760)) <= 0.01, "Speer-Wache 2 bei (940, 760)")
-			_pruefe(kolosseum.statische_deko_knoten()[0].texture != null, "Speer-Wachen-Grafik geladen")
-		_maus_tippen(kolosseum, Vector2(800, 450))
-		_pruefe(kolosseum.dialog_ist_offen(), "Tippen auf die Arena öffnet Dialog")
-		if kolosseum.dialog_ist_offen():
-			kolosseum.dialog_schliessen()
-		_maus_tippen(kolosseum, Vector2(800, 920))
-		_pruefe(gs.aktuelles_gebiet() == "stadt", "Kolosseum → Stadt klappt (ist: %s)" % gs.aktuelles_gebiet())
-		await _layout_freigeben(kolosseum)
-	gs.gebiet_wechseln("waldsee")
-	var waldsee: Node2D = await _layout_laden("waldsee")
-	if waldsee != null:
-		_pruefe(waldsee.gebaeude_anzahl() == 0, "Waldsee hat keine Gebäude (nur Landschaft)")
-		_pruefe(waldsee.aktionen().size() == 1, "Waldsee hat die Aktion Angelplatz")
-		_maus_tippen(waldsee, Vector2(820, 420))
-		_pruefe(waldsee.dialog_ist_offen(), "Tippen auf den Angelplatz öffnet Dialog")
-		if waldsee.dialog_ist_offen():
-			waldsee.dialog_schliessen()
-		_maus_tippen(waldsee, Vector2(1780, 85))
-		_pruefe(gs.aktuelles_gebiet() == "stadt", "Waldsee → Stadt klappt (ist: %s)" % gs.aktuelles_gebiet())
-		await _layout_freigeben(waldsee)
 
 
 # --- Hilfsfunktionen --------------------------------------------------------
 
-func _ausgaenge_stimmen(layout: Node2D, soll: Array) -> bool:
-	var liste: Array[Dictionary] = layout.ausgaenge()
+func _ausgang_finden(liste: Array, ziel: String) -> Dictionary:
+	for eintrag: Variant in liste:
+		if typeof(eintrag) == TYPE_DICTIONARY and str((eintrag as Dictionary).get("ziel", "")) == ziel:
+			return eintrag as Dictionary
+	return {}
+
+
+func _ausgaenge_stimmen(liste: Array, soll: Array) -> bool:
 	if liste.size() != soll.size():
 		return false
 	for eintrag: Variant in soll:
 		var s: Array = eintrag as Array
 		var gefunden: bool = false
-		for ausgang: Dictionary in liste:
-			if str(ausgang.get("seite", "")) == str(s[0]) and str(ausgang.get("ziel", "")) == str(s[1]):
-				var anker: Vector2 = Vector2.ZERO
-				var wert: Variant = ausgang.get("anker", [])
-				if typeof(wert) == TYPE_ARRAY and (wert as Array).size() >= 2:
-					anker = Vector2(float((wert as Array)[0]), float((wert as Array)[1]))
-				if anker.distance_to(s[2] as Vector2) <= 0.01:
-					gefunden = true
-				break
+		for wert: Variant in liste:
+			if typeof(wert) != TYPE_DICTIONARY:
+				continue
+			var ausgang: Dictionary = wert as Dictionary
+			if str(ausgang.get("seite", "")) != str(s[0]) or str(ausgang.get("ziel", "")) != str(s[1]):
+				continue
+			var anker: Vector2 = Vector2.ZERO
+			var anker_wert: Variant = ausgang.get("anker", [])
+			if typeof(anker_wert) == TYPE_ARRAY and (anker_wert as Array).size() >= 2:
+				anker = Vector2(float((anker_wert as Array)[0]), float((anker_wert as Array)[1]))
+			if anker.distance_to(s[2] as Vector2) <= 0.01:
+				gefunden = true
+			break
 		if not gefunden:
 			return false
 	return true
+
+
+## Prüft den eingebauten Fallback (greift, wenn data/gebiete.json fehlt oder alt ist).
+func _fallback_stimmt() -> bool:
+	# Erst zur Laufzeit laden: im --script-Modus gibt es die Autoloads (EventBus usw.) erst danach.
+	var skript: Script = load("res://scenes/world/gebiet_layout.gd") as Script
+	if skript == null:
+		return false
+	var fb: Dictionary = skript.get_script_constant_map().get("GEBIETS_FALLBACK", {}) as Dictionary
+	if fb.size() != ERWARTETE_GROESSEN.size():
+		return false
+	for gebiet: String in ERWARTETE_GROESSEN.keys():
+		if not fb.has(gebiet):
+			return false
+		var eintrag: Dictionary = fb[gebiet] as Dictionary
+		var groesse: Variant = eintrag.get("groesse_px", [])
+		if typeof(groesse) != TYPE_ARRAY or (groesse as Array).size() < 2:
+			return false
+		if Vector2(float((groesse as Array)[0]), float((groesse as Array)[1])).distance_to(ERWARTETE_GROESSEN[gebiet] as Vector2) > 0.01:
+			return false
+		if not _ausgaenge_stimmen(eintrag.get("ausgaenge", []) as Array, AUSGAENGE_SOLL[gebiet] as Array):
+			return false
+	var nord: Dictionary = _ausgang_finden((fb["stadt"] as Dictionary).get("ausgaenge", []) as Array, "kolosseum")
+	if str(nord.get("sperre", "")) != SPERRE_SOLL or str(nord.get("hinweis_gesperrt", "")) != HINWEIS_GESPERRT_SOLL:
+		return false
+	var stadt_fb: Dictionary = fb["stadt"] as Dictionary
+	for wert: Variant in (stadt_fb.get("ausgaenge", []) as Array):
+		if typeof(wert) != TYPE_DICTIONARY:
+			return false
+		var a: Dictionary = wert as Dictionary
+		if str(a.get("ziel", "")) != "kolosseum" and str(a.get("sperre", "")) != "":
+			return false
+	return true
+
+
+func _standard_positionen_stimmen(layout: Node2D, standard: Array) -> bool:
+	var vorhanden: Array = []
+	for geb: Dictionary in layout.gebaeude_liste_anzeige():
+		vorhanden.append([str(geb.get("typ", "")), (geb.get("knoten") as Sprite2D).position])
+	for eintrag: Variant in standard:
+		var s: Array = eintrag as Array
+		var typ: String = str(s[0])
+		var soll: Vector2 = Vector2(float(s[1]), float(s[2]))
+		var gefunden: bool = false
+		for i: int in vorhanden.size():
+			var eintrag2: Array = vorhanden[i] as Array
+			if str(eintrag2[0]) == typ and (eintrag2[1] as Vector2).distance_to(soll) <= 0.01:
+				vorhanden.remove_at(i)
+				gefunden = true
+				break
+		if not gefunden:
+			return false
+	return vorhanden.is_empty()
+
+
+func _zaehle_typ(layout: Node2D, typ: String) -> int:
+	var anzahl: int = 0
+	for geb: Dictionary in layout.gebaeude_liste_anzeige():
+		if str(geb.get("typ", "")) == typ:
+			anzahl += 1
+	return anzahl
+
+
+func _enthaelt_grafik(knoten: Node, teil: String) -> bool:
+	var treffer: bool = false
+	if knoten is Sprite2D:
+		var s: Sprite2D = knoten as Sprite2D
+		if str(s.get_meta("grafik_pfad", "")).to_lower().contains(teil):
+			treffer = true
+		if s.texture != null and s.texture.resource_path.to_lower().contains(teil):
+			treffer = true
+	for kind: Node in knoten.get_children():
+		if _enthaelt_grafik(kind, teil):
+			treffer = true
+	return treffer
+
+
+func _enthaelt_knotennamen(knoten: Node, teil: String) -> bool:
+	var treffer: bool = knoten.name.to_lower().contains(teil)
+	for kind: Node in knoten.get_children():
+		if _enthaelt_knotennamen(kind, teil):
+			treffer = true
+	return treffer
 
 
 func gebaeude_ist_spielbar(layout: Node2D, instanz_id: String) -> bool:

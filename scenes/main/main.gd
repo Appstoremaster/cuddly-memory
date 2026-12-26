@@ -21,6 +21,7 @@ const GEBIETS_SZENEN: Dictionary = {
 	"kreuzung": "res://scenes/world/kreuzung.tscn",
 	"sackgasse": "res://scenes/world/sackgasse.tscn",
 	"waldlichtung": "res://scenes/world/waldlichtung.tscn",
+	"westland": "res://scenes/world/westland.tscn",
 }
 const GEBIETS_NAMEN: Dictionary = {
 	"hof": "Hof",
@@ -30,10 +31,11 @@ const GEBIETS_NAMEN: Dictionary = {
 	"kreuzung": "Kreuzung",
 	"sackgasse": "Waldlager",
 	"waldlichtung": "Waldlichtung",
+	"westland": "Unbenanntes Land",
 }
 const HUD_SZENE: String = "res://scenes/ui/hud.tscn"
 const AUTOSAVE_SEKUNDEN: float = 30.0
-const SANDBOX_GEBIETE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+const SANDBOX_GEBIETE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
 
 @onready var welt: Node2D = $Welt
 @onready var ui_ebene: CanvasLayer = $UiEbene
@@ -100,6 +102,16 @@ func _process(_delta: float) -> void:
 			print("SCREENSHOT_OK " + _screenshot_pfad)
 	if _screenshot_danach_beenden:
 		get_tree().quit()
+
+
+## Desktop: Escape verhält sich wie die Android-Zurück-Taste (Panel schließen, sonst zurück in den Hof).
+func _unhandled_input(event: InputEvent) -> void:
+	if _nur_einzel_szene or _ist_modal_offen():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if GameState.aktuelles_gebiet() != "hof":
+			get_viewport().set_input_as_handled()
+			gebiet_wechseln("hof")
 
 
 func _notification(what: int) -> void:

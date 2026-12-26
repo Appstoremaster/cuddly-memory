@@ -7,7 +7,9 @@ const SAVE_VERSION: int = 1
 const KAPAZITAET_STANDARD: float = 1000.0
 const RESSOURCEN_BASIS: Array[String] = ["stein", "holz", "erz", "gold", "futter"]
 ## Gebiete laut docs/welt_topologie.md (alle ab Start freigeschaltet, Quests sperren im Prototyp nichts).
-const GEBIETE_BASIS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+const GEBIETE_BASIS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
+## Standard-Fortschritt (Runde 3): Flags für Sperren wie das Stadt-Nordtor zum Kolosseum.
+const FORTSCHRITT_STANDARD: Dictionary = {"waldsee_besucht": false}
 ## Platzierbare Wegkacheln (Hay-Day-Prinzip), Rotation in 90-Grad-Schritten (0..3).
 const WEG_TYPEN: Array[String] = ["gerade", "kurve", "kreuzung", "ende"]
 const ACCESSOIRE_SLOTS: Array[String] = ["kopf", "ruecken", "pfote"]
@@ -367,8 +369,29 @@ func gebiet_wechseln(gebiet_id: String) -> bool:
 	if aktuelles_gebiet() == gebiet_id:
 		return true
 	daten["gebiet"] = gebiet_id
+	# Der Besuch des Waldsees öffnet das Nordtor der Stadt zum Kolosseum.
+	if gebiet_id == "waldsee" and not fortschritt_erfuellt("waldsee_besucht"):
+		fortschritt_setzen("waldsee_besucht", true)
 	EventBus.gebiet_gewechselt.emit(gebiet_id)
 	return true
+
+
+func fortschritt_erfuellt(schluessel: String) -> bool:
+	if schluessel == "":
+		return true
+	var fortschritt: Variant = daten.get("fortschritt", {})
+	if typeof(fortschritt) != TYPE_DICTIONARY:
+		return false
+	return bool((fortschritt as Dictionary).get(schluessel, false))
+
+
+func fortschritt_setzen(schluessel: String, wert: bool = true) -> void:
+	if schluessel == "":
+		return
+	if typeof(daten.get("fortschritt")) != TYPE_DICTIONARY:
+		daten["fortschritt"] = FORTSCHRITT_STANDARD.duplicate()
+	daten["fortschritt"][schluessel] = wert
+	EventBus.fortschritt_geaendert.emit(schluessel)
 
 
 func ist_gebiet_freigeschaltet(gebiet_id: String) -> bool:
@@ -417,6 +440,7 @@ func _standard_daten(jetzt: int) -> Dictionary:
 		"gebaeude": [],
 		"deko": [],
 		"wege": [],
+		"fortschritt": FORTSCHRITT_STANDARD.duplicate(),
 		"freigeschaltet": {"gebiete": GEBIETE_BASIS.duplicate(), "quests": []},
 		"zuletzt_gesehen_utc": jetzt,
 		"uhr_marke_utc": jetzt,
@@ -462,6 +486,16 @@ func _standardwerte_nachtragen(ziel: Dictionary) -> void:
 		ziel["deko"] = []
 	if typeof(ziel.get("wege")) != TYPE_ARRAY:
 		ziel["wege"] = []
+	# Fortschritt (Runde 3): fehlende Flags mit Standard auffüllen.
+	if typeof(ziel.get("fortschritt")) != TYPE_DICTIONARY:
+		ziel["fortschritt"] = FORTSCHRITT_STANDARD.duplicate()
+	else:
+		for schluessel: String in FORTSCHRITT_STANDARD.keys():
+			if not ziel["fortschritt"].has(schluessel):
+				ziel["fortschritt"][schluessel] = FORTSCHRITT_STANDARD[schluessel]
+	# Wer im alten Spielstand gerade im Waldsee steht, hat ihn bereits besucht.
+	if str(ziel.get("gebiet", "")) == "waldsee":
+		ziel["fortschritt"]["waldsee_besucht"] = true
 	if typeof(ziel.get("freigeschaltet")) != TYPE_DICTIONARY:
 		ziel["freigeschaltet"] = {}
 	if typeof(ziel["freigeschaltet"].get("gebiete")) != TYPE_ARRAY:

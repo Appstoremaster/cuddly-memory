@@ -1,6 +1,6 @@
 # Daten-Schema (nur Agent 1 ändert diese Datei)
 
-Stand: 26.12.2026, Schema-Version 1 (Save-Version 1).
+Stand: 26.12.2026 (Runde 3), Schema-Version 1 (Save-Version 1).
 Datendateien liegen unter `res://data/<name>.json` (JSON, UTF-8, keine Kommentare).
 Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 
@@ -25,6 +25,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 | `kurven.start_katze_pool[]` | `items[].id` |
 | `gebiete[].id`, `gebiete[].ausgaenge[].ziel` | `gebiete[].id` |
 | `gebiete[].ausgaenge[].quest` | `kurven.quests[].id` (optional) |
+| `gebiete[].ausgaenge[].sperre` | Fortschritts-Schlüssel im Spielstand `fortschritt` (z. B. `waldsee_besucht`; `""` = offen) |
 | `gebaeude[].kosten` | Schlüssel = `items[].id` |
 | `gebaeude[].gebiet` | `gebiete[].id` oder `alle` |
 | `accessoires[].out`/`werte` | freie Stat-Namen laut Liste unten |
@@ -186,11 +187,28 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
       "groesse_px": [3200, 2000],
       "kamera_start": [900, 1100],
       "ausgaenge": [
-        {"seite": "links", "ziel": "stadt", "label": "Stadt (Ford F150)", "quest": "", "anker": [150, 1200], "art": "f150"},
-        {"seite": "rechts", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [3030, 1080], "art": "tor"},
-        {"seite": "unten", "ziel": "", "label": "Südweg", "quest": "", "anker": [1600, 1960], "art": "tor", "hinweis": "Südweg: freier Platzhalterweg (kommt später)."}
+        {"seite": "links", "ziel": "stadt", "label": "Stadt (Ford F150)", "quest": "", "anker": [150, 1200], "art": "f150", "sperre": "", "hinweis": "", "hinweis_gesperrt": ""},
+        {"seite": "rechts", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [3030, 1080], "art": "tor", "sperre": "", "hinweis": "", "hinweis_gesperrt": ""},
+        {"seite": "unten", "ziel": "", "label": "Südweg", "quest": "", "anker": [1600, 1960], "art": "tor", "sperre": "", "hinweis": "Südweg: freier Platzhalterweg (kommt später).", "hinweis_gesperrt": ""}
       ],
       "besonderheiten": ["start", "zaun", "wege_platzieren", "f150"],
+      "beschreibung": ""
+    },
+    {
+      "id": "stadt",
+      "name": "Stadt",
+      "szene": "res://scenes/world/stadt.tscn",
+      "ab_start": false,
+      "freischaltung": {"quest": ""},
+      "groesse_px": [3200, 1800],
+      "kamera_start": [1600, 1050],
+      "ausgaenge": [
+        {"seite": "links", "ziel": "westland", "label": "Unbenanntes Land", "quest": "", "anker": [70, 1080], "art": "tor", "sperre": "", "hinweis": "", "hinweis_gesperrt": ""},
+        {"seite": "rechts", "ziel": "hof", "label": "Hof (Rückfahrt)", "quest": "", "anker": [3140, 1460], "art": "f150", "sperre": "", "hinweis": "", "hinweis_gesperrt": ""},
+        {"seite": "unten", "ziel": "waldsee", "label": "Waldsee", "quest": "", "anker": [880, 1720], "art": "tor", "sperre": "", "hinweis": "", "hinweis_gesperrt": ""},
+        {"seite": "oben", "ziel": "kolosseum", "label": "Kolosseum", "quest": "", "anker": [1460, 100], "art": "tor", "sperre": "waldsee_besucht", "hinweis": "", "hinweis_gesperrt": "Die Wachen kreuzen die Speere. Erst den Waldsee im Süden erkunden."}
+      ],
+      "besonderheiten": ["rathaus", "ausstatter", "eierladen", "kolosseum_fern", "nordweg_speerwachen", "westweg_offen"],
       "beschreibung": ""
     }
   ]
@@ -203,13 +221,16 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 - `ausgaenge[]`:
   - `ziel`: Ziel-Gebiet oder `""` für einen freien Platzhalter-Ausgang.
   - `label`: Beschriftung am Tor.
-  - `quest`: leer = frei, sonst Quest-ID (im Prototyp sperrt keine Quest).
+  - `quest`: leer = frei, sonst Quest-ID (im Prototyp sperrt keine Quest; Tor-Sperren laufen über `sperre`).
   - `anker`: `[x, y]` Weltposition des Tores/Objekts (Fußpunkt) laut Topologie-Doku.
   - `art`: `tor` (Tor-Platzhalter `assets/art/deko/tor.png`) oder `f150` (Ford F150, Fahrt-Animation mit Motorensound).
+  - `sperre`: `""` = offen; sonst Name eines Fortschritts-Schlüssels (aktuell nur `"waldsee_besucht"` am Stadt-Nordtor zum Kolosseum). Ist er im Spielstand `fortschritt` nicht `true`, bleibt das Tor gesperrt (Wachen mit gekreuzten Speeren, kurzer Hinweis, kein Gebietswechsel).
+  - `hinweis_gesperrt`: kurzer Satz (ein Satz, keine Textwand) für den Hinweis bei gesperrtem Tor; Pflicht, wenn `sperre` nicht leer ist.
   - `hinweis`: Pflicht, wenn `ziel` leer ist (Text im Platzhalter-Dialog).
 - Verbindungen sind beidseitig: Jeder Ausgang mit Ziel hat im Zielgebiet einen Rückweg.
-- `besonderheiten`: freie Liste, z. B. `rathaus`, `ausstatter`, `eierladen`, `kolosseum`, `speerwachen`, `see`, `fluss`, `angelplatz`, `bruecke`, `holzfaellerlager`, `erzmine`, `steinbruch`, `start_run`, `daemmerung`, `zaun`, `wege_platzieren`, `f150`.
-- Gebiete (7): `hof`, `stadt`, `kolosseum`, `waldsee`, `kreuzung`, `sackgasse` (Name „Waldlager“), `waldlichtung`.
+- `besonderheiten`: freie Liste, z. B. `rathaus`, `ausstatter`, `eierladen`, `eierladen_eiform`, `kolosseum_fern`, `nordweg_speerwachen`, `speerwachen`, `grosser_see`, `teich`, `fluss`, `angelplatz`, `bruecke`, `holzfaellerlager`, `erzmine`, `steinbruch`, `start_run`, `daemmerung`, `zaun`, `wege_platzieren`, `f150`, `platzhalter`, `unbenannt`.
+  Im Waldsee steht **kein Brunnen** (`brunnen` ist nur eine Hof-Deko; der Waldsee hat `angelplatz`).
+- Gebiete (8): `hof`, `stadt`, `kolosseum`, `waldsee`, `westland` (Name „Unbenanntes Land“, begehbarer Platzhalter), `kreuzung`, `sackgasse` (Name „Waldlager“), `waldlichtung`.
 
 ## 6. `gebaeude.json`
 
@@ -233,14 +254,15 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 ```
 
 - `kategorie`: `haus` | `stall` | `lager` | `stadt` | `betrieb` | `deko`
-- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `kreuzung` | `sackgasse` | `waldlichtung` | `alle`
+- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `westland` | `kreuzung` | `sackgasse` | `waldlichtung` | `alle`
 - `platzierbar`: `true` = frei verschiebbar (Hof) und `kosten` nicht leer; `false` = fest stehendes Gebäude/Deko
   (Stadt-Dienste, Betriebe im Waldlager, Speer-Wachen, Runstein); `kosten` darf dann leer sein.
 - `grafik`: PNG-Pfad (siehe Grafik-Pipeline). Fehlt die Datei, zeigt die Welt eine Platzhalter-Box.
 - `groesse_px` entspricht der PNG-Größe; der Fußpunkt (Bodenkontakt, unten mittig) ist der Anker.
 - IDs: `farmhaus`, `stall`, `lager`, `zaun`, `baum`, `busch`, `blumenbeet`, `stein`, `heuballen`, `brunnen`,
   `rathaus`, `ausstatter` (Name „Ausrüstungsladen“), `eierladen`, `kolosseum`, `holzfaellerlager`, `erzmine`,
-  `steinbruch`, `speerwache`, `runstein`.
+  `steinbruch`, `speerwache`, `runstein`, `kolosseum_fern` (Stadt, ferner Blick), `wachen_gekreuzt` (Stadt, gesperrter Nordweg),
+  `angelplatz` (Waldsee), `tanne` (Wald). `brunnen` bleibt reine Hof-Deko.
 
 ## 7. `quellen.json`
 
@@ -293,7 +315,8 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
   "wege": [
     {"instanz_id": "gerade_1", "typ": "gerade", "gebiet": "hof", "position": [432.0, 856.0], "rotation": 0}
   ],
-  "freigeschaltet": {"gebiete": ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"], "quests": []},
+  "fortschritt": {"waldsee_besucht": false},
+  "freigeschaltet": {"gebiete": ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"], "quests": []},
   "zuletzt_gesehen_utc": 1799999999,
   "uhr_marke_utc": 1799999999,
   "statistik": {"spielzeit_sekunden": 0.0, "tiere_gesamt": 1}
@@ -302,7 +325,8 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 
 - `zustand`: `laufen` | `fressen` | `schlafen` | `spielen` | `arbeiten`
 - `beschaeftigung`: `frei` | `arbeit` (freie Erweiterung für weitere Tätigkeiten)
-- Zusätzliche Felder sind erlaubt. GameState ergänzt fehlende Felder mit Standardwerten (`wege` wird als leere Liste ergänzt).
+- Zusätzliche Felder sind erlaubt. GameState ergänzt fehlende Felder mit Standardwerten (`wege` wird als leere Liste ergänzt, `fortschritt` als `{"waldsee_besucht": false}`; alte Spielstände mit `gebiet == "waldsee"` bekommen `waldsee_besucht = true`, alte Gebiets-IDs werden auf `hof` bzw. die 8 Basis-Gebiete migriert).
+- `fortschritt`: Flags für Tor-Sperren (Runde 3). `waldsee_besucht` wird `true`, sobald `gebiet_wechseln("waldsee")` das erste Mal klappt; das Nordtor der Stadt zum Kolosseum (`sperre: "waldsee_besucht"`) ist dann frei. Methoden: `GameState.fortschritt_erfuellt(schluessel)`, `GameState.fortschritt_setzen(schluessel, wert)`; Konstante `GameState.FORTSCHRITT_STANDARD`.
 - `wege`: frei platzierbare Deko-Wegkacheln im Hof (Hay-Day-Prinzip).
   - `instanz_id`: eindeutig, z. B. `gerade_1`.
   - `typ`: `gerade` | `kurve` | `kreuzung` | `ende` (Konstante `GameState.WEG_TYPEN`).
@@ -320,5 +344,5 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 - Testdateien: `res://data/pruefungen/test_*.gd`, `extends RefCounted`, Methoden `test_*() -> void`.
 - Helfer: `Tests`-Objekt wird vom Runner unter dem Namen `pruefer` gesetzt, siehe `tests/test_basis.gd` (Agent 6).
 - Der Runner (`tests/run_tests.gd`) führt `res://tests/test_*.gd` und `res://data/pruefungen/test_*.gd` aus.
-- Geprüft werden zusätzlich: 7 Gebiete, beidseitige Ausgänge, Anker innerhalb `groesse_px`, gültige `art`,
-  `hinweis` bei leerem Ziel, PNG-Grafikpfade, keine Vektor-Rigs, Arbeitsorte der Betriebe im Waldlager.
+- Geprüft werden zusätzlich: 8 Gebiete, beidseitige Ausgänge, Anker innerhalb `groesse_px`, gültige `art`,
+  `hinweis` bei leerem Ziel, `sperre`/`hinweis_gesperrt` (Stadt-Nordtor gesperrt bis `waldsee_besucht`, Waldsee ohne Sperre erreichbar, Kolosseum ab Start nicht erreichbar), kein Brunnen im Waldsee, PNG-Grafikpfade, keine Vektor-Rigs, Arbeitsorte der Betriebe im Waldlager.

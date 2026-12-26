@@ -15,26 +15,30 @@ const TierDaten = preload("res://scripts/animals/tier_daten.gd")
 enum Zustand { STEHEN, LAUFEN, FRESSEN, SCHLAFEN, SPIELEN, ARBEITEN }
 
 ## Gebiete laut docs/welt_topologie.md.
-const GEBIET_IDS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+const GEBIET_IDS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
 ## Erlaubte Laufbereiche je Gebiet (Fusspunkt). Hof: innerhalb des Zauns (Topologie-Doku 2.1).
+## Stadt (3200x1800): Streifen suedlich der Gebaeude (Rathaus/Läden enden bei y 1180); Waldsee (2400x1400):
+## Wald- und Uferstreifen noerdlich des grossen Sees (See ab y ca. 550); Westland: Wiese noerdlich des Weges.
 const LAUF_BEREICHE: Dictionary = {
 	"hof": Rect2(300.0, 800.0, 2600.0, 780.0),
-	"stadt": Rect2(360.0, 880.0, 1800.0, 360.0),
+	"stadt": Rect2(360.0, 1300.0, 2280.0, 200.0),
 	"kolosseum": Rect2(260.0, 720.0, 1080.0, 180.0),
-	"waldsee": Rect2(260.0, 300.0, 1400.0, 600.0),
+	"waldsee": Rect2(240.0, 260.0, 1950.0, 280.0),
 	"kreuzung": Rect2(160.0, 760.0, 700.0, 240.0),
 	"sackgasse": Rect2(220.0, 200.0, 1500.0, 760.0),
 	"waldlichtung": Rect2(260.0, 660.0, 1080.0, 260.0),
+	"westland": Rect2(260.0, 360.0, 1400.0, 520.0),
 }
 ## Platzhalter-Arbeitsplaetze je Gebiet (Fusspunkt), jeweils innerhalb des Laufbereichs.
 const ARBEITSPLATZ_GEBIET: Dictionary = {
 	"hof": Vector2(1560.0, 1250.0),
-	"stadt": Vector2(1280.0, 1000.0),
+	"stadt": Vector2(1280.0, 1400.0),
 	"kolosseum": Vector2(800.0, 820.0),
-	"waldsee": Vector2(1000.0, 760.0),
-	"kreuzung": Vector2(900.0, 780.0),
+	"waldsee": Vector2(1300.0, 500.0),
+	"kreuzung": Vector2(760.0, 820.0),
 	"sackgasse": Vector2(1140.0, 700.0),
 	"waldlichtung": Vector2(800.0, 760.0),
+	"westland": Vector2(960.0, 600.0),
 }
 ## Versatz unterhalb eines Gebaeudes, wenn der Arbeitsort ein Gebaeudetyp ist.
 const ARBEITSPLATZ_GEBAEUDE_VERSATZ: Vector2 = Vector2(0.0, 64.0)

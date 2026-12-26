@@ -11,10 +11,13 @@ Stand: 26.12.2026 · Agent 5 · Grundlage: Auftrag `PROMPT_REBUFF_FARM.md`, `doc
   Nutzer 1:1 überschreiben kann (`docs/welt_topologie.md` Abschnitt 4, `assets/art/PLATZHALTER.md`).
   Stil-Referenz `assets/art/referenz_stil.png` (KI) nur für Palette, Perspektive, Licht und Proportionen.
   Keine selbst gezeichneten `Polygon2D`-Grafiken, keine Vektor-Rigs, keine Standard-Accessoires (kein Strohhut
-  auf Tieren). Welt-Topologie mit 7 Gebieten in `docs/welt_topologie.md`; Hof groß und scrollbar (Kamera-Clamping),
-  durchsichtiger Zaun, platzierbare Deko-Wege (Hay-Day-Prinzip), oranger Ford F150 mit synthetischem Motorensound
-  als Platzhalter für die Fahrt Hof ↔ Stadt.
-- **Design und Daten (Agent 5):** 16 Tierarten, 30 Items, 16 Accessoires, 7 Gebiete, 19 Gebäude/Deko-Einträge,
+  auf Tieren). Welt-Topologie mit 8 Gebieten in `docs/welt_topologie.md` (Runde 3: Stadt 3200×1800 scrollbar mit
+  Rathaus mittig, Ausrüstungsladen und Eierladen in Eiform; gewundener Nordweg zum Kolosseum mit fernem Kolosseum
+  am Horizont, anfangs von Wachen mit gekreuzten Speeren gesperrt bis zum Waldsee-Besuch; offener Westweg ins
+  Unbenannte Land; Waldsee als Waldgebiet mit großem See, Teich und Fluss nach Südwesten, ohne Brunnen); Hof groß
+  und scrollbar (Kamera-Clamping), durchsichtiger Zaun, platzierbare Deko-Wege (Hay-Day-Prinzip), oranger Ford F150
+  mit synthetischem Motorensound als Platzhalter für die Fahrt Hof ↔ Stadt (Rückfahrt nach rechts).
+- **Design und Daten (Agent 5):** 16 Tierarten, 30 Items, 16 Accessoires, 8 Gebiete, 23 Gebäude/Deko-Einträge,
   16 Quellen, 10 Rezepte, Kurven; drei Design-Dokumente; automatischer Anti-Softlock-Test (14 Tests im Runner).
 - **Spielbare Grundfunktionen (Agent 3 und 4):** Gebiete wechseln, Hof per Touch/Maus scrollen, Gebäude und
   Wege platzieren und verschieben mit Speichern, HUD, Tiere antippen und informieren, füttern/streicheln, zur Arbeit
@@ -27,7 +30,7 @@ Stand: 26.12.2026 · Agent 5 · Grundlage: Auftrag `PROMPT_REBUFF_FARM.md`, `doc
 | Tier-Grafiken | Nur Katze, Ziege und Ente haben eigene PNG-Silhouetten; 13 Arten nutzen `tier_platzhalter.png` | PNG-Dateien unter `res://assets/art/tiere/<tier_id>.png` 1:1 überschreiben (gleiche Größe laut Topologie) |
 | Gebäude- und Deko-Grafiken | Alle Gebäude/Deko sind einfache PNG-Platzhalter (Silhouetten/Boxen) | PNG-Dateien unter `res://assets/art/gebaeude/` bzw. `assets/art/deko/` 1:1 überschreiben |
 | Accessoire-Grafiken | Alle 16 Accessoires nutzen `assets/art/accessoires/platzhalter.png` | eigene PNG-Platzhalter unter `assets/art/accessoires/` |
-| Gebiets-Hintergründe | 7 einfache PNG-Hintergründe unter `assets/art/hintergrund/<gebiet>.png` (Wiese, Wege, Fluss, Brücke, Zaunlinie) | PNGs je Gebiet 1:1 überschreiben (Größe = `groesse_px`) |
+| Gebiets-Hintergründe | 8 einfache PNG-Hintergründe unter `assets/art/hintergrund/<gebiet>.png` (Wiese, Wege, Fluss, Brücke, Zaunlinie, Stadtpflaster, Nordweg-S-Kurve, See/Teich/Fluss) | PNGs je Gebiet 1:1 überschreiben (Größe = `groesse_px`) |
 | Kämpfe / Runs / Dungeons / Kolosseum | nicht implementiert; Waldlichtung (Runstein), Kolosseum (Arena), Waldsee (Angelplatz) und Waldlager (Holzfällerlager, Erzmine, Steinbruch) sind Platzhalter-Orte mit Dialogen | rundenbasierte Simulation (feste Ticks, Seed), Teamwahl, Miniboss/Boss-Takt, Belohnungen |
 | Brutkasten, Eier-Brut, Crafting, Quests, Eierladen, Ausstatter | Daten vorhanden (`quellen.json`, `rezepte.json`, `accessoires.json`), aber nur Platzhalter-Screens | Shop-/Crafting-/Brut-Logik auf den vorhandenen Daten |
 | Markt, Edelsteine, Skins, Deko-Shop | offen | siehe unten |
@@ -67,5 +70,8 @@ Stand: 26.12.2026 · Agent 5 · Grundlage: Auftrag `PROMPT_REBUFF_FARM.md`, `doc
 - **Kein Android-Gerät/Emulator:** Laufzeit im Querformat/Vollbild kann nur auf einem echten Gerät geprüft werden.
 - **Schema-Wünsche an Agent 1 (optional):** Quest-Felder für Voraussetzungen (`voraussetzung_tier`,
   `voraussetzung_quest`), wenn das Questsystem kommt; aktuell bewusst weggelassen, weil es noch keine Quest-Logik gibt.
-- **Prototyp-Entscheidung Quests:** Alle sieben Gebiete sind ab Start erreichbar; `GameState` startet mit
-  allen sieben Gebieten als freigeschaltet. Quests sperren daher keine Gebiete, sondern schalten Aktivitäten frei.
+- **Prototyp-Entscheidung Quests und Sperren:** `GameState` startet mit allen acht Gebieten als freigeschaltet;
+  Quests sperren keine Gebiete, sondern schalten Aktivitäten frei. Einzige Tor-Sperre (Runde 3) ist der Nordweg
+  der Stadt zum Kolosseum: Wachen mit gekreuzten Speeren blockieren ihn, bis der Waldsee im Süden besucht wurde
+  (`fortschritt.waldsee_besucht`, `sperre: "waldsee_besucht"` in `data/gebiete.json`). Der Waldsee ist offen
+  erreichbar, also ist die Sperre aufhebbar (Anti-Softlock-Test prüft das).

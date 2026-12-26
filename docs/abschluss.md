@@ -11,6 +11,14 @@ Grundlage: [PROMPT_REBUFF_FARM.md](../PROMPT_REBUFF_FARM.md) · Unabhängiges Re
 > Geprüfter Stand Runde 2: `tests/REVIEW.md` Abschnitt „Runde 2“ (72 Tests, 2895 Prüfungen, 0 Fehler;
 > Welt-Prüfung 250/0; Tier-Prüfung 232/0; Gegenprüfungen Grafik/Welt und Code/Tests bestanden).
 > Die Debug-APK bleibt offen (JDK 17, Android-SDK, Debug-Keystore fehlen; kein Gerät/Emulator).
+>
+> **Nachtrag Runde 3 (26.12.2026):** Stadt (3200×1800) und angrenzende Gebiete umgebaut: Rathaus mittig,
+> Ausrüstungsladen, Eierladen in Eiform, F150-Rückfahrt nach rechts; geschwungener Nordweg zum Kolosseum
+> (Kolosseum klein im Hintergrund), anfangs durch Speer-Wachen mit gekreuzten Speeren gesperrt (kurzer Hinweis,
+> frei nach Waldsee-Besuch); neues begehbares „Unbenanntes Land“ westlich der Stadt; Waldsee (2400×1400) als
+> Waldgebiet mit großem See, Teich und Fluss nach Südwesten, ohne Brunnen, mit Angelplatz. Zurück-Taste/Escape → Hof.
+> Geprüft: 82 Tests · 3314 Prüfungen · 0 Fehler; Welt-Prüfung 352/0; Tier-Prüfung 261/0; Gegenprüfungen Welt
+> (Übergänge) und Navigation/UX bestanden; Details `tests/REVIEW.md` Abschnitt „Runde 3“.
 
 ## 1. Kurzfassung
 

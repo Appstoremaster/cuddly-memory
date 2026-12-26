@@ -6,6 +6,8 @@ Regeln für alle Agenten: [AGENTS.md](AGENTS.md).
 
 ## Stand
 
+**Runde 3 (26.12.2026):** Stadt auf 3200×1800 vergrößert (Rathaus mittig, Ausrüstungsladen, Eierladen in Eiform), geschwungener Nordweg mit fernem Kolosseum, anfangs gesperrt durch Speer-Wachen (frei nach Waldsee-Besuch, kurzer Hinweis beim Tippen), neues begehbares „Unbenanntes Land“ im Westen, Waldsee als Waldgebiet mit großem See, Teich und Fluss nach Südwesten (kein Brunnen, Angelplatz). Zurück-Taste/Escape führt zurück in den Hof. Details: `docs/welt_topologie.md`, `tests/REVIEW.md` Abschnitt „Runde 3“.
+
 **Runde 2 (26.12.2026):** Die Vektor-Pipeline ist gestoppt. Alle Grafiken sind jetzt austauschbare `Sprite2D`-Nodes
 mit PNG-Platzhaltern in `assets/art/` (1:1 überschreibbar, Liste: `assets/art/PLATZHALTER.md`, Stil: `docs/stil_leitfaden.md`).
 Neue Welt mit 7 Gebieten und Nahtstellen (`docs/welt_topologie.md`): großer, scrollbarer Hof (3200×2000, `Camera2D` mit

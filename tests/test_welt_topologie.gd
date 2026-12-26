@@ -1,19 +1,27 @@
 extends RefCounted
-## Tests für die neue Welt-Topologie und die PNG-Platzhalter-Pipeline (Runde 2, Agent 6).
+## Tests für die Welt-Topologie und die PNG-Platzhalter-Pipeline (Runde 3, Agent 6).
 ## Prüft docs/welt_topologie.md gegen data/*.json, Szenen, PNG-Platzhalter und den Spielcode.
 ## Statische Prüfungen lesen Dateien direkt (FileAccess) und brauchen keine externen Werkzeuge.
 
 var pruefer
 
-## Sollwerte aus docs/welt_topologie.md (Abschnitt 2).
+## Sollwerte aus docs/welt_topologie.md (Abschnitt 2, Runde 3).
 const TOPOLOGIE_GROESSEN: Dictionary = {
 	"hof": Vector2(3200, 2000),
-	"stadt": Vector2(2560, 1440),
+	"stadt": Vector2(3200, 1800),
 	"kolosseum": Vector2(1600, 1000),
-	"waldsee": Vector2(1920, 1080),
+	"waldsee": Vector2(2400, 1400),
+	"westland": Vector2(1920, 1080),
 	"kreuzung": Vector2(1920, 1080),
 	"sackgasse": Vector2(1920, 1080),
 	"waldlichtung": Vector2(1600, 1000),
+}
+## Kamera-Start laut Topologie-Doku (Runde 3) für die umgebauten Gebiete: [x, y].
+const KAMERA_START_SOLL: Dictionary = {
+	"hof": [900, 1100],
+	"stadt": [1600, 900],
+	"waldsee": [1150, 760],
+	"westland": [1200, 760],
 }
 ## Erwartete Ausgänge laut Topologie-Doku: [ziel, anker_x, anker_y, seite, art].
 const AUSGAENGE_SOLL: Dictionary = {
@@ -23,16 +31,19 @@ const AUSGAENGE_SOLL: Dictionary = {
 		["", 1600, 1960, "unten", "tor"],
 	],
 	"stadt": [
-		["kolosseum", 1260, 80, "oben", "tor"],
-		["", 60, 900, "links", "tor"],
-		["waldsee", 480, 1360, "unten", "tor"],
-		["hof", 2500, 1180, "rechts", "f150"],
+		["westland", 70, 960, "links", "tor"],
+		["hof", 3140, 1460, "rechts", "f150"],
+		["waldsee", 880, 1720, "unten", "tor"],
+		["kolosseum", 1460, 100, "oben", "tor"],
 	],
 	"kolosseum": [
 		["stadt", 800, 960, "unten", "tor"],
 	],
 	"waldsee": [
-		["stadt", 1780, 120, "rechts", "tor"],
+		["stadt", 2220, 80, "rechts", "tor"],
+	],
+	"westland": [
+		["stadt", 1840, 960, "rechts", "tor"],
 	],
 	"kreuzung": [
 		["hof", 90, 600, "links", "tor"],
@@ -47,6 +58,10 @@ const AUSGAENGE_SOLL: Dictionary = {
 		["kreuzung", 90, 820, "links", "tor"],
 	],
 }
+## Tor-Sperren laut Topologie-Doku (Runde 3): "gebiet→ziel" → Fortschritts-Schlüssel.
+const ERWARTETE_SPERREN: Dictionary = {
+	"stadt→kolosseum": "waldsee_besucht",
+}
 const ALTE_IDS: Array[String] = ["wildpfad", "bergwerk", "lichtung"]
 const SEITEN: Array[String] = ["links", "rechts", "oben", "unten", "tor"]
 const ZAUN_MAX_ALPHA: float = 0.551
@@ -54,7 +69,7 @@ const ZAUN_MAX_ALPHA: float = 0.551
 
 func test_gebiete_vollstaendig_und_groessen() -> void:
 	var gebiete: Array = Datenlader.liste("gebiete", "gebiete")
-	pruefer.pruefe_gleich(gebiete.size(), 7, "sieben Gebiete in data/gebiete.json")
+	pruefer.pruefe_gleich(gebiete.size(), 8, "acht Gebiete in data/gebiete.json")
 	pruefer.pruefe_gleich(str(Datenlader.laden("gebiete").get("start_gebiet", "")), "hof", "Startgebiet ist hof")
 	var ids: Dictionary = {}
 	for g_v: Variant in gebiete:
@@ -79,8 +94,14 @@ func test_gebiete_vollstaendig_und_groessen() -> void:
 			var kx: float = float((ks as Array)[0])
 			var ky: float = float((ks as Array)[1])
 			pruefer.pruefe_wahr(kx >= 0.0 and kx <= soll.x and ky >= 0.0 and ky <= soll.y, "kamera_start von '%s' liegt in der Welt (%s)" % [id, str(Vector2(kx, ky))])
+			if KAMERA_START_SOLL.has(id):
+				var ksoll: Array = KAMERA_START_SOLL[id]
+				pruefer.pruefe_wahr(is_equal_approx(kx, float(ksoll[0])) and is_equal_approx(ky, float(ksoll[1])), "kamera_start von '%s' ist %s (ist %s)" % [id, str(ksoll), str(Vector2(kx, ky))])
 	for id2: String in TOPOLOGIE_GROESSEN.keys():
 		pruefer.pruefe_wahr(ids.has(id2), "Gebiet '%s' fehlt in data/gebiete.json" % id2)
+	pruefer.pruefe_gleich(str(Datenlader.eintrag("gebiete", "gebiete", "westland").get("name", "")), "Unbenanntes Land", "westland heißt im Spiel 'Unbenanntes Land'")
+	pruefer.pruefe_wahr(str(Datenlader.eintrag("gebiete", "gebiete", "stadt").get("name", "")) == "Stadt", "stadt heißt 'Stadt'")
+	pruefer.pruefe_gleich(str(Datenlader.eintrag("gebiete", "gebiete", "sackgasse").get("name", "")), "Waldlager", "sackgasse heißt im Spiel 'Waldlager'")
 	for alt: String in ALTE_IDS:
 		pruefer.pruefe_falsch(ids.has(alt), "altes Gebiet '%s' ist nicht mehr in data/gebiete.json" % alt)
 		pruefer.pruefe_falsch(ResourceLoader.exists("res://scenes/world/%s.tscn" % alt), "alte Szene scenes/world/%s.tscn ist gelöscht" % alt)
@@ -103,6 +124,16 @@ func test_ausgaenge_und_anker_stimmen_mit_topologie() -> void:
 			pruefer.pruefe_wahr(str(a.get("label", "")) != "", "Ausgang %s→'%s' hat ein Label" % [gebiet_id, ziel])
 			pruefer.pruefe_wahr(str(a.get("quest", "x")) == "", "Ausgang %s→'%s' ist im Prototyp nicht per Quest gesperrt" % [gebiet_id, ziel])
 			pruefer.pruefe_wahr(["tor", "f150"].has(str(a.get("art", ""))), "Ausgang %s→'%s' hat art tor oder f150 (ist '%s')" % [gebiet_id, ziel, str(a.get("art", ""))])
+			pruefer.pruefe_wahr(typeof(a.get("sperre")) == TYPE_STRING, "Ausgang %s→'%s' hat das Feld sperre" % [gebiet_id, ziel])
+			pruefer.pruefe_wahr(typeof(a.get("hinweis_gesperrt")) == TYPE_STRING, "Ausgang %s→'%s' hat das Feld hinweis_gesperrt" % [gebiet_id, ziel])
+			var sperre_ist: String = str(a.get("sperre", ""))
+			var sperre_soll: String = str(ERWARTETE_SPERREN.get("%s→%s" % [gebiet_id, ziel], ""))
+			pruefer.pruefe_gleich(sperre_ist, sperre_soll, "Sperre von %s→'%s'" % [gebiet_id, ziel])
+			if sperre_ist != "":
+				var hg: String = str(a.get("hinweis_gesperrt", ""))
+				pruefer.pruefe_wahr(hg.length() >= 10 and hg.length() <= 140, "gesperrter Ausgang %s→'%s' hat einen kurzen Hinweis (%d Zeichen)" % [gebiet_id, ziel, hg.length()])
+			else:
+				pruefer.pruefe_gleich(str(a.get("hinweis_gesperrt", "")), "", "offener Ausgang %s→'%s' hat keinen Sperr-Hinweis" % [gebiet_id, ziel])
 			var anker_v: Variant = a.get("anker", null)
 			if pruefer.pruefe_wahr(typeof(anker_v) == TYPE_ARRAY and (anker_v as Array).size() >= 2, "Ausgang %s→'%s' hat einen Anker" % [gebiet_id, ziel]):
 				var ax: float = float((anker_v as Array)[0])
@@ -158,6 +189,20 @@ func test_verbindungen_beidseitig_und_f150() -> void:
 	pruefer.pruefe_gleich(gesehen.size(), index.size(), "alle Gebiete sind ab Hof über Ausgänge erreichbar")
 	for ziel3_v: Variant in index.keys():
 		pruefer.pruefe_wahr(gesehen.has(str(ziel3_v)), "Gebiet '%s' ist ab Hof erreichbar" % str(ziel3_v))
+	# Runde 3: Genau eine Tor-Sperre (Stadt→Kolosseum). Der Schlüssel ist aufhebbar, weil der Waldsee ohne Sperre
+	# erreichbar ist; ohne gesperrte Ausgänge bleibt das Kolosseum zu.
+	var sperren_gefunden: int = 0
+	for gid_v: Variant in index.keys():
+		for a3_v: Variant in _ausgaenge_von(index[str(gid_v)]):
+			if str((a3_v as Dictionary).get("sperre", "")) != "":
+				sperren_gefunden += 1
+	pruefer.pruefe_gleich(sperren_gefunden, ERWARTETE_SPERREN.size(), "genau eine Tor-Sperre im Prototyp")
+	var ohne_gesperrte: Dictionary = _erreichbar(index, true)
+	pruefer.pruefe_wahr(ohne_gesperrte.has("waldsee"), "Waldsee ist ohne Sperre ab Hof erreichbar (Sperre aufhebbar)")
+	pruefer.pruefe_falsch(ohne_gesperrte.has("kolosseum"), "Kolosseum ist gesperrt, solange waldsee_besucht fehlt")
+	var mit_gesperrten: Dictionary = _erreichbar(index, false)
+	pruefer.pruefe_wahr(mit_gesperrten.has("kolosseum"), "Kolosseum ist über das Stadt-Nordtor erreichbar")
+	pruefer.pruefe_wahr(mit_gesperrten.has("westland"), "Unbenanntes Land ist über das Stadt-Westtor erreichbar")
 
 
 func test_keine_alten_gebiets_ids_in_daten() -> void:
@@ -190,7 +235,7 @@ func test_keine_alten_gebiets_ids_in_daten() -> void:
 
 func test_gebaeude_grafik_ist_png_mit_passender_groesse() -> void:
 	var gebaeude: Array = Datenlader.liste("gebaeude", "gebaeude")
-	pruefer.pruefe_gleich(gebaeude.size(), 19, "19 Gebäude/Deko-Einträge in data/gebaeude.json")
+	pruefer.pruefe_gleich(gebaeude.size(), 23, "23 Gebäude/Deko-Einträge in data/gebaeude.json")
 	var ids: Dictionary = {}
 	for g_v: Variant in gebaeude:
 		var g: Dictionary = g_v as Dictionary
@@ -207,8 +252,21 @@ func test_gebaeude_grafik_ist_png_mit_passender_groesse() -> void:
 			var gw: int = int((groesse as Array)[0])
 			var gh: int = int((groesse as Array)[1])
 			pruefer.pruefe_gleich(_png_groesse(grafik), Vector2i(gw, gh), "PNG-Größe von '%s' passt zu groesse_px" % id)
-	for pflicht: String in ["farmhaus", "stall", "lager", "rathaus", "ausstatter", "eierladen", "kolosseum", "holzfaellerlager", "erzmine", "steinbruch", "speerwache", "runstein", "brunnen"]:
+	for pflicht: String in ["farmhaus", "stall", "lager", "rathaus", "ausstatter", "eierladen", "kolosseum", "holzfaellerlager", "erzmine", "steinbruch", "speerwache", "runstein", "brunnen", "kolosseum_fern", "wachen_gekreuzt", "angelplatz", "tanne"]:
 		pruefer.pruefe_wahr(ids.has(pflicht), "Gebäude-ID '%s' vorhanden" % pflicht)
+	for neu_id: String in ["kolosseum_fern", "wachen_gekreuzt", "angelplatz", "tanne"]:
+		var neu: Dictionary = Datenlader.eintrag("gebaeude", "gebaeude", neu_id)
+		pruefer.pruefe_gleich(str(neu.get("kategorie", "")), "deko", "%s ist Deko" % neu_id)
+		pruefer.pruefe_gleich(str(neu.get("platzierbar", true)), "false", "%s ist nicht frei platzierbar" % neu_id)
+		pruefer.pruefe_gleich(str(neu.get("grafik", "")), "res://assets/art/deko/%s.png" % neu_id, "%s nutzt deko/%s.png" % [neu_id, neu_id])
+	pruefer.pruefe_gleich(str(Datenlader.eintrag("gebaeude", "gebaeude", "wachen_gekreuzt").get("gebiet", "")), "stadt", "wachen_gekreuzt gehört zur Stadt")
+	pruefer.pruefe_gleich(str(Datenlader.eintrag("gebaeude", "gebaeude", "kolosseum_fern").get("gebiet", "")), "stadt", "kolosseum_fern gehört zur Stadt")
+	pruefer.pruefe_gleich(str(Datenlader.eintrag("gebaeude", "gebaeude", "angelplatz").get("gebiet", "")), "waldsee", "angelplatz gehört zum Waldsee")
+	pruefer.pruefe_gleich(str(Datenlader.eintrag("gebaeude", "gebaeude", "tanne").get("gebiet", "")), "waldsee", "tanne gehört zum Waldsee")
+	pruefer.pruefe_gleich(str(Datenlader.eintrag("gebaeude", "gebaeude", "brunnen").get("gebiet", "")), "hof", "brunnen ist Hof-Deko (nicht Waldsee)")
+	for g2_v: Variant in gebaeude:
+		var g2: Dictionary = g2_v as Dictionary
+		pruefer.pruefe_falsch(str(g2.get("gebiet", "")) == "waldsee" and str(g2.get("grafik", "")).ends_with("/brunnen.png"), "kein Brunnen-Eintrag im Waldsee (Gebäude '%s')" % str(g2.get("id", "")))
 	var ausstatter: Dictionary = Datenlader.eintrag("gebaeude", "gebaeude", "ausstatter")
 	pruefer.pruefe_gleich(str(ausstatter.get("name", "")), "Ausrüstungsladen", "ausstatter heißt im Spiel 'Ausrüstungsladen'")
 	var eierladen: Dictionary = Datenlader.eintrag("gebaeude", "gebaeude", "eierladen")
@@ -300,6 +358,10 @@ func test_png_platzhalter_groessen() -> void:
 		"res://assets/art/deko/speerwache.png": Vector2i(110, 180),
 		"res://assets/art/deko/runstein.png": Vector2i(160, 140),
 		"res://assets/art/deko/brunnen.png": Vector2i(140, 140),
+		"res://assets/art/deko/tanne.png": Vector2i(200, 260),
+		"res://assets/art/deko/kolosseum_fern.png": Vector2i(320, 190),
+		"res://assets/art/deko/wachen_gekreuzt.png": Vector2i(240, 190),
+		"res://assets/art/deko/angelplatz.png": Vector2i(140, 80),
 		"res://assets/art/hof/zaun_segment.png": Vector2i(192, 96),
 		"res://assets/art/wege/weg_gerade.png": Vector2i(96, 96),
 		"res://assets/art/wege/weg_kurve.png": Vector2i(96, 96),
@@ -312,6 +374,40 @@ func test_png_platzhalter_groessen() -> void:
 		var bg: String = "res://assets/art/hintergrund/%s.png" % id
 		var soll: Vector2 = TOPOLOGIE_GROESSEN[id]
 		pruefer.pruefe_gleich(_png_groesse(bg), Vector2i(int(soll.x), int(soll.y)), "Hintergrund-PNG %s hat die Weltgröße" % id)
+	# Runde 3: 48 Platzhalter-PNGs unter assets/art (ohne die Stil-Referenz referenz_stil.png).
+	var anzahl: int = 0
+	for p: String in _dateien_mit_endung("res://assets/art", ".png"):
+		if not p.ends_with("/referenz_stil.png"):
+			anzahl += 1
+	pruefer.pruefe_gleich(anzahl, 48, "48 Platzhalter-PNGs unter assets/art (ohne Stil-Referenz)")
+
+
+func test_runde3_stadt_waldsee_westland() -> void:
+	var stadt: Dictionary = Datenlader.eintrag("gebiete", "gebiete", "stadt")
+	pruefer.pruefe_gleich(str(stadt.get("name", "")), "Stadt", "Stadt heißt 'Stadt'")
+	pruefer.pruefe_gleich(AUSGAENGE_SOLL["stadt"].size(), 4, "Stadt hat vier Ausgänge (Westland, Hof, Waldsee, Kolosseum)")
+	pruefer.pruefe_falsch(_finde_ausgang(stadt, "").size() > 0, "Stadt hat keinen leeren Hinweis-Ausgang mehr")
+	var west_ausgang: Dictionary = _finde_ausgang(stadt, "westland")
+	pruefer.pruefe_gleich(str(west_ausgang.get("sperre", "")), "", "Stadt→Westland ist offen")
+	var sued_ausgang: Dictionary = _finde_ausgang(stadt, "waldsee")
+	pruefer.pruefe_gleich(str(sued_ausgang.get("sperre", "")), "", "Stadt→Waldsee ist offen")
+	var nord_ausgang: Dictionary = _finde_ausgang(stadt, "kolosseum")
+	pruefer.pruefe_gleich(str(nord_ausgang.get("sperre", "")), "waldsee_besucht", "Stadt→Kolosseum ist an waldsee_besucht gebunden")
+	pruefer.pruefe_wahr(str(nord_ausgang.get("hinweis_gesperrt", "")).length() >= 10, "Stadt→Kolosseum hat einen kurzen Sperr-Hinweis")
+	var waldsee: Dictionary = Datenlader.eintrag("gebiete", "gebiete", "waldsee")
+	var besonderheiten: Variant = waldsee.get("besonderheiten", [])
+	pruefer.pruefe_wahr(typeof(besonderheiten) == TYPE_ARRAY, "Waldsee hat eine besonderheiten-Liste")
+	if typeof(besonderheiten) == TYPE_ARRAY:
+		var bs: Array = besonderheiten as Array
+		pruefer.pruefe_falsch(bs.has("brunnen"), "Waldsee hat keinen Brunnen in den Besonderheiten")
+		for pflicht: String in ["grosser_see", "teich", "fluss", "angelplatz"]:
+			pruefer.pruefe_wahr(bs.has(pflicht), "Waldsee-Besonderheit '%s' vorhanden" % pflicht)
+	var westland: Dictionary = Datenlader.eintrag("gebiete", "gebiete", "westland")
+	pruefer.pruefe_gleich(str(westland.get("name", "")), "Unbenanntes Land", "westland heißt 'Unbenanntes Land'")
+	pruefer.pruefe_gleich(_finde_ausgang(westland, "stadt").size() > 0, true, "Unbenanntes Land führt zurück zur Stadt")
+	pruefer.pruefe_gleich(str(_finde_ausgang(westland, "stadt").get("sperre", "")), "", "Rückweg aus dem Unbenannten Land ist offen")
+	pruefer.pruefe_wahr(FileAccess.file_exists("res://scenes/world/westland.tscn"), "westland.tscn existiert")
+	pruefer.pruefe_wahr(FileAccess.file_exists("res://scenes/world/waldsee.tscn"), "waldsee.tscn existiert")
 
 
 func test_zaun_durchsichtig() -> void:
@@ -350,6 +446,27 @@ func test_keine_default_accessoires_an_tieren() -> void:
 
 
 # --- Helfer -----------------------------------------------------------------
+
+## Erreichbare Gebiete ab Hof. ueberspringe_gesperrte=true ignoriert Ausgänge mit Sperre (Tor noch zu).
+func _erreichbar(index: Dictionary, ueberspringe_gesperrte: bool) -> Dictionary:
+	var gesehen: Dictionary = {"hof": true}
+	var offen: Array = ["hof"]
+	while not offen.is_empty():
+		var akt: String = str(offen.pop_back())
+		if not index.has(akt):
+			continue
+		for a_v: Variant in _ausgaenge_von(index[akt]):
+			var a: Dictionary = a_v as Dictionary
+			var ziel: String = str(a.get("ziel", ""))
+			if ziel == "":
+				continue
+			if ueberspringe_gesperrte and str(a.get("sperre", "")) != "":
+				continue
+			if not gesehen.has(ziel):
+				gesehen[ziel] = true
+				offen.append(ziel)
+	return gesehen
+
 
 func _gebiete_index() -> Dictionary:
 	var index: Dictionary = {}

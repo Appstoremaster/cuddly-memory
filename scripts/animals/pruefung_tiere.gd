@@ -12,15 +12,16 @@ const TIER_BILDER_PFAD: String = "res://assets/art/tiere/"
 const ACCESSOIRE_PLATZHALTER: String = "res://assets/art/accessoires/platzhalter.png"
 const TEST_PFAD: String = "user://test_agent4_spielstand.json"
 
-const NEUE_GEBIETE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+const NEUE_GEBIETE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
 const ERWARTETE_BEREICHE: Dictionary = {
 	"hof": Rect2(300.0, 800.0, 2600.0, 780.0),
-	"stadt": Rect2(360.0, 880.0, 1800.0, 360.0),
+	"stadt": Rect2(360.0, 1300.0, 2280.0, 200.0),
 	"kolosseum": Rect2(260.0, 720.0, 1080.0, 180.0),
-	"waldsee": Rect2(260.0, 300.0, 1400.0, 600.0),
+	"waldsee": Rect2(240.0, 260.0, 1950.0, 280.0),
 	"kreuzung": Rect2(160.0, 760.0, 700.0, 240.0),
 	"sackgasse": Rect2(220.0, 200.0, 1500.0, 760.0),
 	"waldlichtung": Rect2(260.0, 660.0, 1080.0, 260.0),
+	"westland": Rect2(260.0, 360.0, 1400.0, 520.0),
 }
 const VERBOTENE_KNOTEN: Array[String] = ["Polygon2D", "Line2D", "CollisionPolygon2D", "Skeleton2D", "Bone2D", "MeshInstance2D", "GPUParticles2D"]
 
@@ -269,11 +270,21 @@ func _zustaende_pruefen() -> void:
 
 
 func _grenzen_pruefen() -> void:
-	_pruefe(_tier_skript.GEBIET_IDS == NEUE_GEBIETE, "GEBIET_IDS enthaelt die sieben neuen Gebiete")
+	_pruefe(_tier_skript.GEBIET_IDS == NEUE_GEBIETE, "GEBIET_IDS enthaelt die acht neuen Gebiete")
 	for gebiet: String in NEUE_GEBIETE:
 		_pruefe(_tier_skript.LAUF_BEREICHE.has(gebiet), "Laufbereich fuer '%s' definiert" % gebiet)
 		var g: Rect2 = _tier_skript.grenzen_fuer(gebiet)
 		_pruefe(g == ERWARTETE_BEREICHE[gebiet], "Laufbereich '%s' entspricht Topologie-Doku (Debug: %s)" % [gebiet, str(g)])
+		_pruefe(TierDaten.GEBIET_NAMEN.has(gebiet), "Gebietsname fuer '%s' definiert" % gebiet)
+		var platz: Vector2 = _tier_skript.ARBEITSPLATZ_GEBIET.get(gebiet, Vector2(-99999.0, -99999.0))
+		_pruefe(g.has_point(platz), "Arbeitsplatz '%s' liegt im Laufbereich (Debug: %s)" % [gebiet, str(platz)])
+	_pruefe(TierDaten.GEBIET_NAMEN.get("westland", "") == "Unbenanntes Land", "Gebietsname westland ist 'Unbenanntes Land'")
+	for ort: String in NEUE_GEBIETE:
+		_pruefe(_tier_skript.ARBEITSPLATZ_GEBIET.has(ort), "Arbeitsplatz fuer '%s' definiert" % ort)
+	var panel_skript: Script = load("res://scripts/animals/info_panel.gd") as Script
+	if panel_skript != null:
+		var orte: Array = panel_skript.get_script_constant_map().get("ARBEITSORTE", [])
+		_pruefe(orte == NEUE_GEBIETE, "ARBEITSORTE im Info-Panel enthaelt alle acht Gebiete")
 	_pruefe(_tier_skript.grenzen_fuer("unbekannt") == ERWARTETE_BEREICHE["hof"], "Unbekanntes Gebiet faellt auf Hof zurueck")
 	_pruefe(_tier_skript.ARBEITSPLATZ_GEBIET.has("hof"), "Arbeitsplatz Hof definiert")
 	var katze: Node2D = _verwaltung.call("tier_knoten", "katze")

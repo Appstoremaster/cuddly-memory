@@ -21,7 +21,7 @@ const FARBE_KNOPF_HELL: Color = Color("f9e8c4")
 const FARBE_KNOPF_AKZENT: Color = Color("e29070")
 const FARBE_ABDUNKLUNG: Color = Color(0.16, 0.11, 0.07, 0.4)
 const SLOT_REIHENFOLGE: Array[String] = ["kopf", "ruecken", "pfote"]
-const ARBEITSORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+const ARBEITSORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
 const FLEISSIGE_TEXTE: Array[String] = ["%s ist fleißig bei der Arbeit!", "%s werkelt fröhlich vor sich hin."]
 
 var _tier_id: String = ""

@@ -10,6 +10,7 @@ signal tier_hinzugefuegt(tier_id: String)
 signal gebaeude_geaendert(instanz_id: String)
 signal weg_geaendert(instanz_id: String)
 signal weg_werkzeug_geaendert
+signal fortschritt_geaendert(schluessel: String)
 signal spielstand_geladen()
 signal spielstand_gespeichert()
 signal hinweis(text: String)

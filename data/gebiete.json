@@ -27,7 +27,10 @@
             150,
             1200
           ],
-          "art": "f150"
+          "art": "f150",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         },
         {
           "seite": "rechts",
@@ -38,7 +41,10 @@
             3030,
             1080
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         },
         {
           "seite": "unten",
@@ -50,7 +56,9 @@
             1960
           ],
           "art": "tor",
-          "hinweis": "Südweg: freier Platzhalterweg (kommt später)."
+          "sperre": "",
+          "hinweis": "Südweg: freier Platzhalterweg (kommt später).",
+          "hinweis_gesperrt": ""
         }
       ],
       "besonderheiten": [
@@ -72,47 +80,27 @@
         "quest": ""
       },
       "groesse_px": [
-        2560,
-        1440
+        3200,
+        1800
       ],
       "kamera_start": [
-        1280,
-        560
+        1600,
+        900
       ],
       "ausgaenge": [
         {
-          "seite": "oben",
-          "ziel": "kolosseum",
-          "label": "Kolosseum",
-          "quest": "",
-          "anker": [
-            1260,
-            80
-          ],
-          "art": "tor"
-        },
-        {
           "seite": "links",
-          "ziel": "",
-          "label": "Westtor",
+          "ziel": "westland",
+          "label": "Unbenanntes Land",
           "quest": "",
           "anker": [
-            60,
-            900
+            70,
+            960
           ],
           "art": "tor",
-          "hinweis": "Westtor: offen für spätere Gebiete (Platzhalter)."
-        },
-        {
-          "seite": "unten",
-          "ziel": "waldsee",
-          "label": "Waldsee",
-          "quest": "",
-          "anker": [
-            480,
-            1360
-          ],
-          "art": "tor"
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         },
         {
           "seite": "rechts",
@@ -120,21 +108,55 @@
           "label": "Hof (Rückfahrt)",
           "quest": "",
           "anker": [
-            2500,
-            1180
+            3140,
+            1460
           ],
-          "art": "f150"
+          "art": "f150",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
+        },
+        {
+          "seite": "unten",
+          "ziel": "waldsee",
+          "label": "Waldsee",
+          "quest": "",
+          "anker": [
+            880,
+            1720
+          ],
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
+        },
+        {
+          "seite": "oben",
+          "ziel": "kolosseum",
+          "label": "Kolosseum",
+          "quest": "",
+          "anker": [
+            1460,
+            100
+          ],
+          "art": "tor",
+          "sperre": "waldsee_besucht",
+          "hinweis": "",
+          "hinweis_gesperrt": "Die Wachen kreuzen die Speere. Erst den Waldsee im Süden erkunden."
         }
       ],
       "besonderheiten": [
         "rathaus",
         "ausstatter",
         "eierladen",
-        "kolosseum",
-        "westtor_offen",
-        "brutkasten"
+        "eierladen_eiform",
+        "nordweg_speerwachen",
+        "kolosseum_fern",
+        "westweg_offen",
+        "brutkasten",
+        "f150"
       ],
-      "beschreibung": "Die Stadt westlich vom Hof. Rathaus in der Mitte, Ausrüstungsladen und Eierladen in Eiform. Der Nordweg führt zum Kolosseum mit seinen Speer-Wachen, im Südwesten liegt der Waldsee. Das Westtor bleibt für spätere Gebiete offen."
+      "beschreibung": "Die Stadt westlich vom Hof, deutlich größer als ein Bildschirm und scrollbar. Das Rathaus steht mittig als Ankerpunkt, links der Ausrüstungsladen, rechts der Eierladen in Eiform. Der gewundene Nordweg führt zum Kolosseum (im Hintergrund klein sichtbar), wird aber anfangs von Wachen mit gekreuzten Speeren versperrt. Nach Westen geht es offen ins Unbenannte Land, nach Südwesten zum Waldsee; die Oststraße führt mit dem Ford F150 zurück zum Hof."
     },
     {
       "id": "kolosseum",
@@ -162,7 +184,10 @@
             800,
             960
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         }
       ],
       "besonderheiten": [
@@ -170,7 +195,7 @@
         "speerwachen",
         "arena"
       ],
-      "beschreibung": "Nördlich der Stadt: die Arena für Kämpfe 1 gegen mehrere. Zwei Speer-Wachen stehen am Weg zum Eingang."
+      "beschreibung": "Nördlich der Stadt: die Arena für Kämpfe 1 gegen mehrere. Zwei Speer-Wachen stehen am Weg zum Eingang. Nur über das Nordtor der Stadt erreichbar; anfangs von Speer-Wachen versperrt, bis der Waldsee im Süden besucht wurde."
     },
     {
       "id": "waldsee",
@@ -181,12 +206,12 @@
         "quest": ""
       },
       "groesse_px": [
-        1920,
-        1080
+        2400,
+        1400
       ],
       "kamera_start": [
-        1100,
-        560
+        1150,
+        760
       ],
       "ausgaenge": [
         {
@@ -195,20 +220,63 @@
           "label": "Stadt",
           "quest": "",
           "anker": [
-            1780,
-            120
+            2220,
+            80
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         }
       ],
       "besonderheiten": [
-        "see",
+        "wald",
+        "grosser_see",
+        "teich",
         "fluss",
         "angelplatz",
         "ente",
         "froesche"
       ],
-      "beschreibung": "Südwestlich der Stadt: ein ruhiger See mit Fluss nach Südwesten. Am Angelplatz gibt es Eier und Frösche; Enten planschen am Ufer."
+      "beschreibung": "Südwestlich der Stadt: ein Waldgebiet mit großem See, einem kleinen Teich und einem Fluss, der perspektivisch nach Südwesten verläuft. Am Angelplatz gibt es Eier und Frösche; Enten planschen am Ufer. Kein Brunnen."
+    },
+    {
+      "id": "westland",
+      "name": "Unbenanntes Land",
+      "szene": "res://scenes/world/westland.tscn",
+      "ab_start": false,
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        1920,
+        1080
+      ],
+      "kamera_start": [
+        1200,
+        760
+      ],
+      "ausgaenge": [
+        {
+          "seite": "rechts",
+          "ziel": "stadt",
+          "label": "Stadt",
+          "quest": "",
+          "anker": [
+            1840,
+            960
+          ],
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
+        }
+      ],
+      "besonderheiten": [
+        "platzhalter",
+        "unbenannt"
+      ],
+      "beschreibung": "Begehbarer Platzhalter-Bereich westlich der Stadt. Noch unbenannt und ohne Ausbau."
     },
     {
       "id": "kreuzung",
@@ -236,7 +304,10 @@
             90,
             600
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         },
         {
           "seite": "rechts",
@@ -247,7 +318,10 @@
             1830,
             600
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         },
         {
           "seite": "unten",
@@ -258,7 +332,10 @@
             900,
             1010
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         },
         {
           "seite": "oben",
@@ -270,7 +347,9 @@
             70
           ],
           "art": "tor",
-          "hinweis": "Nordpfad: noch gesperrt (Platzhalter)."
+          "sperre": "",
+          "hinweis": "Nordpfad: noch gesperrt (Platzhalter).",
+          "hinweis_gesperrt": ""
         }
       ],
       "besonderheiten": [
@@ -306,7 +385,10 @@
             1760,
             90
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         }
       ],
       "besonderheiten": [
@@ -343,7 +425,10 @@
             90,
             820
           ],
-          "art": "tor"
+          "art": "tor",
+          "sperre": "",
+          "hinweis": "",
+          "hinweis_gesperrt": ""
         }
       ],
       "besonderheiten": [

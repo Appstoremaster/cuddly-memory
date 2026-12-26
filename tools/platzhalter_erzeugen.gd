@@ -232,6 +232,34 @@ func _streckenzug(img: Image, pts: PackedVector2Array, w: float, c: Color, gesch
 		_band(img, pts[pts.size() - 1].x, pts[pts.size() - 1].y, pts[0].x, pts[0].y, w, c)
 
 
+## Band entlang eines Streckenzugs mit variabler Breite (w_start am Anfang, w_end am Ende).
+## Fuer geschwungene Wege (Nordweg der Stadt) und den Fluss im Waldsee.
+func _band_poly(img: Image, pts: Array[Vector2], w_start: float, w_end: float, c: Color) -> void:
+	if pts.size() < 2:
+		return
+	var gesamt: float = 0.0
+	for i: int in range(pts.size() - 1):
+		gesamt += pts[i].distance_to(pts[i + 1])
+	if gesamt < 0.001:
+		return
+	var gelaufen: float = 0.0
+	for i: int in range(pts.size() - 1):
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var laenge: float = a.distance_to(b)
+		if laenge < 0.001:
+			continue
+		var w_mitte: float = lerpf(w_start, w_end, (gelaufen + laenge * 0.5) / gesamt)
+		var schritt: float = maxf(2.0, w_mitte * 0.22)
+		var anzahl: int = maxi(1, int(ceil(laenge / schritt)))
+		for k: int in range(anzahl + 1):
+			var t: float = float(k) / float(anzahl)
+			var p: Vector2 = a.lerp(b, t)
+			var w: float = lerpf(w_start, w_end, (gelaufen + laenge * t) / gesamt)
+			_ell(img, p.x, p.y, w * 0.5, w * 0.5, c)
+		gelaufen += laenge
+
+
 func _o_poly(img: Image, pts: PackedVector2Array, c: Color, lw: float = 3.0) -> void:
 	_streckenzug(img, pts, lw * 2.0, OUT, true)
 	_poly(img, pts, c)
@@ -300,6 +328,7 @@ func _hintergruende() -> void:
 	_bg_stadt()
 	_bg_kolosseum()
 	_bg_waldsee()
+	_bg_westland()
 	_bg_kreuzung()
 	_bg_sackgasse()
 	_bg_waldlichtung()
@@ -358,41 +387,71 @@ func _bg_hof() -> void:
 
 
 func _bg_stadt() -> void:
-	var img: Image = _neu(2560, 1440, 1)
-	_grad_full(img, Color("cfd3a8"), Color("c3c99c"))
-	# Pflasterflächen
-	for f: Array in [[0, 0, 2560, 300], [0, 1100, 2560, 1440], [0, 300, 520, 1100], [2040, 300, 2560, 1100]]:
-		_frect(img, float(f[0]), float(f[1]), float(f[2]), float(f[3]), Color("dde0be"))
-	# Rathaus-Platz (heller Sand)
-	_ell(img, 1280, 800, 720, 330, Color("e9e2c2"))
-	_ell(img, 1280, 690, 470, 250, Color("e2daba"))
-	# Nordweg zum Kolosseum: x 1180..1340, y 0..420
-	_frect(img, 1180, 0, 1340, 420, WEG)
-	_wegkanten_v(img, 1180, 1340, 0, 420)
-	# West-Ausgang: x 0..100, y 820..980
-	_frect(img, 0, 820, 100, 980, WEG)
-	_frect(img, 0, 820, 100, 826, WEG_RAND)
-	_frect(img, 0, 974, 100, 980, WEG_RAND)
-	# Ost-Straße (zum Hof): x 2160..2560, y 1080..1280
-	_frect(img, 2160, 1080, 2560, 1280, WEG_DUNKEL)
-	_frect(img, 2160, 1080, 2560, 1088, WEG_RAND)
-	_frect(img, 2160, 1272, 2560, 1280, WEG_RAND)
-	_frect(img, 2160, 1080, 2168, 1280, WEG_RAND)
-	# Südweg zum Waldsee (Südwesten): Band [560,980] -> [440,1440], 160 breit
-	_band(img, 560, 980, 440, 1440, 160, WEG)
-	_band(img, 552, 980, 432, 1440, 160, WEG_RAND)
-	_frect(img, 520, 1040, 600, 1060, WEG_DUNKEL)
-	# Wege von den Häusern zum Platz (kurze Stummel)
-	_frect(img, 640, 760, 820, 860, WEG)
-	_frect(img, 1740, 760, 1900, 860, WEG)
-	_frect(img, 1220, 620, 1340, 860, WEG)
-	# Zaun-/Heckenandeutung an den Rändern
-	for k: Array in [[0, 0, 2560, 46], [0, 1394, 2560, 1440], [0, 0, 46, 1440], [2514, 0, 2560, 1080]]:
-		_frect(img, float(k[0]), float(k[1]), float(k[2]), float(k[3]), Color("9fb67a"))
+	var img: Image = _neu(3200, 1800, 1)
+	_grad_full(img, GRAS_HELL, GRAS)
+	# Wiesen-Variation
+	for f: Array in [[420, 980, 320, 90], [2760, 980, 300, 90], [700, 1560, 360, 100], [2500, 1620, 320, 90], [980, 420, 300, 80], [2280, 420, 320, 80]]:
+		_ell(img, float(f[0]), float(f[1]), float(f[2]), float(f[3]), Color(0.55, 0.68, 0.38, 0.22))
+	# Dezente Hügel am oberen Rand
+	_ell(img, 520, 120, 560, 140, Color("aacb8a"))
+	_ell(img, 1640, 90, 620, 150, Color("b3d295"))
+	_ell(img, 2760, 140, 520, 130, Color("a6c786"))
+	_ell(img, 1100, 180, 420, 90, Color("bfd9a2"))
+	_ell(img, 2260, 200, 460, 90, Color("bad4a0"))
+	# Dezente Häuserzeile am Horizont (blass, hinter dem Nordweg)
+	for h: Array in [[120, 196, 150, 66], [300, 204, 120, 58], [640, 198, 170, 70], [860, 208, 120, 56], [1900, 196, 160, 66], [2100, 206, 130, 58], [2330, 198, 180, 70], [2560, 208, 140, 60], [2800, 200, 170, 66], [3010, 206, 120, 58]]:
+		var hx: float = float(h[0])
+		var hy: float = float(h[1])
+		var hw: float = float(h[2])
+		var hh: float = float(h[3])
+		_frect(img, hx, hy, hx + hw, hy + hh, Color("d9d2b8"))
+		_poly(img, PackedVector2Array([Vector2(hx - 8, hy), Vector2(hx + hw * 0.5, hy - hh * 0.55), Vector2(hx + hw + 8, hy)]), Color("c4a58e"))
+		_frect(img, hx + hw * 0.2, hy + hh * 0.35, hx + hw * 0.34, hy + hh * 0.7, Color("b9c2b0"))
+		_frect(img, hx + hw * 0.56, hy + hh * 0.35, hx + hw * 0.7, hy + hh * 0.7, Color("b9c2b0"))
+	# Großer Platz (Pflaster-Ellipse) um das Rathaus: Mitte [1600, 1080], ca. 2000 x 1120
+	_ell(img, 1600, 1080, 1000, 560, Color("d9d6b4"))
+	_ell(img, 1600, 1080, 980, 544, Color("e9e2c2"))
+	_ell(img, 1600, 1050, 760, 400, Color("e2daba"))
+	# Pflasterfugen (angedeutet)
+	for gy: int in range(760, 1420, 60):
+		var dy: float = (float(gy) - 1080.0) / 520.0
+		if absf(dy) >= 1.0:
+			continue
+		var span: float = 940.0 * sqrt(1.0 - dy * dy)
+		_frect(img, 1600.0 - span, float(gy), 1600.0 + span, float(gy) + 3.0, Color(0.72, 0.68, 0.54, 0.22))
+	# Nordweg zum Kolosseum: geschwungene S-Kurve, 160 -> 145 px
+	var nord: Array[Vector2] = [Vector2(1540, 700), Vector2(1530, 600), Vector2(1420, 500), Vector2(1410, 400), Vector2(1480, 300), Vector2(1490, 200), Vector2(1460, 120)]
+	_band_poly(img, nord, 176.0, 161.0, WEG_RAND)
+	_band_poly(img, nord, 160.0, 145.0, WEG)
+	_band_poly(img, nord, 86.0, 74.0, Color(0.92, 0.86, 0.72, 0.35))
+	for t: Array in [[1532, 640, 22, 12], [1478, 545, 20, 11], [1414, 448, 20, 11], [1448, 350, 19, 10], [1486, 252, 19, 10], [1478, 172, 18, 10]]:
+		_ell(img, float(t[0]), float(t[1]), float(t[2]), float(t[3]), WEG_DUNKEL)
+	# Westweg (offen -> Westland): x 0..700, y 880..1040, 160 px (gleiche Höhe wie Westland-Ostweg)
+	_frect(img, 0, 880, 700, 1040, WEG)
+	_frect(img, 0, 880, 700, 886, WEG_RAND)
+	_frect(img, 0, 1034, 700, 1040, WEG_RAND)
+	# Oststraße (Hof, F150): x 2550..3200, y 1360..1560, 200 px
+	_frect(img, 2550, 1360, 3200, 1560, WEG_DUNKEL)
+	_frect(img, 2550, 1360, 3200, 1368, WEG_RAND)
+	_frect(img, 2550, 1552, 3200, 1560, WEG_RAND)
+	_frect(img, 2550, 1368, 2558, 1552, WEG_RAND)
+	_frect(img, 2600, 1456, 3200, 1464, Color("c9b58c"))
+	# Südwestweg (-> Waldsee): geschwungen, 160 -> 180 px
+	var sued: Array[Vector2] = [Vector2(1220, 1280), Vector2(1140, 1460), Vector2(1000, 1620), Vector2(860, 1800)]
+	_band_poly(img, sued, 174.0, 196.0, WEG_RAND)
+	_band_poly(img, sued, 160.0, 180.0, WEG)
+	for t: Array in [[1192, 1360, 22, 12], [1102, 1512, 24, 13], [972, 1672, 26, 14], [892, 1770, 27, 14]]:
+		_ell(img, float(t[0]), float(t[1]), float(t[2]), float(t[3]), WEG_DUNKEL)
 	# Blumenkübel
-	for b: Array in [[900, 1000], [1680, 1000], [1040, 560], [1520, 560], [300, 1180], [2260, 780]]:
-		_ell(img, float(b[0]), float(b[1]), 22, 14, ROSA)
-		_ell(img, float(b[0]) + 26, float(b[1]) + 4, 18, 12, GELB)
+	for b: Array in [[1180, 950], [2020, 950], [1150, 1310], [2070, 1310], [300, 800], [2900, 1240], [520, 1300], [2700, 700]]:
+		_ell(img, float(b[0]), float(b[1]), 24, 15, Color("b98f5a"))
+		_ell(img, float(b[0]) - 6, float(b[1]) - 6, 16, 11, ROSA)
+		_ell(img, float(b[0]) + 14, float(b[1]) - 3, 15, 10, GELB)
+		_ell(img, float(b[0]) + 2, float(b[1]) - 13, 12, 9, WEISS)
+	# Blumenpunkte auf der Wiese
+	for b: Array in [[240, 520], [600, 620], [2140, 560], [2960, 520], [360, 1560], [1620, 1700], [2620, 1720], [120, 1180], [3080, 1180], [1360, 380], [1840, 420]]:
+		_ell(img, float(b[0]), float(b[1]), 5, 5, ROSA if (int(b[0]) + int(b[1])) % 2 == 0 else WEISS)
+		_ell(img, float(b[0]) + 9, float(b[1]) + 6, 4, 4, GELB)
 	_speichern(img, "hintergrund/stadt.png")
 
 
@@ -421,30 +480,80 @@ func _bg_kolosseum() -> void:
 
 
 func _bg_waldsee() -> void:
-	var img: Image = _neu(1920, 1080, 1)
-	_grad_full(img, Color("a6c57e"), Color("93b66d"))
-	# Waldrand
-	_frect(img, 0, 0, 1920, 90, Color("86a862"))
-	_frect(img, 0, 1000, 1920, 1080, Color("86a862"))
-	# Ufer + See
-	_ell(img, 1200, 620, 476, 254, Color("d9c9a0"))
-	_ell(img, 1200, 620, 450, 230, WASSER)
-	_ell(img, 1160, 590, 360, 160, WASSER_HELL)
-	_ell(img, 1320, 690, 200, 80, WASSER_DUNKEL)
-	# Fluss nach Südwesten: [820,760] -> [180,1080], 260 breit
-	_band(img, 820, 760, 180, 1080, 260, Color("d9c9a0"))
-	_band(img, 820, 760, 180, 1080, 224, WASSER)
-	_band(img, 808, 752, 168, 1072, 110, WASSER_HELL)
-	# Weg vom Nordosten: x 1620..1780, y 0..180
-	_frect(img, 1620, 0, 1780, 180, WEG)
-	_wegkanten_v(img, 1620, 1780, 0, 180)
-	# Sonnenlicht-Flecken auf dem Wasser
-	for s: Array in [[1040, 560, 60, 18], [1280, 600, 80, 20], [1150, 680, 50, 14], [1400, 660, 40, 12]]:
+	var img: Image = _neu(2400, 1400, 1)
+	_grad_full(img, Color("96b877"), Color("86a968"))
+	# Waldrand (dunkler)
+	_frect(img, 0, 0, 2400, 70, Color("7c9c60"))
+	_frect(img, 0, 1330, 2400, 1400, Color("7c9c60"))
+	_frect(img, 0, 0, 70, 1400, Color("7c9c60"))
+	_frect(img, 2330, 0, 2400, 1400, Color("7c9c60"))
+	# Baumkronen-Schatten am Rand (Andeutung dichter Wald)
+	for b: Array in [[240, 250, 230, 95], [620, 170, 190, 75], [980, 150, 170, 60], [1860, 150, 200, 80], [2180, 300, 190, 85], [180, 760, 170, 85], [150, 1160, 190, 95], [2260, 700, 160, 75], [1180, 1320, 250, 70], [520, 1300, 190, 65], [1640, 1330, 220, 65]]:
+		_ell(img, float(b[0]), float(b[1]), float(b[2]), float(b[3]), Color(0.24, 0.38, 0.24, 0.28))
+	# Großer See: Zentrum [1020, 860], rx 590, ry 310, mit Sandufer
+	_ell(img, 1020, 860, 610, 328, Color("d9c9a0"))
+	_ell(img, 1020, 860, 588, 306, WASSER)
+	_ell(img, 960, 815, 440, 205, WASSER_HELL)
+	_ell(img, 1220, 965, 250, 100, WASSER_DUNKEL)
+	for s: Array in [[880, 780, 64, 18], [1100, 830, 86, 22], [980, 930, 54, 14], [1260, 900, 44, 12]]:
 		_ell(img, float(s[0]), float(s[1]), float(s[2]), float(s[3]), Color(1.0, 1.0, 1.0, 0.35))
-	# Schilf
-	for r: Array in [[720, 560], [740, 690], [1650, 760], [1690, 700], [900, 860], [980, 900]]:
-		_ell(img, float(r[0]), float(r[1]), 16, 44, Color("7f9a4f"))
+	# Fluss nach Südwesten: 180 an der Seemündung -> 340 am Bildrand
+	var fluss: Array[Vector2] = [Vector2(560, 1080), Vector2(380, 1200), Vector2(160, 1340), Vector2(-60, 1440)]
+	_band_poly(img, fluss, 198.0, 358.0, Color("d9c9a0"))
+	_band_poly(img, fluss, 180.0, 340.0, WASSER)
+	var fluss_licht: Array[Vector2] = [Vector2(540, 1060), Vector2(360, 1180), Vector2(138, 1322), Vector2(-80, 1420)]
+	_band_poly(img, fluss_licht, 80.0, 150.0, WASSER_HELL)
+	for w: Array in [[420, 1220, 40, 10], [250, 1320, 46, 12], [110, 1390, 50, 12]]:
+		_ell(img, float(w[0]), float(w[1]), float(w[2]), float(w[3]), Color("d7f0f4"))
+	# Teich (separat): Zentrum [1970, 940], rx 190, ry 105
+	_ell(img, 1970, 940, 206, 121, Color("d9c9a0"))
+	_ell(img, 1970, 940, 190, 105, WASSER)
+	_ell(img, 1940, 920, 118, 56, WASSER_HELL)
+	_ell(img, 2030, 968, 78, 34, WASSER_DUNKEL)
+	for w: Array in [[1905, 915, 34, 10], [1975, 955, 26, 8]]:
+		_ell(img, float(w[0]), float(w[1]), float(w[2]), float(w[3]), Color(1.0, 1.0, 1.0, 0.4))
+	# Weg vom Nordosten: [2160,40] -> [1470,640], 160 px, geschwungen
+	var weg: Array[Vector2] = [Vector2(2160, 40), Vector2(1940, 180), Vector2(1780, 340), Vector2(1650, 500), Vector2(1470, 640)]
+	_band_poly(img, weg, 174.0, 174.0, WEG_RAND)
+	_band_poly(img, weg, 160.0, 160.0, WEG)
+	for t: Array in [[2040, 112, 22, 12], [1868, 262, 22, 12], [1720, 420, 22, 12], [1572, 574, 22, 12]]:
+		_ell(img, float(t[0]), float(t[1]), float(t[2]), float(t[3]), WEG_DUNKEL)
+	# Schilf am See- und Teichufer
+	for r: Array in [[430, 890], [470, 1010], [1600, 850], [1560, 960], [900, 1180], [1820, 960], [2130, 990], [1960, 1050]]:
+		_ell(img, float(r[0]), float(r[1]), 16, 46, Color("7f9a4f"))
+		_ell(img, float(r[0]) + 14, float(r[1]) + 10, 12, 34, Color("6d8a44"))
+	# Blumenpunkte
+	for b: Array in [[300, 420], [760, 520], [1300, 340], [1640, 260], [2180, 600], [2280, 1080], [1840, 1200], [1160, 1240], [300, 640]]:
+		_ell(img, float(b[0]), float(b[1]), 5, 5, ROSA if (int(b[0]) + int(b[1])) % 2 == 0 else WEISS)
+		_ell(img, float(b[0]) + 9, float(b[1]) + 6, 4, 4, GELB)
 	_speichern(img, "hintergrund/waldsee.png")
+
+
+func _bg_westland() -> void:
+	var img: Image = _neu(1920, 1080, 1)
+	_grad_full(img, GRAS_HELL, GRAS)
+	# Sanfte Hügel am Horizont (oberes Drittel)
+	_ell(img, 380, 150, 560, 150, Color("a6c786"))
+	_ell(img, 1180, 110, 640, 160, Color("b3d295"))
+	_ell(img, 1760, 170, 500, 130, Color("a2c282"))
+	_ell(img, 760, 210, 430, 95, Color("bfd9a2"))
+	_ell(img, 1560, 230, 460, 90, Color("bad4a0"))
+	# Wiesen-Variation
+	for f: Array in [[380, 700, 320, 90], [1500, 760, 340, 95], [900, 520, 280, 70], [1700, 460, 240, 65], [600, 980, 280, 70]]:
+		_ell(img, float(f[0]), float(f[1]), float(f[2]), float(f[3]), Color(0.55, 0.68, 0.38, 0.22))
+	# Weg von Osten: y 880..1040 (Mitte 960), von x 1920 bis x 1080, runde Endung bei [1072, 960]
+	_ell(img, 1072, 960, 88, 88, WEG_RAND)
+	_ell(img, 1072, 960, 80, 80, WEG)
+	_frect(img, 1072, 880, 1920, 1040, WEG)
+	_frect(img, 1072, 880, 1920, 886, WEG_RAND)
+	_frect(img, 1072, 1034, 1920, 1040, WEG_RAND)
+	for t: Array in [[1140, 960, 24, 13], [1320, 952, 22, 12], [1520, 966, 22, 12], [1710, 956, 22, 12]]:
+		_ell(img, float(t[0]), float(t[1]), float(t[2]), float(t[3]), WEG_DUNKEL)
+	# Blumenpunkte
+	for b: Array in [[300, 520], [620, 420], [980, 360], [1340, 430], [1680, 620], [1820, 380], [520, 840], [1280, 860], [1640, 920], [240, 980], [860, 620], [1500, 300]]:
+		_ell(img, float(b[0]), float(b[1]), 5, 5, ROSA if (int(b[0]) + int(b[1])) % 2 == 0 else WEISS)
+		_ell(img, float(b[0]) + 9, float(b[1]) + 6, 4, 4, GELB)
+	_speichern(img, "hintergrund/westland.png")
 
 
 func _bg_kreuzung() -> void:
@@ -1036,6 +1145,111 @@ func _deko() -> void:
 	_o_poly(img, PackedVector2Array([Vector2(64, 54), Vector2(98, 64), Vector2(98, 70), Vector2(64, 82), Vector2(72, 68), Vector2(64, 68)]), ORANGE, 2.5)
 	_band(img, 82, 0, 82, 16, 5, HOLZ_TIEF)
 	_speichern(img, "deko/tor.png")
+
+	# Tanne 200x260 (Wald)
+	img = _neu(200, 260, 2)
+	_schatten(img, 104, 250, 72, 10)
+	_o_rrect(img, 86, 190, 28, 60, 5, HOLZ_DUNKEL, 3.5)
+	_rect(img, 94, 196, 104, 250, Color(0.3, 0.18, 0.1, 0.35))
+	var tanne_mittel: Color = Color("5f8f52")
+	var tanne_hell: Color = Color("79a95e")
+	var tanne_schatten: Color = Color("3f6644")
+	var tanne_ebenen: Array = [
+		[Vector2(100, 138), Vector2(182, 226), Vector2(18, 226)],
+		[Vector2(100, 82), Vector2(170, 172), Vector2(30, 172)],
+		[Vector2(100, 22), Vector2(154, 118), Vector2(46, 118)],
+	]
+	for ebene: Array in tanne_ebenen:
+		var spitze: Vector2 = ebene[0]
+		var rechts: Vector2 = ebene[1]
+		var links: Vector2 = ebene[2]
+		_poly(img, PackedVector2Array([spitze, rechts, links]), tanne_mittel)
+		_poly(img, PackedVector2Array([spitze, spitze.lerp(links, 0.94), Vector2(spitze.x, spitze.y + (links.y - spitze.y) * 0.88)]), tanne_hell)
+		_poly(img, PackedVector2Array([spitze, spitze.lerp(rechts, 0.94), Vector2(spitze.x, spitze.y + (rechts.y - spitze.y) * 0.88)]), Color(tanne_schatten.r, tanne_schatten.g, tanne_schatten.b, 0.55))
+		# Licht-/Schnee-Highlight oben links
+		_poly(img, PackedVector2Array([spitze + Vector2(0, 12), spitze.lerp(links, 0.26), spitze.lerp(rechts, 0.15)]), Color(1.0, 1.0, 0.9, 0.32))
+		_streckenzug(img, PackedVector2Array([spitze, rechts, links]), 8.0, OUT, true)
+	_speichern(img, "deko/tanne.png")
+
+	# Kolosseum (Fernblick) 320x190 – kleiner, blassere und leicht bläuliche Farben (Luftperspektive)
+	img = _neu(320, 190, 2)
+	var fern_out: Color = Color("7f776b")
+	var fern_stein: Color = Color("cfc5ad")
+	var fern_dunkel: Color = Color("b5aa92")
+	_schatten(img, 160, 180, 128, 9, 0.16)
+	_ell(img, 160, 104, 142, 68, fern_out)
+	_ell(img, 160, 104, 137, 63, fern_stein)
+	_ell(img, 160, 98, 116, 46, Color("dcd3bd"))
+	_ell(img, 160, 104, 100, 36, Color("8f8574"))
+	_ell(img, 160, 110, 84, 28, Color("d3c29b"))
+	# Obere Bogenreihe (angedeutet)
+	for i: int in range(8):
+		var bx: float = 78.0 + float(i) * 21.0
+		_o_rrect(img, bx, 78, 12, 16, 5, fern_dunkel, 2.0)
+	# Untere Bogenreihe vorne
+	for i: int in range(9):
+		var ax: float = 44.0 + float(i) * 27.0
+		_o_rrect(img, ax, 126, 18, 28, 8, fern_dunkel, 2.5)
+	# Banner
+	_o_rect(img, 70, 62, 84, 86, Color("cf9a8a"), 2.0)
+	_o_rect(img, 236, 62, 250, 86, Color("cf9a8a"), 2.0)
+	_speichern(img, "deko/kolosseum_fern.png")
+
+	# Wachen mit gekreuzten Speeren 240x190 (Blockade Stadt-Nordweg)
+	img = _neu(240, 190, 2)
+	_schatten(img, 120, 183, 94, 8)
+	for gx: float in [76.0, 164.0]:
+		# Beine
+		_o_rrect(img, gx - 14, 140, 12, 40, 4, Color("6b4a34"), 3.0)
+		_o_rrect(img, gx + 2, 140, 12, 40, 4, Color("6b4a34"), 3.0)
+		# Tunika
+		_o_rrect(img, gx - 24, 96, 48, 52, 10, BLAU, 3.5)
+		_rect(img, gx - 20, 116, gx + 20, 122, OUT)
+		# Arme
+		_o_rrect(img, gx - 34, 102, 12, 28, 5, Color("f2c9a0"), 2.5)
+		_o_rrect(img, gx + 22, 102, 12, 28, 5, Color("f2c9a0"), 2.5)
+		# Kopf
+		_o_ell(img, gx, 76, 17, 16, Color("f2c9a0"), 3.0)
+		_rect(img, gx - 7, 74, gx - 3, 78, OUT)
+		_rect(img, gx + 3, 74, gx + 7, 78, OUT)
+		# Helm mit rotem Kamm
+		_ell(img, gx, 74, 22, 18, OUT)
+		_o_ell(img, gx, 66, 18, 14, STEIN, 2.5)
+		_streckenzug(img, PackedVector2Array([Vector2(gx - 10, 56), Vector2(gx, 44), Vector2(gx + 10, 56)]), 8, DACH)
+		# Schild
+		_o_ell(img, gx, 124, 16, 19, DACH, 3.0)
+		_ell(img, gx, 124, 6, 6, CREME)
+	# Zwei gekreuzte Speere (deutliches X vor den Wachen)
+	for s: Array in [[52, 184, 196, 34], [188, 184, 44, 34]]:
+		var x1: float = float(s[0])
+		var y1: float = float(s[1])
+		var x2: float = float(s[2])
+		var y2: float = float(s[3])
+		_band(img, x1, y1, x2, y2, 13, OUT)
+		_band(img, x1, y1, x2, y2, 7, HOLZ)
+		var d: Vector2 = Vector2(x2 - x1, y2 - y1).normalized()
+		var n: Vector2 = Vector2(-d.y, d.x)
+		var spitze: PackedVector2Array = PackedVector2Array([Vector2(x2, y2) + d * 24.0, Vector2(x2, y2) + n * 11.0, Vector2(x2, y2) - n * 11.0])
+		_o_poly(img, spitze, STEIN_HELL, 2.5)
+	_speichern(img, "deko/wachen_gekreuzt.png")
+
+	# Angelplatz 140x80 (Steg mit Angelpose am Seeufer – kein Brunnen)
+	img = _neu(140, 80, 2)
+	_schatten(img, 72, 74, 56, 5)
+	_ell(img, 92, 68, 42, 9, WASSER_HELL)
+	_o_rrect(img, 34, 40, 10, 34, 3, HOLZ_TIEF, 2.5)
+	_o_rrect(img, 96, 44, 10, 30, 3, HOLZ_TIEF, 2.5)
+	_o_poly(img, PackedVector2Array([Vector2(40, 40), Vector2(104, 40), Vector2(116, 56), Vector2(46, 56)]), HOLZ, 3.0)
+	for i: int in range(1, 6):
+		var fx: float = 42.0 + float(i) * 11.5
+		_band(img, fx, 41, fx + 3, 55, 1.8, HOLZ_TIEF)
+	# Angelrute + Schnur + rote Pose
+	_band(img, 58, 48, 118, 14, 5, OUT)
+	_band(img, 58, 48, 118, 14, 2.5, HOLZ_DUNKEL)
+	_band(img, 118, 16, 126, 60, 1.8, Color("6b5a48"))
+	_o_ell(img, 126, 66, 5, 6, DACH, 2.0)
+	_ell(img, 126, 66, 2.6, 3.0, WEISS)
+	_speichern(img, "deko/angelplatz.png")
 
 
 # --- Hof-Zaun (durchsichtig) ------------------------------------------------

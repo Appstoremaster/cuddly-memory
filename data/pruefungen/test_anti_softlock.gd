@@ -4,7 +4,8 @@ extends RefCounted
 ## 1. Erreichbarkeit ab der Startkatze (Fixpunkt über Quellen, Arbeit, Produkte, Rezepte, Ausgänge)
 ## 2. Genau eine Pflichtquelle je Tierart, gültige Ei-Quellen, gültige Referenzen
 ## 3. Vor- und Nachteile der Accessoires, Passive genau auf Stufe 3/6/10
-## 4. Welt-Topologie: 7 Gebiete, beidseitige Ausgänge, Anker, PNG-Platzhalter statt Vektor-Rigs
+## 4. Welt-Topologie: 8 Gebiete inkl. Unbenanntes Land, beidseitige Ausgänge, Anker, Tor-Sperre
+##    (Stadt-Nordtor zum Kolosseum bis Waldsee-Besuch), kein Brunnen im Waldsee, PNG-Platzhalter
 ## 5. Gegenprobe: absichtlich kaputte Daten werden erkannt
 ## Läuft über tests/run_tests.gd; der Runner setzt "pruefer".
 
@@ -12,7 +13,7 @@ var pruefer
 
 const ROLLEN: Array[String] = ["sammler", "arbeiter", "kaempfer", "brut", "mix"]
 const SELTENHEITEN: Array[String] = ["starter", "gewoehnlich", "selten", "episch"]
-const GEBIET_ORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "ueberall"]
+const GEBIET_ORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "westland", "kreuzung", "sackgasse", "waldlichtung", "ueberall"]
 const KAMPF_STILE: Array[String] = ["flink", "tank", "staerke", "zauber", "unterstuetzung"]
 const EFFEKT_TYPEN: Array[String] = ["ertrag_prozent", "tempo_prozent", "angriff_prozent", "leben_prozent", "fund_garantie", "offline_prozent", "zuneigung_pro_aktion", "spezial_abklingzeit", "gold_prozent", "seltener_fund_prozent"]
 const SLOTS: Array[String] = ["kopf", "ruecken", "pfote"]
@@ -20,16 +21,19 @@ const ACCESSOIRE_SELTENHEITEN: Array[String] = ["gewoehnlich", "selten", "episch
 const FUNDORTE: Array[String] = ["dungeon", "eierladen", "ausstatter", "quest"]
 const WERT_NAMEN: Array[String] = ["angriff", "leben", "tempo", "verteidigung", "spezial_abklingzeit", "ertrag_prozent", "gold_prozent"]
 const GEB_KATEGORIEN: Array[String] = ["haus", "stall", "lager", "stadt", "betrieb", "deko"]
-const TOPOLOGIE_IDS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+const TOPOLOGIE_IDS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "westland", "kreuzung", "sackgasse", "waldlichtung"]
 const TOPOLOGIE_GROESSEN: Dictionary = {
 	"hof": [3200, 2000],
-	"stadt": [2560, 1440],
+	"stadt": [3200, 1800],
 	"kolosseum": [1600, 1000],
-	"waldsee": [1920, 1080],
+	"waldsee": [2400, 1400],
+	"westland": [1920, 1080],
 	"kreuzung": [1920, 1080],
 	"sackgasse": [1920, 1080],
 	"waldlichtung": [1600, 1000],
 }
+## Fortschritts-Schlüssel für Tor-Sperren (Runde 3); Voraussetzung ist der Besuch des Waldsees.
+const FORTSCHRITT_SCHLUESSEL: Array[String] = ["waldsee_besucht"]
 const SEITEN: Array[String] = ["links", "rechts", "oben", "unten", "tor"]
 const QUELL_TYPEN: Array[String] = ["start", "ei", "fund", "quest"]
 const PFICHT_QUELL_TYPEN: Array[String] = ["start", "ei", "fund"]
@@ -158,6 +162,8 @@ func _erreichbarkeit(daten: Dictionary) -> Dictionary:
 				var ziel: String = str(ausgang.get("ziel", ""))
 				if ziel == "" or erreicht_gebiete.has(ziel) or not gebiete_index.has(ziel):
 					continue
+				if not _sperre_erfuellbar(str(ausgang.get("sperre", "")), erreicht_gebiete):
+					continue
 				if _quest_offen(str(ausgang.get("quest", "")), quests):
 					erreicht_gebiete[ziel] = true
 					geaendert = true
@@ -259,6 +265,16 @@ func _quest_offen(quest_id: String, quests: Dictionary) -> bool:
 	return quest_id == "" or quests.has(quest_id)
 
 
+## Tor-Sperren (Runde 3): "waldsee_besucht" ist erfüllbar, sobald der Waldsee erreicht ist.
+## Andere oder unbekannte Schlüssel gelten als nicht erfüllbar (konservativ).
+func _sperre_erfuellbar(sperre: String, erreicht_gebiete: Dictionary) -> bool:
+	if sperre == "":
+		return true
+	if sperre == "waldsee_besucht":
+		return erreicht_gebiete.has("waldsee")
+	return false
+
+
 func _rezept_gebaeude_erreichbar(rezept: Dictionary, gebaeude_index: Dictionary, erreicht_gebiete: Dictionary) -> bool:
 	var gebaeude_id: String = str(rezept.get("gebaeude", ""))
 	if gebaeude_id == "":
@@ -287,7 +303,7 @@ func test_01_datendateien_vollstaendig() -> void:
 	pruefer.pruefe_wahr(tiere.size() >= 12 and tiere.size() <= 20, "Tierliste hat 12–20 Arten (ist: %d)" % tiere.size())
 	pruefer.pruefe_gleich(tiere.size(), 16, "Tierliste hat 16 Arten")
 	pruefer.pruefe_wahr(_liste(daten, "accessoires", "accessoires").size() >= 12, "mindestens 12 Accessoires")
-	pruefer.pruefe_gleich(_liste(daten, "gebiete", "gebiete").size(), 7, "sieben Gebiete")
+	pruefer.pruefe_gleich(_liste(daten, "gebiete", "gebiete").size(), 8, "acht Gebiete")
 	pruefer.pruefe_wahr(_liste(daten, "rezepte", "rezepte").size() >= 6, "mindestens 6 Rezepte")
 
 
@@ -698,6 +714,11 @@ func test_11_gebiete_und_gebaeude() -> void:
 			pruefer.pruefe_wahr(anker_ok, "Ausgang von '%s' hat einen Anker innerhalb der Gebietsgröße" % id)
 			var ausgang_quest: String = str(ausgang.get("quest", ""))
 			pruefer.pruefe_wahr(ausgang_quest == "" or quest_ids.has(ausgang_quest), "Ausgangs-Quest '%s' von '%s' existiert" % [ausgang_quest, id])
+			var sperre: String = str(ausgang.get("sperre", ""))
+			pruefer.pruefe_wahr(sperre == "" or FORTSCHRITT_SCHLUESSEL.has(sperre), "Ausgang von '%s' hat gültige Sperre '%s'" % [id, sperre])
+			var hinweis_gesperrt: String = str(ausgang.get("hinweis_gesperrt", ""))
+			pruefer.pruefe_wahr(sperre == "" or hinweis_gesperrt != "", "Gesperrter Ausgang von '%s' hat einen Hinweis" % id)
+			pruefer.pruefe_falsch(hinweis_gesperrt.length() > 120, "Hinweis bei gesperrtem Tor von '%s' ist kurz (kein Textwand)" % id)
 	# Hof braucht die drei Ausgänge links, rechts, unten (Auftrag).
 	var hof: Dictionary = gebiete_index.get("hof", {})
 	var hof_seiten: Dictionary = {}
@@ -748,7 +769,7 @@ func test_11_gebiete_und_gebaeude() -> void:
 		if grafik != "":
 			pruefer.pruefe_wahr(FileAccess.file_exists(grafik), "Grafik von Gebäude '%s' existiert: %s" % [gid, grafik])
 	pruefer.pruefe_gleich(geb_ids.size(), gebaeude.size(), "alle Gebäude-IDs sind eindeutig")
-	for pflicht_id: String in ["farmhaus", "stall", "lager", "zaun", "baum", "busch", "blumenbeet", "stein", "heuballen", "brunnen", "rathaus", "kolosseum", "eierladen", "ausstatter", "holzfaellerlager", "erzmine", "steinbruch", "speerwache", "runstein"]:
+	for pflicht_id: String in ["farmhaus", "stall", "lager", "zaun", "baum", "busch", "blumenbeet", "stein", "heuballen", "brunnen", "rathaus", "kolosseum", "eierladen", "ausstatter", "holzfaellerlager", "erzmine", "steinbruch", "speerwache", "runstein", "kolosseum_fern", "wachen_gekreuzt", "angelplatz", "tanne"]:
 		pruefer.pruefe_wahr(geb_ids.has(pflicht_id), "Gebäude-ID '%s' ist vorhanden" % pflicht_id)
 	for art: String in ["farmhaus", "stall"]:
 		var geb_eintrag: Dictionary = _finde(gebaeude, art)
@@ -859,7 +880,7 @@ func test_14_topologie_und_png_platzhalter() -> void:
 	var gebiete_index: Dictionary = _index(gebiete)
 	for id: String in TOPOLOGIE_IDS:
 		pruefer.pruefe_wahr(gebiete_index.has(id), "Gebiet '%s' ist in gebiete.json vorhanden" % id)
-	pruefer.pruefe_gleich(gebiete.size(), TOPOLOGIE_IDS.size(), "genau sieben Gebiete laut Welt-Topologie")
+	pruefer.pruefe_gleich(gebiete.size(), TOPOLOGIE_IDS.size(), "genau acht Gebiete laut Welt-Topologie")
 	for id: String in TOPOLOGIE_IDS:
 		var gebiet: Dictionary = gebiete_index.get(id, {})
 		pruefer.pruefe_gleich(gebiet.get("groesse_px", []), TOPOLOGIE_GROESSEN[id], "Gebiet '%s' hat die Topologie-Größe" % id)
@@ -896,19 +917,40 @@ func test_14_topologie_und_png_platzhalter() -> void:
 	var sack_ausgaenge: Variant = sackgasse.get("ausgaenge", [])
 	pruefer.pruefe_gleich((sack_ausgaenge as Array).size() if typeof(sack_ausgaenge) == TYPE_ARRAY else 0, 1, "Waldlager (Sackgasse) hat genau einen Ausgang")
 	pruefer.pruefe_wahr(not _finde_ausgang(sackgasse, "kreuzung").is_empty(), "Waldlager führt zurück zur Kreuzung")
-	# Stadt: Nordweg Kolosseum, Südweg Waldsee, Westtor-Platzhalter, Rückfahrt Hof mit F150
+	# Stadt: Nordweg Kolosseum (gesperrt bis Waldsee), Südwestweg Waldsee, offener Westweg ins Unbenannte Land, Rückfahrt Hof mit F150
 	var stadt: Dictionary = gebiete_index.get("stadt", {})
-	pruefer.pruefe_wahr(not _finde_ausgang(stadt, "kolosseum").is_empty(), "Stadt hat einen Nordweg zum Kolosseum")
-	pruefer.pruefe_wahr(not _finde_ausgang(stadt, "waldsee").is_empty(), "Stadt hat einen Südweg zum Waldsee")
+	var stadt_kolosseum: Dictionary = _finde_ausgang(stadt, "kolosseum")
+	pruefer.pruefe_wahr(not stadt_kolosseum.is_empty(), "Stadt hat einen Nordweg zum Kolosseum")
+	pruefer.pruefe_gleich(str(stadt_kolosseum.get("sperre", "")), "waldsee_besucht", "Stadt-Nordtor zum Kolosseum ist bis zum Waldsee-Besuch gesperrt")
+	pruefer.pruefe_wahr(str(stadt_kolosseum.get("hinweis_gesperrt", "")) != "", "Gesperrtes Nordtor hat einen kurzen Hinweis")
+	pruefer.pruefe_gleich(stadt_kolosseum.get("anker", []), [1460, 100], "Stadt-Nordtor sitzt am Ende des gewundenen Nordwegs")
+	var stadt_waldsee: Dictionary = _finde_ausgang(stadt, "waldsee")
+	pruefer.pruefe_wahr(not stadt_waldsee.is_empty(), "Stadt hat einen Südwestweg zum Waldsee")
+	pruefer.pruefe_gleich(str(stadt_waldsee.get("sperre", "")), "", "Stadt → Waldsee ist ohne Sperre begehbar (Sperre ist aufhebbar)")
+	var stadt_west: Dictionary = _finde_ausgang(stadt, "westland")
+	pruefer.pruefe_wahr(not stadt_west.is_empty(), "Stadt hat einen offenen Westweg ins Unbenannte Land")
+	pruefer.pruefe_gleich(str(stadt_west.get("ziel", "")), "westland", "Stadt-Westweg führt ins Unbenannte Land")
+	pruefer.pruefe_gleich(str(stadt_west.get("sperre", "")), "", "Stadt-Westweg ist offen")
 	pruefer.pruefe_wahr(not _finde_ausgang(stadt, "hof").is_empty(), "Stadt hat eine Rückfahrt zum Hof")
 	pruefer.pruefe_gleich(str(_finde_ausgang(stadt, "hof").get("art", "")), "f150", "Stadt → Hof nutzt den Ford F150")
-	var westtor_ok: bool = false
+	var stadt_ohne_leeres_ziel: bool = true
 	var stadt_ausgaenge: Variant = stadt.get("ausgaenge", [])
 	if typeof(stadt_ausgaenge) == TYPE_ARRAY:
 		for a_v: Variant in stadt_ausgaenge:
-			if typeof(a_v) == TYPE_DICTIONARY and str((a_v as Dictionary).get("seite", "")) == "links":
-				westtor_ok = str((a_v as Dictionary).get("ziel", "")) == "" and str((a_v as Dictionary).get("hinweis", "")) != ""
-	pruefer.pruefe_wahr(westtor_ok, "Stadt-Ausgang Westen ist das offene Westtor als Platzhalter")
+			if typeof(a_v) == TYPE_DICTIONARY and str((a_v as Dictionary).get("ziel", "")) == "":
+				stadt_ohne_leeres_ziel = false
+	pruefer.pruefe_wahr(stadt_ohne_leeres_ziel, "Stadt hat keinen Platzhalter-Ausgang ohne Ziel mehr")
+	# Unbenanntes Land (Westland): begehbarer Platzhalter-Bereich mit offenem Rückweg
+	var westland: Dictionary = gebiete_index.get("westland", {})
+	pruefer.pruefe_gleich(str(westland.get("name", "")), "Unbenanntes Land", "Westland heißt 'Unbenanntes Land'")
+	pruefer.pruefe_wahr(not _finde_ausgang(westland, "stadt").is_empty(), "Unbenanntes Land führt zurück zur Stadt")
+	pruefer.pruefe_gleich(str(_finde_ausgang(westland, "stadt").get("sperre", "")), "", "Rückweg aus dem Unbenannten Land ist offen")
+	# Waldsee: Waldgebiet mit großem See, Teich, Fluss, Angelplatz – kein Brunnen
+	var waldsee: Dictionary = gebiete_index.get("waldsee", {})
+	var waldsee_besonderheiten: Array = waldsee.get("besonderheiten", [])
+	pruefer.pruefe_falsch(waldsee_besonderheiten.has("brunnen"), "Waldsee hat keinen Brunnen mehr")
+	for punkt: String in ["grosser_see", "teich", "fluss", "angelplatz"]:
+		pruefer.pruefe_wahr(waldsee_besonderheiten.has(punkt), "Waldsee-Besonderheit '%s' ist vorhanden" % punkt)
 	# Betriebe im Waldlager
 	var gebaeude: Array = _liste(daten, "gebaeude", "gebaeude")
 	for ort: String in ["holzfaellerlager", "erzmine", "steinbruch"]:
@@ -919,6 +961,12 @@ func test_14_topologie_und_png_platzhalter() -> void:
 	# Speer-Wachen am Kolosseum, Runstein an der Waldlichtung
 	pruefer.pruefe_gleich(str(_finde(gebaeude, "speerwache").get("gebiet", "")), "kolosseum", "Speer-Wache steht im Kolosseum")
 	pruefer.pruefe_gleich(str(_finde(gebaeude, "runstein").get("gebiet", "")), "waldlichtung", "Runstein steht an der Waldlichtung")
+	# Runde 3: ferner Kolosseum-Blick + gekreuzte Wachen (Stadt), Angelplatz (Waldsee), Tanne (Wald)
+	pruefer.pruefe_gleich(str(_finde(gebaeude, "kolosseum_fern").get("gebiet", "")), "stadt", "Kolosseum-Fernblick steht in der Stadt")
+	pruefer.pruefe_gleich(str(_finde(gebaeude, "wachen_gekreuzt").get("gebiet", "")), "stadt", "Gekreuzte Wachen stehen in der Stadt")
+	pruefer.pruefe_gleich(str(_finde(gebaeude, "angelplatz").get("gebiet", "")), "waldsee", "Angelplatz steht im Waldsee")
+	pruefer.pruefe_gleich(str(_finde(gebaeude, "tanne").get("gebiet", "")), "waldsee", "Tanne gehört zum Waldsee")
+	pruefer.pruefe_gleich(str(_finde(gebaeude, "brunnen").get("gebiet", "")), "hof", "Brunnen ist nur noch Hof-Deko")
 	# Arbeitsorte aller Tiere sind gültige Gebiete oder Gebäude
 	var gebaeude_index: Dictionary = _index(gebaeude)
 	for t_v: Variant in _liste(daten, "tiere", "tiere"):
@@ -977,3 +1025,20 @@ func test_13_gegenprobe_kaputte_daten() -> void:
 	var tiere3: Dictionary = ergebnis3["tiere"]
 	pruefer.pruefe_falsch(gebiete3.has("stadt"), "Ohne Ausgang zur Stadt ist die Stadt nicht erreichbar (Gegenprobe)")
 	pruefer.pruefe_falsch(tiere3.has("kuh"), "Ohne Stadt ist die Kuh nicht erreichbar (Gegenprobe)")
+	# 4) Südwestweg der Stadt zum Waldsee entfernen → Waldsee fehlt, das Nordtor zum Kolosseum bleibt gesperrt.
+	var ohne_waldsee: Dictionary = daten.duplicate(true)
+	var gebiete4: Array = ohne_waldsee["gebiete"]["gebiete"]
+	for g_v: Variant in gebiete4:
+		var gebiet4: Dictionary = g_v
+		if str(gebiet4.get("id", "")) == "stadt":
+			var neue_ausgaenge4: Array = []
+			var alte4: Array = gebiet4.get("ausgaenge", [])
+			for a_v: Variant in alte4:
+				var ausgang4: Dictionary = a_v
+				if str(ausgang4.get("ziel", "")) != "waldsee":
+					neue_ausgaenge4.append(ausgang4)
+			gebiet4["ausgaenge"] = neue_ausgaenge4
+	var ergebnis4: Dictionary = _erreichbarkeit(ohne_waldsee)
+	var gebiete4_erreicht: Dictionary = ergebnis4["gebiete"]
+	pruefer.pruefe_falsch(gebiete4_erreicht.has("waldsee"), "Ohne Südwestweg ist der Waldsee nicht erreichbar (Gegenprobe)")
+	pruefer.pruefe_falsch(gebiete4_erreicht.has("kolosseum"), "Ohne Waldsee-Besuch bleibt das Kolosseum gesperrt (Gegenprobe)")

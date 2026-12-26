@@ -13,9 +13,12 @@ Jede Tierart gibt es im Besitz **genau einmal** (Roster). Nur Gegner in Kampf/Ko
 - **Kein Doppel aus Eiern:** Ein Ei liefert nie eine Art, die schon im Besitz ist. Erschöpfte Quellen liefern
   keine weiteren Tiere oder Eier dieser Art.
 - **Kein Softlock:** Jede Art, jedes Rezept und jedes Pflichtmaterial ist ab der Startkatze erreichbar
-  (Fixpunkt-Prüfung im automatischen Test). Alle sieben Gebiete sind ab Start erreichbar.
+  (Fixpunkt-Prüfung im automatischen Test). Alle acht Gebiete sind erreichbar (das Unbenannte Land offen im Westen
+  der Stadt; der Nordweg der Stadt zum Kolosseum ist anfangs von Speer-Wachen mit gekreuzten Speeren versperrt und
+  wird nach dem Besuch des Waldsees frei).
 - **Quests:** Im Prototyp sperren Quests keine Gebiete. `kurven.quests` (`q_kolosseum`, `q_bergwerk`, `q_eierladen`,
   `q_lichtung`) sind Ziele, die Aktivitäten und Belohnungen freischalten (Platzhalter, siehe `docs/design/roadmap.md`).
+  Die einzige Tor-Sperre läuft über den Fortschritt (`fortschritt.waldsee_besucht`), nicht über Quests.
 
 ## Übersicht (Reihenfolge = Freischaltung)
 

@@ -18,6 +18,7 @@ const GEBIETS_NAMEN: Dictionary = {
 	"kreuzung": "Kreuzung",
 	"sackgasse": "Waldlager",
 	"waldlichtung": "Waldlichtung",
+	"westland": "Unbenanntes Land",
 }
 
 ## Wege-Typen im Panel: [id, Beschriftung].

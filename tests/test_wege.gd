@@ -156,7 +156,9 @@ func test_alter_spielstand_mit_alten_gebieten() -> void:
 		pruefer.pruefe_wahr(gebiete.has(id), "Gebiet '%s' ist nach der Migration freigeschaltet" % id)
 	for alt: String in ["wildpfad", "lichtung", "bergwerk"]:
 		pruefer.pruefe_falsch(gebiete.has(alt), "altes Gebiet '%s' wurde entfernt" % alt)
-	pruefer.pruefe_gleich(gebiete.size(), GameState.GEBIETE_BASIS.size(), "genau die 7 Basis-Gebiete sind freigeschaltet")
+	pruefer.pruefe_gleich(GameState.GEBIETE_BASIS.size(), 8, "acht Basis-Gebiete (inkl. Unbenanntes Land)")
+	pruefer.pruefe_gleich(gebiete.size(), GameState.GEBIETE_BASIS.size(), "genau die 8 Basis-Gebiete sind freigeschaltet")
+	pruefer.pruefe_wahr(gebiete.has("westland"), "Unbenanntes Land ist nach der Migration freigeschaltet")
 	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "hof", "altes aktuelles Gebiet 'wildpfad' wird auf den Hof umgestellt")
 	pruefer.pruefe_wahr(GameState.gebiet_wechseln("kreuzung"), "Wechsel zur Kreuzung klappt nach der Migration")
 	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "kreuzung", "aktuelles Gebiet ist Kreuzung")

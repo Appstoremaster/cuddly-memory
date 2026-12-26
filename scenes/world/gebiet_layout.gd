@@ -20,8 +20,8 @@ const PlatzhalterDialog = preload("res://scenes/world/platzhalter_dialog.gd")
 const Motorsound = preload("res://scenes/world/motorsound.gd")
 
 const TIER_VERWALTUNG_SZENE: String = "res://scenes/animals/tier_verwaltung.tscn"
-## Version der Welt-Topologie. Ältere Spielstände (alte Hoffläche) werden einmalig neu gesetzt.
-const WELT_VERSION: int = 2
+## Version der Welt-Topologie. Ältere Spielstände (alte Hoffläche/Stadt) werden einmalig neu gesetzt.
+const WELT_VERSION: int = 3
 
 const SICHT_FALLBACK: Vector2 = Vector2(1280.0, 720.0)
 ## Ab dieser Bewegung (Bildschirmpixel) beginnt ein Ziehen; darunter gilt der Druck als Tipp.
@@ -55,9 +55,17 @@ const WEG_TEXTUREN: Dictionary = {
 }
 const F150_TEXTUR: String = "res://assets/art/fahrzeuge/f150.png"
 ## Geparkte Fußpunkte des Ford F150 laut docs/welt_topologie.md 2.1/2.2 (der Ausgangs-Anker
-## der Stadt liegt am Straßenrand [2500, 1180]; der Truck parkt bei [2330, 1260]).
-const F150_GEPARKT: Dictionary = {"hof": Vector2(150.0, 1200.0), "stadt": Vector2(2330.0, 1260.0)}
+## der Stadt liegt an der Oststraße [3140, 1460]; der Truck parkt bei [2960, 1540]).
+const F150_GEPARKT: Dictionary = {"hof": Vector2(150.0, 1200.0), "stadt": Vector2(2960.0, 1540.0)}
 const TOR_TEXTUR: String = "res://assets/art/deko/tor.png"
+## Wachen am gesperrten Nordweg der Stadt (docs/welt_topologie.md 2.2).
+const WACHEN_GESPERRT_TEXTUR: String = "res://assets/art/deko/wachen_gekreuzt.png"
+const WACHEN_FREI_TEXTUR: String = "res://assets/art/deko/speerwache.png"
+const WACHEN_TITEL: String = "Wachen am Nordweg"
+const WACHEN_STADT_GESPERRT: Vector2 = Vector2(1435.0, 430.0)
+const WACHEN_STADT_FREI: Array = [Vector2(1265.0, 430.0), Vector2(1555.0, 430.0)]
+const WACHEN_FREI_GRUSS: String = "Die Wachen nicken dir zu. Der Weg zum Kolosseum ist frei."
+const HINWEIS_WALDESEE_SPERRE: String = "Die Wachen kreuzen die Speere. Erst den Waldsee im Süden erkunden."
 const HINTERGRUND_PFAD: String = "res://assets/art/hintergrund/%s.png"
 
 ## Gebietsdaten laut docs/welt_topologie.md. Data/gebiete.json hat Vorrang, wenn sie die neue
@@ -75,13 +83,13 @@ const GEBIETS_FALLBACK: Dictionary = {
 	},
 	"stadt": {
 		"name": "Stadt",
-		"groesse_px": [2560, 1440],
-		"kamera_start": [1280, 560],
+		"groesse_px": [3200, 1800],
+		"kamera_start": [1600, 900],
 		"ausgaenge": [
-			{"seite": "oben", "ziel": "kolosseum", "label": "Kolosseum", "quest": "", "anker": [1260, 80], "art": "tor", "hinweis": ""},
-			{"seite": "links", "ziel": "", "label": "Westtor", "quest": "", "anker": [60, 900], "art": "tor", "hinweis": "Westtor: offen für spätere Gebiete (Platzhalter)."},
-			{"seite": "unten", "ziel": "waldsee", "label": "Waldsee", "quest": "", "anker": [480, 1360], "art": "tor", "hinweis": ""},
-			{"seite": "rechts", "ziel": "hof", "label": "Hof (Rückfahrt)", "quest": "", "anker": [2500, 1180], "art": "f150", "hinweis": ""},
+			{"seite": "links", "ziel": "westland", "label": "Unbenanntes Land", "quest": "", "anker": [70, 960], "art": "tor", "hinweis": ""},
+			{"seite": "rechts", "ziel": "hof", "label": "Hof (Rückfahrt)", "quest": "", "anker": [3140, 1460], "art": "f150", "hinweis": ""},
+			{"seite": "unten", "ziel": "waldsee", "label": "Waldsee", "quest": "", "anker": [880, 1720], "art": "tor", "hinweis": ""},
+			{"seite": "oben", "ziel": "kolosseum", "label": "Kolosseum", "quest": "", "anker": [1460, 100], "art": "tor", "hinweis": "", "sperre": "waldsee_besucht", "hinweis_gesperrt": HINWEIS_WALDESEE_SPERRE},
 		],
 	},
 	"kolosseum": {
@@ -94,10 +102,10 @@ const GEBIETS_FALLBACK: Dictionary = {
 	},
 	"waldsee": {
 		"name": "Waldsee",
-		"groesse_px": [1920, 1080],
-		"kamera_start": [1100, 560],
+		"groesse_px": [2400, 1400],
+		"kamera_start": [1150, 760],
 		"ausgaenge": [
-			{"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": "", "anker": [1780, 120], "art": "tor", "hinweis": ""},
+			{"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": "", "anker": [2220, 80], "art": "tor", "hinweis": ""},
 		],
 	},
 	"kreuzung": {
@@ -127,6 +135,14 @@ const GEBIETS_FALLBACK: Dictionary = {
 			{"seite": "links", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [90, 820], "art": "tor", "hinweis": ""},
 		],
 	},
+	"westland": {
+		"name": "Unbenanntes Land",
+		"groesse_px": [1920, 1080],
+		"kamera_start": [1200, 760],
+		"ausgaenge": [
+			{"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": "", "anker": [1840, 960], "art": "tor", "hinweis": ""},
+		],
+	},
 }
 
 ## Gebäude-/Deko-Steckbriefe (nur Platzhalter-Grafik; Pfade laut docs/welt_topologie.md 4).
@@ -150,6 +166,10 @@ const GEBAEUDE_FALLBACK: Dictionary = {
 	"steinbruch": {"name": "Steinbruch", "grafik": "res://assets/art/gebaeude/steinbruch.png", "platzierbar": false, "groesse": [360, 240]},
 	"speerwache": {"name": "Speer-Wache", "grafik": "res://assets/art/deko/speerwache.png", "platzierbar": false, "groesse": [110, 180]},
 	"runstein": {"name": "Runstein", "grafik": "res://assets/art/deko/runstein.png", "platzierbar": false, "groesse": [160, 140]},
+	"tanne": {"name": "Tanne", "grafik": "res://assets/art/deko/tanne.png", "platzierbar": true, "groesse": [200, 260]},
+	"kolosseum_fern": {"name": "Kolosseum (Fernblick)", "grafik": "res://assets/art/deko/kolosseum_fern.png", "platzierbar": false, "groesse": [320, 190]},
+	"wachen_gekreuzt": {"name": "Wachen", "grafik": "res://assets/art/deko/wachen_gekreuzt.png", "platzierbar": false, "groesse": [240, 190]},
+	"angelplatz": {"name": "Angelplatz", "grafik": "res://assets/art/deko/angelplatz.png", "platzierbar": false, "groesse": [140, 80]},
 }
 
 ## Standard-Inhalte je Gebiet (Fußpunkte laut docs/welt_topologie.md 2.x), nur wenn die
@@ -170,9 +190,15 @@ const STANDARD_SETZEN: Dictionary = {
 		["stein", 2120.0, 1500.0],
 	],
 	"stadt": [
-		["rathaus", 1280.0, 620.0],
-		["ausstatter", 640.0, 760.0],
-		["eierladen", 1900.0, 760.0],
+		["rathaus", 1600.0, 1020.0],
+		["ausstatter", 880.0, 1180.0],
+		["eierladen", 2330.0, 1180.0],
+		["baum", 360.0, 620.0],
+		["baum", 2820.0, 620.0],
+		["busch", 520.0, 760.0],
+		["busch", 2660.0, 820.0],
+		["blumenbeet", 1280.0, 880.0],
+		["blumenbeet", 1920.0, 880.0],
 	],
 	"kolosseum": [
 		["kolosseum", 800.0, 560.0],
@@ -185,6 +211,16 @@ const STANDARD_SETZEN: Dictionary = {
 	"waldlichtung": [
 		["runstein", 800.0, 620.0],
 	],
+	"waldsee": [
+		["tanne", 260.0, 360.0], ["tanne", 560.0, 250.0], ["tanne", 900.0, 180.0], ["tanne", 1240.0, 160.0],
+		["tanne", 1560.0, 130.0], ["tanne", 2240.0, 260.0], ["tanne", 2120.0, 440.0], ["tanne", 2260.0, 760.0],
+		["tanne", 1700.0, 1160.0], ["tanne", 2180.0, 1200.0], ["tanne", 1420.0, 1260.0], ["tanne", 470.0, 560.0],
+		["tanne", 760.0, 400.0], ["baum", 240.0, 520.0], ["busch", 1360.0, 560.0], ["busch", 2250.0, 900.0],
+	],
+	"westland": [
+		["baum", 420.0, 520.0], ["baum", 760.0, 380.0], ["baum", 1500.0, 520.0],
+		["busch", 1240.0, 800.0], ["busch", 560.0, 920.0], ["stein", 860.0, 820.0], ["blumenbeet", 1180.0, 700.0],
+	],
 }
 
 ## Statische Deko (nicht im Spielstand): [typ, x, y].
@@ -192,6 +228,9 @@ const STATISCHE_DEKO: Dictionary = {
 	"kolosseum": [
 		["speerwache", 660.0, 760.0],
 		["speerwache", 940.0, 760.0],
+	],
+	"stadt": [
+		["kolosseum_fern", 1740.0, 330.0],
 	],
 }
 
@@ -205,10 +244,10 @@ const DIALOG_TEXTE: Dictionary = {
 	"erzmine": "[PLATZHALTER] Erzmine: Arbeitsort für Erz. Tiere schürfen hier später Erz.",
 	"steinbruch": "[PLATZHALTER] Steinbruch: Arbeitsort für Stein. Tiere brechen hier später Steine.",
 	"runstein": "[PLATZHALTER] Start der Runs: Bis zu 5 Tiere, 3 Minuten Zeitlimit, Miniboss jede 5. Runde, Boss jede 10. Runde.",
-	"angelplatz": "[PLATZHALTER] Angelplatz: Hier angelst du später. Beim Angeln sind Eier und Frösche möglich.",
+	"angelplatz": "[PLATZHALTER] Angelplatz am See: Hier angelst du später. Beim Angeln sind Eier möglich.",
 }
 
-## Gebiet-ID dieses Layouts (hof, stadt, kolosseum, waldsee, kreuzung, sackgasse, waldlichtung).
+## Gebiet-ID dieses Layouts (hof, stadt, kolosseum, waldsee, kreuzung, sackgasse, waldlichtung, westland).
 @export var gebiet_id: String = "hof"
 ## Nach dem Verschieben/Speichern sofort speichern (in Prüfskripten abschaltbar).
 @export var automatisch_speichern: bool = true
@@ -231,6 +270,7 @@ var _motor: AudioStreamPlayer = null
 
 var _gebaeude: Array[Dictionary] = []
 var _tore: Array[Dictionary] = []
+var _wachen: Array[Dictionary] = []
 var _aktionen: Array[Dictionary] = []
 var _statische_deko: Array[Sprite2D] = []
 var _zaun_segmente: Array[Sprite2D] = []
@@ -254,6 +294,7 @@ var _gezogen_gebaeude: Dictionary = {}
 var _gezogene_kachel: Dictionary = {}
 var _leer_weg_zelle: Vector2i = Vector2i(-1, -1)
 var _tipp_tor: Dictionary = {}
+var _tipp_wache: Dictionary = {}
 var _tipp_gebaeude: Dictionary = {}
 var _tipp_aktion: Dictionary = {}
 var _letzter_touch_ms: int = -100000
@@ -283,6 +324,7 @@ func _ready() -> void:
 	_statische_objekte_bauen()
 	_gebaeude_bauen()
 	_tore_bauen()
+	_wachen_bauen()
 	_truck_bauen()
 	_tier_verwaltung_anlegen()
 	_kamera_bauen()
@@ -402,6 +444,7 @@ func _bild_knoten(pfad: String, groesse_ersatz: Vector2, fuss: Vector2, knoten_n
 	s.offset = Vector2(-groesse.x * 0.5, -groesse.y)
 	s.position = fuss
 	s.set_meta("basis_groesse", groesse)
+	s.set_meta("grafik_pfad", pfad)
 	return s
 
 
@@ -549,7 +592,8 @@ func _statische_objekte_bauen() -> void:
 		_welt.add_child(s)
 		_statische_deko.append(s)
 	if gebiet_id == "waldsee":
-		var s2: Sprite2D = _bild_knoten("res://assets/art/deko/brunnen.png", Vector2(140.0, 140.0), Vector2(820.0, 480.0), "Angelplatz")
+		# Kein Brunnen mehr: Angelplatz als eigener Steg-Platzhalter (docs/welt_topologie.md 2.4).
+		var s2: Sprite2D = _bild_knoten("res://assets/art/deko/angelplatz.png", Vector2(140.0, 80.0), Vector2(1120.0, 520.0), "Angelplatz")
 		_welt.add_child(s2)
 		_aktionen.append({"knoten": s2, "titel": "Angelplatz", "text": str(DIALOG_TEXTE.get("angelplatz", ""))})
 
@@ -588,19 +632,97 @@ func _tore_bauen() -> void:
 	for ausgang: Dictionary in _ausgaenge:
 		var art: String = str(ausgang.get("art", "tor"))
 		if art == "f150":
-			_tore.append({"ausgang": ausgang, "knoten": null, "ziel": str(ausgang.get("ziel", ""))})
+			_tore.append({"ausgang": ausgang, "knoten": null, "ziel": str(ausgang.get("ziel", "")), "gesperrt": false})
 			continue
 		var anker: Vector2 = _ausgang_anker(ausgang)
 		var s: Sprite2D = _bild_knoten(TOR_TEXTUR, Vector2(160.0, 120.0), anker, "Tor_" + str(ausgang.get("ziel", "leer")))
 		_welt.add_child(s)
-		_tore.append({"ausgang": ausgang, "knoten": s, "ziel": str(ausgang.get("ziel", ""))})
+		_tore.append({"ausgang": ausgang, "knoten": s, "ziel": str(ausgang.get("ziel", "")), "gesperrt": _ausgang_gesperrt(ausgang)})
 		var hoehe: float = _knoten_groesse(s).y
 		var label_x: float = anker.x
-		if str(ausgang.get("seite", "")) == "links":
+		var seite: String = str(ausgang.get("seite", ""))
+		if seite == "links":
 			label_x += 200.0
-		elif str(ausgang.get("seite", "")) == "rechts":
+		elif seite == "rechts":
 			label_x -= 200.0
-		_schild_anlegen(_ausgang_text(ausgang), Vector2(label_x, anker.y - hoehe - 42.0), 300.0)
+		elif seite == "oben":
+			# Tor am oberen Rand (z. B. Kolosseum): Schild rechts neben das Tor, damit es lesbar bleibt.
+			label_x += 230.0
+		var label_y: float = anker.y - hoehe - 42.0
+		if label_y < 70.0:
+			label_y = anker.y + 12.0
+		_schild_anlegen(_ausgang_text(ausgang), Vector2(label_x, label_y), 300.0)
+
+
+## True, wenn der Ausgang eine Sperre hat, die noch nicht erfüllt ist (docs/welt_topologie.md 3).
+func _ausgang_gesperrt(ausgang: Dictionary) -> bool:
+	var schluessel: String = str(ausgang.get("sperre", ""))
+	if schluessel == "":
+		return false
+	return not GameState.fortschritt_erfuellt(schluessel)
+
+
+## Wachen vor gesperrten Ausgängen (docs/welt_topologie.md 2.2): gekreuzte Speere, solange gesperrt;
+## danach zwei Wachen seitlich des Weges.
+func _wachen_bauen() -> void:
+	_wachen.clear()
+	for ausgang: Dictionary in _ausgaenge:
+		if str(ausgang.get("sperre", "")) == "":
+			continue
+		if _ausgang_gesperrt(ausgang):
+			var s: Sprite2D = _bild_knoten(WACHEN_GESPERRT_TEXTUR, Vector2(240.0, 190.0), _wachen_position_gesperrt(ausgang), "Wachen_gekreuzt")
+			_welt.add_child(s)
+			_wachen.append({"knoten": s, "art": "gesperrt", "ausgang": ausgang, "gesperrt": true})
+		else:
+			var stellen: Array = _wachen_positionen_frei(ausgang)
+			for i: int in stellen.size():
+				var s2: Sprite2D = _bild_knoten(WACHEN_FREI_TEXTUR, Vector2(110.0, 180.0), stellen[i] as Vector2, "Wache_frei_%d" % (i + 1))
+				_welt.add_child(s2)
+				_wachen.append({"knoten": s2, "art": "frei", "ausgang": ausgang, "gesperrt": false})
+
+
+func _wachen_position_gesperrt(ausgang: Dictionary) -> Vector2:
+	if gebiet_id == "stadt" and str(ausgang.get("ziel", "")) == "kolosseum":
+		return WACHEN_STADT_GESPERRT
+	return _ausgang_anker(ausgang)
+
+
+func _wachen_positionen_frei(ausgang: Dictionary) -> Array:
+	if gebiet_id == "stadt" and str(ausgang.get("ziel", "")) == "kolosseum":
+		return WACHEN_STADT_FREI.duplicate()
+	var anker: Vector2 = _ausgang_anker(ausgang)
+	return [anker + Vector2(-120.0, 0.0), anker + Vector2(120.0, 0.0)]
+
+
+func _wachen_bei(welt: Vector2) -> Dictionary:
+	var treffer: Dictionary = {}
+	var beste_y: float = -INF
+	for wache: Dictionary in _wachen:
+		var knoten: Variant = wache.get("knoten")
+		if not (knoten is Sprite2D) or not is_instance_valid(knoten):
+			continue
+		var s: Sprite2D = knoten as Sprite2D
+		if _knoten_rechteck(s, 8.0).has_point(welt) and s.position.y > beste_y:
+			beste_y = s.position.y
+			treffer = wache
+	return treffer
+
+
+func _wache_getippt(wache: Dictionary) -> void:
+	if wache.is_empty():
+		return
+	if bool(wache.get("gesperrt", false)):
+		var ausgang: Dictionary = wache.get("ausgang", {}) as Dictionary
+		_dialog_oeffnen(WACHEN_TITEL, _gesperrt_hinweis(ausgang))
+		return
+	_dialog_oeffnen("Speer-Wachen", WACHEN_FREI_GRUSS)
+
+
+func _gesperrt_hinweis(ausgang: Dictionary) -> String:
+	var text: String = str(ausgang.get("hinweis_gesperrt", ""))
+	if text == "":
+		text = "Hier ist der Weg noch gesperrt."
+	return text
 
 
 func _truck_bauen() -> void:
@@ -959,6 +1081,7 @@ func _presse(screen_pos: Vector2) -> void:
 	_gezogen_gebaeude = {}
 	_gezogene_kachel = {}
 	_tipp_tor = {}
+	_tipp_wache = {}
 	_tipp_gebaeude = {}
 	_tipp_aktion = {}
 	_leer_weg_zelle = Vector2i(-1, -1)
@@ -988,6 +1111,11 @@ func _presse(screen_pos: Vector2) -> void:
 		return
 	if _truck_getroffen(welt):
 		_aktion = "truck"
+		return
+	var wache: Dictionary = _wachen_bei(welt)
+	if not wache.is_empty():
+		_aktion = "wache"
+		_tipp_wache = wache
 		return
 	var tor: Dictionary = _tor_bei(welt)
 	if not tor.is_empty():
@@ -1069,6 +1197,9 @@ func _loslassen(_screen_pos: Vector2) -> void:
 		"tor":
 			if not _bewegt and not _tipp_tor.is_empty():
 				_tor_getippt(_tipp_tor.get("ausgang", {}) as Dictionary)
+		"wache":
+			if not _bewegt and not _tipp_wache.is_empty():
+				_wache_getippt(_tipp_wache)
 		"aktion_tipp":
 			if not _bewegt:
 				if not _tipp_gebaeude.is_empty():
@@ -1081,6 +1212,7 @@ func _loslassen(_screen_pos: Vector2) -> void:
 	_gezogen_gebaeude = {}
 	_gezogene_kachel = {}
 	_tipp_tor = {}
+	_tipp_wache = {}
 	_tipp_gebaeude = {}
 	_tipp_aktion = {}
 
@@ -1113,6 +1245,10 @@ func _platzierung_klemmen(ziel: Vector2) -> Vector2:
 
 func _tor_getippt(ausgang: Dictionary) -> void:
 	if ausgang.is_empty():
+		return
+	if _ausgang_gesperrt(ausgang):
+		# Gesperrtes Tor (z. B. Nordweg zum Kolosseum): nur kurzer Hinweis, kein Gebietswechsel.
+		_dialog_oeffnen(WACHEN_TITEL, _gesperrt_hinweis(ausgang))
 		return
 	var ziel: String = str(ausgang.get("ziel", ""))
 	if ziel == "":
@@ -1187,6 +1323,22 @@ func dialog_schliessen() -> void:
 		_dialog.call("schliessen")
 
 
+## Titel des offenen Hinweis-Dialogs ("" wenn keiner offen ist).
+func dialog_titel() -> String:
+	if not dialog_ist_offen():
+		return ""
+	var label: Variant = _dialog.get("_titel_label")
+	return (label as Label).text if label is Label else ""
+
+
+## Text des offenen Hinweis-Dialogs ("" wenn keiner offen ist).
+func dialog_text() -> String:
+	if not dialog_ist_offen():
+		return ""
+	var label: Variant = _dialog.get("_text_label")
+	return (label as Label).text if label is Label else ""
+
+
 func _speichern() -> void:
 	if automatisch_speichern:
 		SaveManager.speichern()
@@ -1243,6 +1395,34 @@ func gebaeude_liste_anzeige() -> Array[Dictionary]:
 
 func ausgaenge() -> Array[Dictionary]:
 	return _ausgaenge
+
+
+## Alle Wachen-Sprites des Gebiets (gekreuzt oder frei) für Prüfungen/Vorschau.
+func wachen_knoten() -> Array[Sprite2D]:
+	var ergebnis: Array[Sprite2D] = []
+	for wache: Dictionary in _wachen:
+		var knoten: Variant = wache.get("knoten")
+		if knoten is Sprite2D and is_instance_valid(knoten):
+			ergebnis.append(knoten as Sprite2D)
+	return ergebnis
+
+
+## Das Sprite der Wachen mit gekreuzten Speeren (nur solange ein Tor gesperrt ist), sonst null.
+func wachen_gekreuzt_knoten() -> Sprite2D:
+	for wache: Dictionary in _wachen:
+		if bool(wache.get("gesperrt", false)):
+			var knoten: Variant = wache.get("knoten")
+			if knoten is Sprite2D:
+				return knoten as Sprite2D
+	return null
+
+
+## True, wenn der Ausgang zu ziel gerade gesperrt ist (z. B. kolosseum vor dem Waldsee-Besuch).
+func tor_gesperrt(ziel: String) -> bool:
+	for tor: Dictionary in _tore:
+		if str(tor.get("ziel", "")) == ziel:
+			return bool(tor.get("gesperrt", false))
+	return false
 
 
 func tor_knoten(ziel: String) -> Node2D:
