@@ -21,14 +21,19 @@ Stand: 26.12.2026 · Agent 5 · Grundlage: Auftrag `PROMPT_REBUFF_FARM.md`, `doc
   (Platzhalter), Waldlichtung in permanenter Dämmerung (Sonne tief am Horizont, Mond dominant, Sterne; Lagerfeuer,
   Schilder Guide und Run), Ressourcenlager als Endgebiet mit Wegführung Nordost→Südwest (Holzfällerlager, Erzmine,
   Steinbruch).
-- **Design und Daten (Agent 5):** 16 Tierarten, 30 Items, 16 Accessoires, 9 Gebiete, 27 Gebäude/Deko-Einträge,
-  16 Quellen, 10 Rezepte, Kurven, `data/runs.json` (Run-Dauer 4 Minuten, Gebietsfaktoren, Sammel-Raten); drei
-  Design-Dokumente; automatischer Anti-Softlock-Test (15 Tests im Runner).
+- **Design und Daten (Agent 5):** 16 Tierarten, 30 Items, **19 Accessoires** (Runde 5: Hals-Slot mit Halstuch,
+  Glockenhalsband, Kräuterbeutel), 9 Gebiete, 27 Gebäude/Deko-Einträge, 16 Quellen, 10 Rezepte, Kurven,
+  `data/runs.json` (Run-Dauer 4 Minuten, Gebietsfaktoren, Sammel-Raten), **`data/tutorials.json`** (15 Tutorials:
+  9 Gebiete, 6 Mechaniken inkl. gebündelter Sammel-Übersicht); drei Design-Dokumente; automatischer
+  Anti-Softlock-Test (16 Tests im Runner).
 - **Spielbare Grundfunktionen (Agent 3 und 4):** Gebiete wechseln, Hof per Touch/Maus scrollen, Gebäude und
   Wege platzieren und verschieben mit Speichern, HUD, Tiere antippen und informieren, füttern/streicheln, zur Arbeit
   schicken, Accessoire anlegen (nur auf Wunsch, kein Standard-Accessoire). Runde 4: Auto-Battler-Test-Run (4 Minuten,
   bis zu 5 Tiere, Gebietswahl), Guide-/Fortschritts-Schild, Run-Setup an der Waldlichtung, Sammel-Panels im
   Ressourcenlager (max. 2 Tiere je Spot) mit Idle-Erträgen, `GameState` mit `runs`, `sammelplaetze`, `gebiete_besucht`.
+  Runde 5: Einstellungen-Panel mit Bereich „Tutorials“ (Reiter Gebiete/Mechaniken, je ein Slot pro Gebiet/Mechanik),
+  vier Accessoire-Slots (Kopf, Hals, Rücken, Pfote) inklusive Save-Migration alter Drei-Slot-Stände, minimaler Text
+  in der Spielwelt (Dialoge ein kurzer Satz, Erklärungen in den Tutorials).
 
 ## 2. Prototyp – was Platzhalter ist
 
@@ -36,7 +41,7 @@ Stand: 26.12.2026 · Agent 5 · Grundlage: Auftrag `PROMPT_REBUFF_FARM.md`, `doc
 | --- | --- | --- |
 | Tier-Grafiken | Nur Katze, Ziege und Ente haben eigene PNG-Silhouetten; 13 Arten nutzen `tier_platzhalter.png` | PNG-Dateien unter `res://assets/art/tiere/<tier_id>.png` 1:1 überschreiben (gleiche Größe laut Topologie) |
 | Gebäude- und Deko-Grafiken | Alle Gebäude/Deko sind einfache PNG-Platzhalter (Silhouetten/Boxen) | PNG-Dateien unter `res://assets/art/gebaeude/` bzw. `assets/art/deko/` 1:1 überschreiben |
-| Accessoire-Grafiken | Alle 16 Accessoires nutzen `assets/art/accessoires/platzhalter.png` | eigene PNG-Platzhalter unter `assets/art/accessoires/` |
+| Accessoire-Grafiken | Alle 19 Accessoires nutzen `assets/art/accessoires/platzhalter.png` | eigene PNG-Platzhalter unter `assets/art/accessoires/` |
 | Gebiets-Hintergründe | 9 einfache PNG-Hintergründe unter `assets/art/hintergrund/<gebiet>.png` (Wiese, Wege, Fluss, Brücke, Zaunlinie, Stadtpflaster, Nordweg-S-Kurve, See/Teich/Fluss, Dämmerungshimmel, Nordpfad) | PNGs je Gebiet 1:1 überschreiben (Größe = `groesse_px`) |
 | Kämpfe / Runs / Dungeons / Kolosseum | Runs: Auto-Battler-Test-Run (4 Minuten, max. 5 Tiere, Gebietswahl) läuft echt; Brücke, Lagerfeuer und Schilder sind PNG-Platzhalter. Kolosseum (Arena), Waldsee (Angelplatz) und Ressourcenlager (Holzfällerlager, Erzmine, Steinbruch als Sammel-Spots mit Idle-Ertrag) bleiben Platzhalter-Orte | endgültige Grafiken, manueller Run-Modus, Automatik, Dungeons, Kolosseum-Kampfbetrieb |
 | Brutkasten, Eier-Brut, Crafting, Quests, Eierladen, Ausstatter | Daten vorhanden (`quellen.json`, `rezepte.json`, `accessoires.json`), aber nur Platzhalter-Screens | Shop-/Crafting-/Brut-Logik auf den vorhandenen Daten |

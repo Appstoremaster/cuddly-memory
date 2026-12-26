@@ -383,6 +383,78 @@
       },
       "grafik": "",
       "beschreibung": "Verstärkte Kappe für starke Tritte."
+    },
+    {
+      "id": "halstuch",
+      "name": "Halstuch",
+      "slot": "hals",
+      "slot_ausweich": "ruecken",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": -1,
+        "leben": 8,
+        "tempo": 1,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Warm und leicht: 8 mehr Leben und 1 mehr Tempo.",
+      "nachteil": "Etwas eng gebunden: 1 weniger Angriff.",
+      "fundort": "eierladen",
+      "preis": {
+        "gold": 85
+      },
+      "grafik": "",
+      "beschreibung": "Ein weiches Halstuch aus bunter Wolle."
+    },
+    {
+      "id": "halsband",
+      "name": "Glockenhalsband",
+      "slot": "hals",
+      "slot_ausweich": "",
+      "seltenheit": "selten",
+      "werte": {
+        "angriff": 3,
+        "leben": 0,
+        "tempo": 1,
+        "verteidigung": -2,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Klingelt im Takt: 3 mehr Angriff und 1 mehr Tempo.",
+      "nachteil": "Leichtes Leder: 2 weniger Verteidigung.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 210
+      },
+      "grafik": "",
+      "beschreibung": "Lederband mit kleinem Messingglöckchen."
+    },
+    {
+      "id": "kraeuterbeutel",
+      "name": "Kräuterbeutel",
+      "slot": "hals",
+      "slot_ausweich": "",
+      "seltenheit": "episch",
+      "werte": {
+        "angriff": 0,
+        "leben": 0,
+        "tempo": -2,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 8,
+        "gold_prozent": 6
+      },
+      "vorteil": "Duftet fein: 8 % mehr Ertrag und 6 % mehr Gold.",
+      "nachteil": "Baumelt beim Laufen: 2 Tempo weniger.",
+      "fundort": "dungeon",
+      "preis": {
+        "gold": 0
+      },
+      "grafik": "",
+      "beschreibung": "Kleiner Beutel mit getrockneten Kräutern."
     }
   ]
 }

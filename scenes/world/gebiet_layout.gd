@@ -285,17 +285,18 @@ const STATISCHE_DEKO: Dictionary = {
 	],
 }
 
-## Platzhalter-Texte für Stadt-Dienste und Aktionsorte.
+## Platzhalter-Texte für Stadt-Dienste und Aktionsorte (Runde 5: minimal, ein kurzer Satz).
+## Erklärungen stehen im Einstellungen-Panel unter Tutorials (data/tutorials.json).
 const DIALOG_TEXTE: Dictionary = {
-	"rathaus": "[PLATZHALTER] Rathaus: Hier siehst du später deine Statistiken. Gilden folgen in einem späteren Ausbau.",
-	"eierladen": "[PLATZHALTER] Eierladen: Hier gibt es später Starter-Eier, Zubehör, Verbesserungen und den Brutkasten-Service.",
-	"ausstatter": "[PLATZHALTER] Ausrüstungsladen: Hier stellst du später aus Materialien Ausrüstung her (materialbasiert).",
-	"kolosseum": "[PLATZHALTER] Kolosseum: Teamwahl und Kämpfe 1 gegen mehrere. Belohnung: Gold. Die Speer-Wachen lassen dich passieren.",
-	"holzfaellerlager": "[PLATZHALTER] Holzfällerlager: Arbeitsort für Holz. Tiere fällen hier später Stämme.",
-	"erzmine": "[PLATZHALTER] Erzmine: Arbeitsort für Erz. Tiere schürfen hier später Erz.",
-	"steinbruch": "[PLATZHALTER] Steinbruch: Arbeitsort für Stein. Tiere brechen hier später Steine.",
-	"runstein": "[PLATZHALTER] Start der Runs: Bis zu 5 Tiere, 4 Minuten Zeitlimit, Miniboss jeder 5. Gegner, Boss jeder 10. Gegner.",
-	"angelplatz": "[PLATZHALTER] Angelplatz am See: Hier angelst du später. Beim Angeln sind Eier möglich.",
+	"rathaus": "[PLATZHALTER] Rathaus: Statistiken folgen später.",
+	"eierladen": "[PLATZHALTER] Eierladen: Eier und Zubehör folgen später.",
+	"ausstatter": "[PLATZHALTER] Ausstatter: Ausrüstung folgt später.",
+	"kolosseum": "[PLATZHALTER] Kolosseum: Kämpfe folgen später.",
+	"holzfaellerlager": "[PLATZHALTER] Holzfällerlager: liefert Holz.",
+	"erzmine": "[PLATZHALTER] Erzmine: liefert Erz.",
+	"steinbruch": "[PLATZHALTER] Steinbruch: liefert Stein.",
+	"runstein": "[PLATZHALTER] Runstein: Runs starten am Schild ‚Run‘.",
+	"angelplatz": "[PLATZHALTER] Angelplatz am See: Angeln folgt später.",
 	"lagerfeuer": LAGERFEUER_TEXT,
 }
 
@@ -813,12 +814,22 @@ func _panels_anlegen() -> void:
 			(panel as Node).set("automatisch_speichern", automatisch_speichern)
 
 
-## True, wenn Guide-, Run-Setup-, Run- oder Sammel-Panel gerade offen ist.
+## True, wenn Guide-, Run-Setup-, Run-, Sammel- oder das Einstellungen-Panel (HUD) gerade offen ist.
 func panel_ist_offen() -> bool:
 	for panel: Variant in [_guide_panel, _run_setup_panel, _run_panel, _sammel_panel]:
 		if panel is Node and is_instance_valid(panel) and (panel as Node).has_method("ist_offen"):
 			if bool((panel as Node).call("ist_offen")):
 				return true
+	return _einstellungen_offen()
+
+
+## True, wenn das Einstellungen-Panel (HUD, Gruppe "einstellungen_panel") offen ist.
+func _einstellungen_offen() -> bool:
+	if not is_inside_tree():
+		return false
+	for knoten: Node in get_tree().get_nodes_in_group("einstellungen_panel"):
+		if knoten.has_method("ist_offen") and bool(knoten.call("ist_offen")):
+			return true
 	return false
 
 

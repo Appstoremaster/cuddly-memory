@@ -328,6 +328,17 @@ func _panel_pruefen() -> void:
 		return
 	_pruefe(bool(panel.call("ist_offen")), "Info-Panel ist nach tafel_oeffnen offen")
 	_pruefe(str(panel.call("angezeigtes_tier")) == "katze", "Info-Panel zeigt die Katze")
+	# Runde 5: vier Accessoire-Slots im Info-Panel (Kopf, Hals, Rücken, Pfote)
+	var slot_wahl: Variant = panel.get("_slot_wahl")
+	if typeof(slot_wahl) == TYPE_DICTIONARY:
+		for slot_name: String in ["kopf", "hals", "ruecken", "pfote"]:
+			_pruefe((slot_wahl as Dictionary).has(slot_name) and (slot_wahl as Dictionary)[slot_name] is OptionButton, "Info-Panel hat Slot-Auswahl '%s'" % slot_name)
+		_pruefe((slot_wahl as Dictionary).size() == 4, "Info-Panel hat genau vier Accessoire-Slots")
+	else:
+		_pruefe(false, "Info-Panel legt Slot-Auswahlen an")
+	var slot_info: Variant = panel.get("_slot_info")
+	if typeof(slot_info) == TYPE_DICTIONARY:
+		_pruefe((slot_info as Dictionary).has("hals"), "Info-Panel hat Info-Spalte fuer den Hals-Slot")
 	var wurzel: Variant = panel.get("_wurzel")
 	if typeof(wurzel) == TYPE_OBJECT:
 		var kontrolle: Control = wurzel as Control
@@ -415,6 +426,21 @@ func _arbeit_pruefen() -> void:
 func _accessoires_pruefen() -> void:
 	var katze: Node2D = _verwaltung.call("tier_knoten", "katze")
 	_pruefe(katze != null and int(katze.call("accessoire_anzahl")) == 0, "Katze traegt weiterhin kein Default-Accessoire")
+	# Runde 5: vier Slots inkl. neuem Hals-Slot
+	var slots: Array = _gs.ACCESSOIRE_SLOTS
+	_pruefe(slots.size() == 4, "GameState hat genau vier Accessoire-Slots (ist %d)" % slots.size())
+	for slot_name: String in ["kopf", "hals", "ruecken", "pfote"]:
+		_pruefe(slots.has(slot_name), "Accessoire-Slot '%s' ist vorhanden" % slot_name)
+	var offsets: Dictionary = _tier_skript.ACCESSOIRE_OFFSET_ANTEIL
+	_pruefe(offsets.has("hals"), "Tier kennt eine Accessoire-Position fuer den Hals-Slot")
+	if offsets.has("hals") and offsets.has("kopf") and offsets.has("ruecken"):
+		var o_hals: Vector2 = offsets["hals"] as Vector2
+		var o_kopf: Vector2 = offsets["kopf"] as Vector2
+		var o_ruecken: Vector2 = offsets["ruecken"] as Vector2
+		_pruefe(absf(o_hals.x) < 0.01 and o_hals.y < o_ruecken.y and o_hals.y > o_kopf.y, "Hals-Position liegt zwischen Kopf und Ruecken (Debug: %s)" % str(o_hals))
+	_pruefe(str(TierDaten.SLOT_NAMEN.get("hals", "")) == "Hals", "Slot-Name fuer 'hals' ist 'Hals'")
+	var hals_id: String = _erstes_accessoire("hals")
+	_pruefe(hals_id != "", "Mindestens ein Hals-Accessoire in den Daten (data/accessoires.json)")
 	var kopf_id: String = _erstes_accessoire("kopf")
 	_pruefe(kopf_id != "", "Mindestens ein Kopf-Accessoire in den Daten")
 	if kopf_id != "" and katze != null:
@@ -439,6 +465,49 @@ func _accessoires_pruefen() -> void:
 				if acc_sprite.texture != null and ResourceLoader.exists(erwartet_png):
 					_pruefe(acc_sprite.texture.resource_path == erwartet_png, "Accessoire nutzt PNG %s (Debug: %s)" % [erwartet_png, acc_sprite.texture.resource_path])
 				_pruefe(acc_sprite.position.y < -60.0 and absf(acc_sprite.position.x) < 1.0, "Kopf-Accessoire sitzt oben am Tier (Debug: %s)" % str(acc_sprite.position))
+			# Runde 5: Hals-Accessoire zusaetzlich anlegen (Daten-Fallback auf Kopf-ID, falls Daten fehlen)
+			var hals_test_id: String = hals_id if hals_id != "" else kopf_id
+			_gs.accessoire_anlegen("katze", "hals", hals_test_id)
+			await process_frame
+			await process_frame
+			_pruefe(int(katze.call("accessoire_anzahl")) == 2, "Hals-Accessoire ist zusaetzlich am Tier befestigt (Anzahl 2)")
+			var hals_knoten: Array = []
+			for knoten: Variant in (katze.get("_accessoire_knoten") as Array):
+				if knoten is Sprite2D and str((knoten as Sprite2D).name).begins_with("Accessoire_hals_"):
+					hals_knoten.append(knoten)
+			_pruefe(hals_knoten.size() == 1, "Genau ein Accessoire-Knoten fuer den Hals-Slot")
+			var haltung_hals: Variant = katze.get("_haltung")
+			if hals_knoten.size() == 1:
+				var hals_sprite: Sprite2D = hals_knoten[0] as Sprite2D
+				_pruefe(hals_sprite.get_parent() == haltung_hals, "Hals-Accessoire haengt an der Tier-Haltung (wandert mit)")
+				_pruefe(hals_sprite.texture != null, "Hals-Accessoire hat eine Textur")
+				if hals_sprite.texture != null:
+					var hals_daten: Dictionary = TierDaten.listeneintrag(hals_test_id)
+					var hals_grafik: String = str(hals_daten.get("grafik", ""))
+					var hals_png: String = hals_grafik if (hals_grafik != "" and ResourceLoader.exists(hals_grafik)) else ACCESSOIRE_PLATZHALTER
+					_pruefe(hals_sprite.texture.resource_path == hals_png, "Hals-Accessoire nutzt PNG %s (Debug: %s)" % [hals_png, hals_sprite.texture.resource_path])
+				_pruefe(absf(hals_sprite.position.x) < 1.0 and hals_sprite.position.y < -20.0, "Hals-Accessoire sitzt am Hals (Debug: %s)" % str(hals_sprite.position))
+			# Alle vier Slots gleichzeitig belegt
+			var ruecken4: String = _erstes_accessoire("ruecken")
+			var pfote4: String = _erstes_accessoire("pfote")
+			if ruecken4 != "" and pfote4 != "":
+				_gs.accessoire_anlegen("katze", "hals", hals_test_id)
+				_gs.accessoire_anlegen("katze", "ruecken", ruecken4)
+				_gs.accessoire_anlegen("katze", "pfote", pfote4)
+				await process_frame
+				await process_frame
+				_pruefe(int(katze.call("accessoire_anzahl")) == 4, "Alle vier Slots gleichzeitig belegt (Anzahl 4)")
+				var alle_vier_sprites: bool = (katze.get("_accessoire_knoten") as Array).size() == 4
+				for knoten: Variant in (katze.get("_accessoire_knoten") as Array):
+					if not (knoten is Sprite2D):
+						alle_vier_sprites = false
+				_pruefe(alle_vier_sprites, "Alle vier Accessoire-Knoten sind Sprite2D")
+			_gs.accessoire_anlegen("katze", "hals", "")
+			_gs.accessoire_anlegen("katze", "ruecken", "")
+			_gs.accessoire_anlegen("katze", "pfote", "")
+			await process_frame
+			await process_frame
+			_pruefe(int(katze.call("accessoire_anzahl")) == 1, "Nach Entfernen bleibt nur das Kopf-Accessoire uebrig (Anzahl 1)")
 		# Abnehmen
 		_gs.accessoire_anlegen("katze", "kopf", "")
 		await process_frame
@@ -502,19 +571,23 @@ func _speichern_pruefen() -> void:
 	# Arbeit + Accessoire speichern, neu laden und im Hof anzeigen
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PFAD))
 	var kopf_id: String = _erstes_accessoire("kopf")
+	var hals_id: String = _erstes_accessoire("hals")
+	var hals_save_id: String = hals_id if hals_id != "" else kopf_id
 	_gs.accessoire_anlegen("katze", "kopf", kopf_id)
+	_gs.accessoire_anlegen("katze", "hals", hals_save_id)
 	_gs.tier_arbeit_setzen("ente", "hof")
 	_pruefe(bool(_sm.call("speichern", TEST_PFAD)), "Speichern in Testdatei klappt")
 	_gs.neues_spiel()
 	_pruefe(bool(_sm.call("laden", TEST_PFAD)), "Laden aus Testdatei klappt")
 	_pruefe(str(_gs.tier_holen("ente").get("beschaeftigung", "")) == "arbeit", "Arbeit der Ente bleibt nach Speichern/Laden erhalten")
 	_pruefe(str((_gs.tier_holen("katze").get("accessoires", {}) as Dictionary).get("kopf", "")) == kopf_id, "Kopf-Accessoire bleibt nach Speichern/Laden erhalten")
+	_pruefe(str((_gs.tier_holen("katze").get("accessoires", {}) as Dictionary).get("hals", "")) == hals_save_id, "Hals-Accessoire bleibt nach Speichern/Laden erhalten")
 	await process_frame
 	await process_frame
 	var ente: Node2D = _verwaltung.call("tier_knoten", "ente")
 	_pruefe(ente != null and bool(ente.get("arbeit_aktiv")), "Geladene Ente erscheint im Hof als arbeitend")
 	var katze: Node2D = _verwaltung.call("tier_knoten", "katze")
-	_pruefe(katze != null and int(katze.call("accessoire_anzahl")) == 1, "Geladenes Accessoire erscheint als Sprite an der Katze")
+	_pruefe(katze != null and int(katze.call("accessoire_anzahl")) == 2, "Geladene Accessoires (Kopf, Hals) erscheinen als Sprites an der Katze")
 	# Kein Sprite-Ersatz durch alte Rigs
 	if katze != null:
 		_pruefe_nur_sprites(katze, "katze (geladen)")

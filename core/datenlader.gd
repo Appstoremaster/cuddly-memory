@@ -17,6 +17,7 @@ const DATEIEN: Array[String] = [
 	"rezepte",
 	"kurven",
 	"runs",
+	"tutorials",
 ]
 
 

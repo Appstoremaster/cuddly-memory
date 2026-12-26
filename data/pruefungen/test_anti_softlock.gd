@@ -8,6 +8,8 @@ extends RefCounted
 ##    Tor-Sperre (Stadt-Nordtor zum Kolosseum bis Waldsee-Besuch), kein Brunnen im Waldsee, PNG-Platzhalter
 ## 5. Runs und Sammelplätze (data/runs.json): 4 Minuten (240 s), max. 5 Tiere, 3 Run-Gebiete, 3 Sammel-Spots
 ## 6. Gegenprobe: absichtlich kaputte Daten werden erkannt
+## 7. Tutorials (Runde 5, data/tutorials.json): 9 Gebiete, Mechaniken inkl. gebündelter Sammel-Übersicht,
+##    vier Accessoire-Slots (kopf, hals, ruecken, pfote)
 ## Läuft über tests/run_tests.gd; der Runner setzt "pruefer".
 
 var pruefer
@@ -17,7 +19,7 @@ const SELTENHEITEN: Array[String] = ["starter", "gewoehnlich", "selten", "episch
 const GEBIET_ORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "westland", "kreuzung", "nordpfad", "sackgasse", "waldlichtung", "ueberall"]
 const KAMPF_STILE: Array[String] = ["flink", "tank", "staerke", "zauber", "unterstuetzung"]
 const EFFEKT_TYPEN: Array[String] = ["ertrag_prozent", "tempo_prozent", "angriff_prozent", "leben_prozent", "fund_garantie", "offline_prozent", "zuneigung_pro_aktion", "spezial_abklingzeit", "gold_prozent", "seltener_fund_prozent"]
-const SLOTS: Array[String] = ["kopf", "ruecken", "pfote"]
+const SLOTS: Array[String] = ["kopf", "hals", "ruecken", "pfote"]
 const ACCESSOIRE_SELTENHEITEN: Array[String] = ["gewoehnlich", "selten", "episch", "legendaer"]
 const FUNDORTE: Array[String] = ["dungeon", "eierladen", "ausstatter", "quest"]
 const WERT_NAMEN: Array[String] = ["angriff", "leben", "tempo", "verteidigung", "spezial_abklingzeit", "ertrag_prozent", "gold_prozent"]
@@ -57,6 +59,7 @@ func _daten() -> Dictionary:
 		"quellen": Datenlader.laden("quellen"),
 		"rezepte": Datenlader.laden("rezepte"),
 		"runs": Datenlader.laden("runs"),
+		"tutorials": Datenlader.laden("tutorials"),
 	}
 
 
@@ -306,7 +309,8 @@ func test_01_datendateien_vollstaendig() -> void:
 	pruefer.pruefe_wahr(tiere.size() >= 12 and tiere.size() <= 20, "Tierliste hat 12–20 Arten (ist: %d)" % tiere.size())
 	pruefer.pruefe_gleich(tiere.size(), 16, "Tierliste hat 16 Arten")
 	pruefer.pruefe_wahr(not _datei(daten, "runs").is_empty(), "runs.json ist vorhanden und gültig")
-	pruefer.pruefe_wahr(_liste(daten, "accessoires", "accessoires").size() >= 12, "mindestens 12 Accessoires")
+	pruefer.pruefe_wahr(not _datei(daten, "tutorials").is_empty(), "tutorials.json ist vorhanden und gültig")
+	pruefer.pruefe_wahr(_liste(daten, "accessoires", "accessoires").size() >= 18, "mindestens 18 Accessoires (19 mit Hals-Slot)")
 	pruefer.pruefe_gleich(_liste(daten, "gebiete", "gebiete").size(), 9, "neun Gebiete")
 	pruefer.pruefe_wahr(_liste(daten, "rezepte", "rezepte").size() >= 6, "mindestens 6 Rezepte")
 
@@ -479,7 +483,8 @@ func test_09_accessoires_vor_nachteil() -> void:
 	var liste: Array = _liste(daten, "accessoires", "accessoires")
 	var ids: Dictionary = {}
 	var slots_abgedeckt: Dictionary = {}
-	pruefer.pruefe_wahr(liste.size() >= 12, "mindestens 12 Accessoires (ist: %d)" % liste.size())
+	pruefer.pruefe_wahr(liste.size() >= 18, "mindestens 18 Accessoires (ist: %d)" % liste.size())
+	pruefer.pruefe_gleich(SLOTS.size(), 4, "vier Accessoire-Slots (kopf, hals, ruecken, pfote)")
 	for a_v: Variant in liste:
 		if typeof(a_v) != TYPE_DICTIONARY:
 			pruefer.pruefe_wahr(false, "Accessoire-Eintrag ist ein Objekt")
@@ -1181,3 +1186,101 @@ func test_15_runs_und_sammelplaetze() -> void:
 			pruefer.pruefe_wahr(is_equal_approx(float(eintrag.get("ertrag_pro_tier_minute", 0.0)), float(erwartete_raten[spot][1])), "Sammelplatz '%s' hat die Rate %s pro Tier und Minute" % [spot, str(erwartete_raten[spot][1])])
 	else:
 		pruefer.pruefe_wahr(false, "runs.sammelplaetze ist ein Objekt")
+
+
+func test_16_tutorials() -> void:
+	var daten: Dictionary = _daten()
+	var quelle: Dictionary = _datei(daten, "tutorials")
+	pruefer.pruefe_wahr(not quelle.is_empty(), "tutorials.json ist vorhanden und gültig")
+	var liste: Array = _liste(daten, "tutorials", "tutorials")
+	pruefer.pruefe_wahr(liste.size() >= 15, "mindestens 15 Tutorials (ist: %d)" % liste.size())
+	var ids: Dictionary = {}
+	var gebiet_tutorials: Dictionary = {}
+	var mechanik_tutorials: Dictionary = {}
+	for t_v: Variant in liste:
+		if typeof(t_v) != TYPE_DICTIONARY:
+			pruefer.pruefe_wahr(false, "Tutorial-Eintrag ist ein Objekt")
+			continue
+		var t: Dictionary = t_v
+		var id: String = str(t.get("id", ""))
+		pruefer.pruefe_wahr(id != "" and not ids.has(id), "Tutorial-ID '%s' ist eindeutig und nicht leer" % id)
+		ids[id] = true
+		var gruppe: String = str(t.get("gruppe", ""))
+		pruefer.pruefe_wahr(gruppe == "gebiet" or gruppe == "mechanik", "Tutorial '%s' hat gültige Gruppe (ist: '%s')" % [id, gruppe])
+		var titel: String = str(t.get("titel", "")).strip_edges()
+		pruefer.pruefe_wahr(titel != "" and titel.length() <= 40, "Tutorial '%s' hat einen kurzen Titel (ist: '%s')" % [id, titel])
+		var text: String = str(t.get("text", "")).strip_edges()
+		pruefer.pruefe_wahr(text != "" and text.length() <= 160, "Tutorial '%s': Text 1–160 Zeichen (ist %d)" % [id, text.length()])
+		var schritte_wert: Variant = t.get("schritte")
+		if typeof(schritte_wert) != TYPE_ARRAY:
+			pruefer.pruefe_wahr(false, "Tutorial '%s' hat schritte als Liste" % id)
+			continue
+		var schritte: Array = schritte_wert
+		pruefer.pruefe_wahr(schritte.size() >= 2 and schritte.size() <= 4, "Tutorial '%s' hat 2–4 Schritte (ist %d)" % [id, schritte.size()])
+		for s_v: Variant in schritte:
+			var schritt: String = str(s_v).strip_edges()
+			pruefer.pruefe_wahr(schritt != "" and schritt.length() <= 100, "Tutorial '%s': Schritt nicht leer und höchstens 100 Zeichen (ist %d)" % [id, schritt.length()])
+		if gruppe == "gebiet":
+			gebiet_tutorials[id] = t
+		elif gruppe == "mechanik":
+			mechanik_tutorials[id] = t
+	# Alle 9 Gebiete haben einen eigenen Eintrag mit dem Gebietsnamen als Titel.
+	var gebiete: Array = _liste(daten, "gebiete", "gebiete")
+	pruefer.pruefe_gleich(gebiet_tutorials.size(), 9, "genau 9 Gebiets-Tutorials")
+	for gebiet_v: Variant in gebiete:
+		if typeof(gebiet_v) != TYPE_DICTIONARY:
+			continue
+		var gebiet: Dictionary = gebiet_v
+		var gebiet_id: String = str(gebiet.get("id", ""))
+		var tid: String = "gebiet_" + gebiet_id
+		pruefer.pruefe_wahr(gebiet_tutorials.has(tid), "Gebiets-Tutorial '%s' existiert" % tid)
+		if gebiet_tutorials.has(tid):
+			pruefer.pruefe_gleich(str((gebiet_tutorials[tid] as Dictionary).get("titel", "")), str(gebiet.get("name", "")), "Tutorial '%s' trägt den Gebietsnamen" % tid)
+	# Mechanik-Einträge inklusive gebündelter Sammel-Übersicht.
+	for mechanik: String in ["mechanik_tiere", "mechanik_arbeit", "mechanik_accessoires", "mechanik_wege", "mechanik_runs", "mechanik_sammeln"]:
+		pruefer.pruefe_wahr(mechanik_tutorials.has(mechanik), "Mechanik-Tutorial '%s' existiert" % mechanik)
+	if mechanik_tutorials.has("mechanik_accessoires"):
+		var acc_tut: Dictionary = mechanik_tutorials["mechanik_accessoires"]
+		var acc_text: String = str(acc_tut.get("text", "")) + " " + " ".join(PackedStringArray(acc_tut.get("schritte", []) as Array))
+		for slot_name: String in ["Kopf", "Hals", "Rücken", "Pfote"]:
+			pruefer.pruefe_wahr(acc_text.contains(slot_name), "Accessoire-Tutorial nennt den Slot '%s'" % slot_name)
+	if mechanik_tutorials.has("mechanik_sammeln"):
+		var sammeln: Dictionary = mechanik_tutorials["mechanik_sammeln"]
+		var runs: Dictionary = _datei(daten, "runs")
+		var sammel_wert: Variant = runs.get("sammelplaetze")
+		var spot_wert: Variant = sammeln.get("spots")
+		var text_alles: String = str(sammeln.get("text", ""))
+		var schritte_sammeln: Variant = sammeln.get("schritte", [])
+		if typeof(schritte_sammeln) == TYPE_ARRAY:
+			for s_v: Variant in schritte_sammeln:
+				text_alles += "\n" + str(s_v)
+		if typeof(spot_wert) == TYPE_ARRAY and typeof(sammel_wert) == TYPE_DICTIONARY:
+			var spots: Array = spot_wert
+			var sammel: Dictionary = sammel_wert
+			pruefer.pruefe_gleich(spots.size(), 3, "Sammel-Tutorial bündelt genau die drei Sammel-Spots")
+			pruefer.pruefe_gleich(sammel.size(), 3, "runs.json hat genau 3 Sammelplätze")
+			var items_index: Dictionary = _index(_liste(daten, "items", "items"))
+			for spot: String in ["holzfaellerlager", "erzmine", "steinbruch"]:
+				pruefer.pruefe_wahr(spots.has(spot), "Sammel-Tutorial führt Spot '%s' in spots" % spot)
+				pruefer.pruefe_wahr(sammel.has(spot), "Spot '%s' ist in runs.json konfiguriert" % spot)
+				if not sammel.has(spot) or typeof(sammel[spot]) != TYPE_DICTIONARY:
+					continue
+				var info: Dictionary = sammel[spot]
+				var spot_name: String = str(info.get("name", ""))
+				var rate: float = float(info.get("ertrag_pro_tier_minute", 0.0))
+				var rate_komma: String = ("%.1f" % rate).replace(".", ",")
+				var rate_punkt: String = "%.1f" % rate
+				pruefer.pruefe_wahr(spot_name != "" and text_alles.contains(spot_name), "Sammel-Tutorial nennt den Spot '%s'" % spot_name)
+				pruefer.pruefe_wahr(text_alles.contains(rate_komma) or text_alles.contains(rate_punkt), "Sammel-Tutorial nennt die Rate %s für '%s'" % [rate_komma, spot])
+				var ressource: String = str(info.get("ressource", ""))
+				if items_index.has(ressource) and typeof(items_index[ressource]) == TYPE_DICTIONARY:
+					var res_name: String = str((items_index[ressource] as Dictionary).get("name", ""))
+					pruefer.pruefe_wahr(res_name != "" and text_alles.contains(res_name), "Sammel-Tutorial nennt die Ressource '%s'" % res_name)
+			pruefer.pruefe_wahr(text_alles.contains("2") and text_alles.to_lower().contains("tier"), "Sammel-Tutorial nennt die Tier-Grenze (höchstens 2 Tiere je Spot)")
+		else:
+			pruefer.pruefe_wahr(false, "Sammel-Tutorial hat spots als Liste und runs.json sammelplaetze als Objekt")
+	# Keine erfundenen Gebiets-IDs in den Texten (jedes gebiet-Tutorial hat ein echtes Gebiet).
+	var gebiet_index: Dictionary = _index(gebiete)
+	for tid: Variant in gebiet_tutorials.keys():
+		var gid: String = str(tid).trim_prefix("gebiet_")
+		pruefer.pruefe_wahr(gebiet_index.has(gid), "Gebiets-Tutorial '%s' verweist auf ein echtes Gebiet" % str(tid))

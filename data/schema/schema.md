@@ -123,7 +123,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 - `produkt`: Objekt oder `null`. `braucht_zuneigung` = Mindestwert (0 = egal).
 - `kampf.stil`: `flink` | `tank` | `staerke` | `zauber` | `unterstuetzung`
 - `passive`: genau 3 Einträge mit `stufe` 3, 6, 10. `effekt.typ`: `ertrag_prozent` | `tempo_prozent` | `angriff_prozent` | `leben_prozent` | `fund_garantie` | `offline_prozent` | `zuneigung_pro_aktion` | `spezial_abklingzeit` | `gold_prozent` | `seltener_fund_prozent`
-- `sockets`: Teilmenge von `kopf`, `ruecken`, `pfote` (logische Accessoire-Slots, keine Skelett-Bones mehr).
+- `sockets`: Teilmenge von `kopf`, `hals`, `ruecken`, `pfote` (logische Accessoire-Slots, keine Skelett-Bones mehr).
 - `rig`: leer. Die Tiergrafik kommt als `Sprite2D` aus `res://assets/art/tiere/<id>.png` (sonst `tier_platzhalter.png`).
 - `groesse_px`: Größe des Tier-Sprites in Weltpixeln.
 
@@ -163,7 +163,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 }
 ```
 
-- `slot`: `kopf` | `ruecken` | `pfote` (genau 4 Plätze im Spiel: Kopf, Rücken, Pfote links, Pfote rechts; in Daten genügt `pfote`).
+- `slot`: `kopf` | `hals` | `ruecken` | `pfote` (vier Accessoire-Slots im Spiel: Kopf, Hals, Rücken, Pfote; Runde 5, vorher drei Slots).
 - `slot_ausweich`: gleicher Wertebereich oder `""`. Agent 4 nutzt ihn, wenn der Haupt-Slot am Tier fehlt.
 - Stat-Namen in `werte`: `angriff`, `leben`, `tempo`, `verteidigung`, `spezial_abklingzeit`, `ertrag_prozent`, `gold_prozent`. Negative Werte = Nachteil.
 - `vorteil` und `nachteil`: Pflicht, je ein Satz. Mindestens ein Wert im `werte`-Objekt muss positiv und mindestens einer negativ sein (Vor- und Nachteile).
@@ -340,7 +340,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
       "id": "katze", "name": "", "level": 1, "zuneigung": 0,
       "zustand": "laufen", "beschaeftigung": "frei", "arbeitsort": "",
       "gebiet": "hof", "position": [900.0, 1420.0], "quelle": "start",
-      "accessoires": {"kopf": "", "ruecken": "", "pfote": ""}
+      "accessoires": {"kopf": "", "hals": "", "ruecken": "", "pfote": ""}
     }
   },
   "gebaeude": [{"instanz_id": "farmhaus_1", "typ": "farmhaus", "gebiet": "hof", "position": [700.0, 1100.0]}],
@@ -373,7 +373,7 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
   - `position`: `[x, y]` = **Mittelpunkt** der 96×96-Kachel in Weltpixeln, auf dem Raster x 288..2784, y 808..1576.
   - `rotation`: `0..3` = 90-Grad-Schritte im Uhrzeigersinn. PNG-Orientierung bei 0: `gerade` = oben+unten,
     `kurve` = oben+rechts, `kreuzung` = alle vier, `ende` = oben (Abschluss unten).
-- `accessoires`: nur Slot → Accessoire-ID (keine Grafik-Pfade). Es gibt keine Standard-Accessoires.
+- `accessoires`: nur Slot → Accessoire-ID (keine Grafik-Pfade), vier Slots `kopf`, `hals`, `ruecken`, `pfote`. Es gibt keine Standard-Accessoires. Alte Spielstände mit drei Slots bekommen `hals: ""` automatisch (Migration in `_standardwerte_nachtragen`).
 - Methoden in `GameState`: `wege_liste(gebiet)`, `weg_holen(id)`, `weg_hinzufuegen(typ, gebiet, position, rotation)`,
   `weg_verschieben(id, position, rotation)`, `weg_entfernen(id)`, `weg_position(id)`, `weg_rotation(id)`.
   Werkzeug-Zustand (nicht gespeichert): `GameState.weg_werkzeug`, `GameState.weg_werkzeug_setzen(...)`.
@@ -384,4 +384,23 @@ Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/wel
 - Helfer: `Tests`-Objekt wird vom Runner unter dem Namen `pruefer` gesetzt, siehe `tests/test_basis.gd` (Agent 6).
 - Der Runner (`tests/run_tests.gd`) führt `res://tests/test_*.gd` und `res://data/pruefungen/test_*.gd` aus.
 - Geprüft werden zusätzlich: 9 Gebiete, beidseitige Ausgänge, Anker innerhalb `groesse_px`, gültige `art`,
-  `hinweis` bei leerem Ziel (nur Hof-Südweg), `sperre`/`hinweis_gesperrt` (Stadt-Nordtor gesperrt bis `waldsee_besucht`, Waldsee ohne Sperre erreichbar, Kolosseum ab Start nicht erreichbar), Kreuzung mit 4 echten Ausgängen (Hof, Waldlichtung, Ressourcenlager, Nordpfad), Nordpfad/Ressourcenlager/Waldlichtung enden bei der Kreuzung, kein Brunnen im Waldsee, PNG-Grafikpfade, keine Vektor-Rigs, Arbeitsorte der Betriebe im Ressourcenlager, `runs.json` (Dauer 240 s = 4 Minuten, max. 5 Tiere, 3 Run-Gebiete, 3 Sammelplätze mit Raten).
+  `hinweis` bei leerem Ziel (nur Hof-Südweg), `sperre`/`hinweis_gesperrt` (Stadt-Nordtor gesperrt bis `waldsee_besucht`, Waldsee ohne Sperre erreichbar, Kolosseum ab Start nicht erreichbar), Kreuzung mit 4 echten Ausgängen (Hof, Waldlichtung, Ressourcenlager, Nordpfad), Nordpfad/Ressourcenlager/Waldlichtung enden bei der Kreuzung, kein Brunnen im Waldsee, PNG-Grafikpfade, keine Vektor-Rigs, Arbeitsorte der Betriebe im Ressourcenlager, `runs.json` (Dauer 240 s = 4 Minuten, max. 5 Tiere, 3 Run-Gebiete, 3 Sammelplätze mit Raten); Runde 5 zusätzlich: `tutorials.json` (9 Gebiets-Einträge, Mechaniken inkl. Sammel-Übersicht mit Raten) und vier Accessoire-Slots (`kopf`, `hals`, `ruecken`, `pfote`).
+
+
+## 12. `tutorials.json` (neu Runde 5)
+
+```json
+{
+  "tutorials": [
+    {"id": "gebiet_hof", "gruppe": "gebiet", "titel": "Hof", "text": "Kurzer Satz.", "schritte": ["Schritt 1", "Schritt 2"]},
+    {"id": "mechanik_sammeln", "gruppe": "mechanik", "titel": "Ressourcen sammeln", "text": "Kurzer Satz.", "schritte": ["Holzfällerlager – Holz: 2,0 pro Tier/Minute", "Erzmine – Erz: 1,5 pro Tier/Minute", "Steinbruch – Stein: 2,0 pro Tier/Minute"], "spots": ["holzfaellerlager", "erzmine", "steinbruch"]}
+  ]
+}
+```
+
+- `id`: eindeutig; Gebiete `gebiet_<gebiets_id>` (alle 9), Mechaniken `mechanik_<name>`.
+- `gruppe`: `gebiet` | `mechanik` (Reiter im Einstellungen-Panel „Tutorials“).
+- `titel`: kurze Überschrift; `text`: 1–2 kurze Sätze (höchstens 160 Zeichen); `schritte`: 2–4 kurze Zeilen (je höchstens 100 Zeichen).
+- Optional `spots`: nur beim gebündelten Eintrag `mechanik_sammeln` (Holzfällerlager, Erzmine, Steinbruch); die Raten in `schritte` müssen zu `runs.json` (`sammelplaetze`) passen.
+- Angezeigt werden die Einträge im Einstellungen-Panel (`scenes/ui/einstellungen_panel.gd`), nicht in der Spielwelt; dort stehen nur kurze Namen und Hinweise.
+- `core/datenlader.gd` kennt `tutorials` in `DATEIEN`.

@@ -175,7 +175,7 @@ func _alle_pruefungen() -> void:
 	for alt: String in ["wildpfad", "lichtung", "bergwerk"]:
 		_pruefe(not ResourceLoader.exists("res://scenes/world/%s.tscn" % alt), "Alte Szene entfernt: " + alt)
 	_pruefe(ResourceLoader.exists("res://scenes/ui/hud.tscn"), "HUD-Szene existiert: scenes/ui/hud.tscn")
-	for panel_datei: String in ["guide_panel.gd", "run_setup_panel.gd", "run_panel.gd", "sammel_panel.gd"]:
+	for panel_datei: String in ["guide_panel.gd", "run_setup_panel.gd", "run_panel.gd", "sammel_panel.gd", "einstellungen_panel.gd"]:
 		_pruefe(ResourceLoader.exists("res://scenes/ui/%s" % panel_datei), "Panel-Skript existiert: scenes/ui/" + panel_datei)
 	_pruefe(_skripte_ohne_zeichenfunktion("res://scenes/world").is_empty(), "Kein func _draw( in scenes/world: %s" % str(_skripte_ohne_zeichenfunktion("res://scenes/world")))
 	_pruefe(_skripte_ohne_zeichenfunktion("res://scenes/ui").is_empty(), "Kein func _draw( in scenes/ui: %s" % str(_skripte_ohne_zeichenfunktion("res://scenes/ui")))
@@ -783,6 +783,134 @@ func _alle_pruefungen() -> void:
 			var label_m: Variant = sl.spot_labels().get("erzmine")
 			_pruefe(label_m is Label and (label_m as Label).text == "2/2 Tiere", "Label Erzmine zeigt '2/2 Tiere' (ist '%s')" % ((label_m as Label).text if label_m is Label else "keins"))
 		await _layout_freigeben(sl)
+
+	# --- 9. Einstellungen-Panel mit Tutorials (Runde 5) ---
+	gs.neues_spiel()
+	var hud2: Control = _hud_laden()
+	if hud2 != null:
+		await process_frame
+		var ek: Button = hud2.call("einstellungen_knopf") as Button
+		_pruefe(ek != null, "HUD hat den Knopf 'Einstellungen'")
+		_pruefe(ek != null and ek.visible, "Einstellungen-Knopf ist sichtbar")
+		_pruefe(ek != null and ek.text == "Einstellungen", "Einstellungen-Knopf heißt 'Einstellungen'")
+		_pruefe(ek != null and is_equal_approx(ek.offset_left, -376.0) and is_equal_approx(ek.offset_right, -188.0), "Einstellungen-Knopf sitzt links neben 'Zum Hof'/'Wege' (offsets -376..-188)")
+		_pruefe(ek != null and is_equal_approx(ek.anchor_left, 1.0) and is_equal_approx(ek.anchor_right, 1.0), "Einstellungen-Knopf ist oben rechts verankert")
+		_pruefe(ek != null and (ek.offset_bottom - ek.offset_top) >= 48.0, "Einstellungen-Knopf ist mindestens 48 px hoch")
+		var ep: Node = hud2.call("einstellungen_panel")
+		_pruefe(ep != null, "HUD hat ein Einstellungen-Panel")
+		if ep != null and ek != null:
+			_pruefe(is_equal_approx(float(ep.get("layer")), 24.0), "Einstellungen-Panel liegt über den Welt-Panels (Layer 24)")
+			_pruefe(not bool(ep.call("ist_offen")), "Einstellungen-Panel ist anfangs geschlossen")
+			ek.pressed.emit()
+			_pruefe(bool(ep.call("ist_offen")), "Einstellungen-Knopf öffnet das Panel")
+			_pruefe(str(ep.call("titel_text")) == "Einstellungen", "Panel-Titel ist 'Einstellungen' (ist '%s')" % str(ep.call("titel_text")))
+			_pruefe(ep.call("tabs") == ["gebiet", "mechanik"], "Panel hat zwei Reiter (gebiet, mechanik)")
+			_pruefe(str(ep.call("tab_text", "gebiet")) == "Gebiete" and str(ep.call("tab_text", "mechanik")) == "Mechaniken", "Reiter-Beschriftungen sind 'Gebiete' und 'Mechaniken'")
+			_pruefe(str(ep.call("aktueller_tab")) == "gebiet", "Start-Reiter ist 'Gebiete'")
+			var abschnitt_label: Label = ep.find_child("AbschnittTutorials", true, false) as Label
+			_pruefe(abschnitt_label != null and abschnitt_label.text == "Tutorials", "Panel zeigt den Bereich 'Tutorials'")
+			var gslots: Array = ep.call("slots", "gebiet")
+			_pruefe(gslots.size() == 9, "Reiter Gebiete hat 9 Slots (ist %d)" % gslots.size())
+			for gid: String in ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "nordpfad", "sackgasse", "waldlichtung", "westland"]:
+				_pruefe(gslots.has("gebiet_" + gid), "Slot für Gebiet '%s' vorhanden (gebiet_%s)" % [gid, gid])
+			var mslots: Array = ep.call("slots", "mechanik")
+			_pruefe(mslots.size() >= 6, "Reiter Mechaniken hat mindestens 6 Slots (ist %d)" % mslots.size())
+			for msid: String in ["mechanik_tiere", "mechanik_arbeit", "mechanik_accessoires", "mechanik_wege", "mechanik_runs", "mechanik_sammeln"]:
+				_pruefe(mslots.has(msid), "Mechanik-Slot '%s' vorhanden" % msid)
+			_pruefe((ep.call("slots") as Array).size() == 9, "slots() ohne Gruppe liefert den aktiven Reiter")
+			_pruefe(int(ep.call("anzahl")) == 15, "Panel kennt 15 Tutorial-Einträge (9 Gebiete + 6 Mechaniken), ist %d" % int(ep.call("anzahl")))
+			_pruefe(str(ep.call("aktueller_slot")) == "gebiet_hof", "Standard-Slot ist gebiet_hof (ist '%s')" % str(ep.call("aktueller_slot")))
+			_pruefe(str(ep.call("inhalt_titel")) == "Hof", "Inhaltstitel beim Start ist 'Hof' (ist '%s')" % str(ep.call("inhalt_titel")))
+			_pruefe(str(ep.call("inhalt_text")).length() > 10, "Tutorial-Text beim Start ist nicht leer")
+			_pruefe(not (ep.call("inhalt_zeilen") as Array).is_empty(), "Tutorial-Schritte beim Start sind nicht leer")
+			# Jeder der 15 Slots ist einzeln wählbar und hat Titel, Text und Schritte.
+			var kaputt: Array = []
+			for sid: String in gslots + mslots:
+				if not bool(ep.call("slot_waehlen", sid)):
+					kaputt.append(sid + " (nicht wählbar)")
+					continue
+				if str(ep.call("inhalt_titel")) == "" or str(ep.call("inhalt_text")) == "" or (ep.call("inhalt_zeilen") as Array).is_empty():
+					kaputt.append(sid)
+				if str(ep.call("slot_titel", sid)) == "":
+					kaputt.append(sid + " (ohne Titel)")
+			_pruefe(kaputt.is_empty(), "Alle 15 Tutorial-Slots sind wählbar und gefüllt (Probleme: %s)" % str(kaputt))
+			# Gebündelte Sammel-Übersicht
+			_pruefe(bool(ep.call("slot_waehlen", "mechanik_sammeln")), "Slot 'Ressourcen sammeln' ist wählbar")
+			_pruefe(str(ep.call("aktueller_tab")) == "mechanik", "Slot-Wahl wechselt auf den Reiter Mechaniken")
+			_pruefe(str(ep.call("inhalt_titel")).to_lower().contains("sammeln") or str(ep.call("inhalt_titel")).contains("Ressourcen"), "Sammel-Slot zeigt einen passenden Titel (ist '%s')" % str(ep.call("inhalt_titel")))
+			var sammel_zeilen: String = "\n".join(ep.call("inhalt_zeilen"))
+			_pruefe(sammel_zeilen.contains("Holzfällerlager"), "Sammel-Übersicht nennt das Holzfällerlager")
+			_pruefe(sammel_zeilen.contains("Erzmine"), "Sammel-Übersicht nennt die Erzmine")
+			_pruefe(sammel_zeilen.contains("Steinbruch"), "Sammel-Übersicht nennt den Steinbruch")
+			_pruefe(sammel_zeilen.contains("2,0") and sammel_zeilen.contains("1,5"), "Sammel-Übersicht nennt die Raten 2,0 und 1,5")
+			_pruefe(sammel_zeilen.to_lower().contains("tier") and sammel_zeilen.to_lower().contains("minute"), "Sammel-Übersicht nennt die Rate pro Tier und Minute")
+			_pruefe(sammel_zeilen.contains("Holz") and sammel_zeilen.contains("Erz") and sammel_zeilen.contains("Stein"), "Sammel-Übersicht nennt Holz, Erz und Stein")
+			_pruefe(not bool(ep.call("slot_waehlen", "gibt_es_nicht")), "Unbekannter Slot liefert false")
+			_pruefe(str(ep.call("aktueller_slot")) == "mechanik_sammeln", "Unbekannter Slot ändert die Auswahl nicht")
+			_pruefe(not bool(ep.call("tab_wechseln", "unbekannt")), "Unbekannter Reiter liefert false")
+			_pruefe(bool(ep.call("tab_wechseln", "gebiet")), "Reiterwechsel zu Gebiete klappt")
+			_pruefe(str(ep.call("aktueller_tab")) == "gebiet", "Nach Reiterwechsel ist Gebiete aktiv")
+			_pruefe(str(ep.call("inhalt_titel")) != "" and (ep.call("inhalt_zeilen") as Array).size() > 0, "Nach Reiterwechsel ist ein Gebietstutorial geladen")
+			# Welt-Taps blockiert, solange das Einstellungen-Panel offen ist
+			var kr: Node2D = await _layout_laden("kreuzung")
+			if kr != null:
+				gs.gebiet_wechseln("kreuzung")
+				_pruefe(kr.panel_ist_offen(), "Kreuzung meldet panel_ist_offen, solange Einstellungen offen sind")
+				_maus_tippen(kr, Vector2(1830, 560))
+				_pruefe(gs.aktuelles_gebiet() == "kreuzung", "Bei offenem Einstellungen-Panel wechselt ein Tor-Tipp das Gebiet nicht")
+				_pruefe(not kr.dialog_ist_offen(), "Bei offenem Einstellungen-Panel öffnet kein Welt-Dialog")
+				ep.call("schliessen")
+				_pruefe(not bool(ep.call("ist_offen")), "Einstellungen-Panel schließt über schliessen()")
+				_pruefe(not kr.panel_ist_offen(), "Nach dem Schließen ist die Welt nicht mehr blockiert")
+				_maus_tippen(kr, Vector2(1830, 560))
+				_pruefe(gs.aktuelles_gebiet() == "waldlichtung", "Nach dem Schließen führt der Tor-Tipp wieder zum Ziel (ist: %s)" % gs.aktuelles_gebiet())
+				gs.gebiet_wechseln("hof")
+				await _layout_freigeben(kr)
+			# Entwickler-Argument --einstellungen=<slot>
+			hud2.call("_einstellungen_starten", "mechanik_sammeln")
+			_pruefe(bool(ep.call("ist_offen")) and str(ep.call("aktueller_slot")) == "mechanik_sammeln", "_einstellungen_starten öffnet das Panel direkt am Slot mechanik_sammeln")
+			hud2.call("_einstellungen_starten", "1")
+			_pruefe(bool(ep.call("ist_offen")) and str(ep.call("aktueller_slot")) == "gebiet_hof", "_einstellungen_starten mit '1' öffnet das Panel mit Standard-Slot")
+			ep.call("schliessen")
+			# Wege-Panel und Einstellungen schließen sich gegenseitig
+			var wk: Button = hud2.call("wege_knopf") as Button
+			wk.pressed.emit()
+			_pruefe(bool(hud2.call("wege_panel_offen")), "Wege-Panel ist offen (Kombi-Test)")
+			ek.pressed.emit()
+			_pruefe(bool(ep.call("ist_offen")) and not bool(hud2.call("wege_panel_offen")), "Einstellungen öffnen schließt das Wege-Panel")
+			wk.pressed.emit()
+			_pruefe(not bool(ep.call("ist_offen")) and bool(hud2.call("wege_panel_offen")), "Wege-Knopf schließt die Einstellungen und öffnet das Wege-Panel")
+			wk.pressed.emit()
+			_pruefe(not bool(hud2.call("wege_panel_offen")), "Wege-Panel wieder geschlossen")
+		root.remove_child(hud2)
+		hud2.free()
+		await process_frame
+
+	# --- 9b. Minimaler In-World-Text (Runde 5) ---
+	gs.neues_spiel()
+	for text_gebiet: String in ["stadt", "kolosseum", "waldsee", "sackgasse", "nordpfad", "waldlichtung"]:
+		var tl: Node2D = await _layout_laden(text_gebiet)
+		if tl == null:
+			continue
+		for geb: Dictionary in tl.gebaeude_liste_anzeige():
+			var d: String = str(geb.get("dialog", ""))
+			if d != "":
+				_pruefe(d.length() <= 80, "Kurzer Welt-Dialogtext in %s/%s (≤ 80 Zeichen, ist %d): '%s'" % [text_gebiet, str(geb.get("instanz_id", "")), d.length(), d])
+		for akt: Dictionary in tl.aktionen():
+			var at: String = str(akt.get("text", ""))
+			if at != "":
+				_pruefe(at.length() <= 80, "Kurzer Aktions-Text in %s (≤ 80 Zeichen, ist %d): '%s'" % [text_gebiet, at.length(), at])
+		if text_gebiet == "waldsee":
+			for akt2: Dictionary in tl.aktionen():
+				if str(akt2.get("titel", "")) == "Angelplatz":
+					_pruefe(str(akt2.get("text", "")).contains("Angelplatz am See"), "Angelplatz-Text nennt den See weiterhin ('%s')" % str(akt2.get("text", "")))
+		if text_gebiet == "stadt":
+			_maus_tippen(tl, Vector2(1600, 900))
+			_pruefe(tl.dialog_ist_offen() and tl.dialog_titel() == "Rathaus", "Rathaus-Dialog öffnet weiterhin")
+			if tl.dialog_ist_offen():
+				_pruefe(tl.dialog_text().length() <= 80, "Rathaus-Dialogtext ist kurz (ist '%s')" % tl.dialog_text())
+				tl.dialog_schliessen()
+		await _layout_freigeben(tl)
 
 
 # --- Hilfsfunktionen --------------------------------------------------------

@@ -7,8 +7,112 @@ mit Godot 4.8-stable; **kein** Android-Gerät und **kein** Emulator.
 Legende: **offen** = nicht vorhanden/nicht prüfbar · **teilweise** = nur ein Teil selbst geprüft ·
 **erledigt** = geprüft und in Ordnung (Einschränkungen stehen dabei).
 
-> **Hinweis (Runde 4, 26.12.2026):** Aktueller Stand ist **„Runde 4 – Östliche Route & Ressourcen-Endgebiet“** direkt unten.
-> Die Abschnitte zu Runde 3, Runde 2 und zur Vektor-Runde (Runde 1) sind historisch.
+> **Hinweis (Runde 5, 26.12.2026):** Aktueller Stand ist der **Morgen-Bericht „Runde 5 – Abschluss der Nacht-Queue & Final Gate“** direkt unten.
+> Die Abschnitte zu Runde 4, Runde 3, Runde 2 und zur Vektor-Runde (Runde 1) sind historisch.
+
+## Runde 5 – Abschluss der Nacht-Queue & Final Gate (26.12.2026) – Morgen-Bericht
+
+Kurzbericht von Agent 1 (Lead) nach Umsetzung durch die Agenten Daten (Agent 5), Tiere (Agent 4), Welt/UI (Agent 3),
+QA (Agent 6) und unabhängigem Read-only-Audit. Godot 4.8-stable, Windows, headless bzw. Screenshot-Läufe 1280×720;
+**kein** Android-Gerät, **kein** Emulator. Nichts ist als geprüft bezeichnet, was nicht ausgeführt oder angesehen wurde.
+
+### 1. Was steht
+
+| Bereich | Stand | Nachweis |
+| --- | --- | --- |
+| Grafik-Pipeline | **erledigt** | Kein Spielcode instanziiert `Polygon2D`/`Line2D`/`Skeleton2D`/`Bone2D` oder `_draw()`; Treffer nur in Kommentaren und Prüflisten. `assets/` enthält nur `art/` (kein `rigs/`, kein `vektor/`), keine `.tscn`/`.gd` unter `assets/`. Gebäude, Wege, Deko, Tiere, Accessoires laufen als `Sprite2D` mit PNG in `assets/art/` (0 fehlende Grafikpfade). |
+| Tier-Rigs & Start-Deko | **erledigt, mit Abweichung** | Keine `Skeleton2D`/`Bone2D` mehr (in Runde 2 auf Nutzerstopp entfernt); wegen der geltenden Grafik-Regel „keine Polygon2D“ nicht wieder eingebaut. Die Socket-Funktion lebt als PNG-Slot-Offset in `scripts/animals/tier.gd` (`kopf`, `hals`, `ruecken`, `pfote`). **Keine Default-Accessoires/Strohhüte:** neue Tiere starten mit vier leeren Slots (`core/game_state.gd`), `strohhut` ist nur optionaler Daten-Eintrag; Test `test_keine_default_accessoires_an_tieren` grün. |
+| Ausrüstung 4 Slots | **erledigt** | `GameState.ACCESSOIRE_SLOTS = ["kopf", "hals", "ruecken", "pfote"]`; 3 neue Hals-Teile (`halstuch`, `halsband`, `kraeuterbeutel`) → **19 Teile** (6 Kopf, 3 Hals, 6 Rücken, 4 Pfote). Info-Panel mit 4 Spalten (mind. 1100 px, 4 × 240 px). Migration: alter Spielstand mit 3 Slots bekommt `hals: ""`, alte Werte bleiben; Tiere ohne/kaputtes `accessoires` → 4 leere Slots. Save/Load-Roundtrip mit Hals-Teil geprüft. Schema, Topologie-Doku, Design-Doku und Anti-Softlock-Test nachgezogen. |
+| Tutorials in Einstellungen | **erledigt** | `data/tutorials.json`: **15 Einträge** – 9 Gebiete (`gebiet_<id>`, alle 9 Gebiete) und 6 Mechaniken (`mechanik_*`), inkl. gebündelter Sammel-Übersicht `mechanik_sammeln`: Holzfällerlager 2,0 / Erzmine 1,5 / Steinbruch 2,0 pro Tier und Minute, höchstens 2 Tiere je Spot, ein Ort je Tier (Werte stimmen mit `data/runs.json`). Anzeige nur im Einstellungen-Panel: HUD-Knopf „Einstellungen“ in allen 9 Gebieten, Reiter „Gebiete“ (9) und „Mechaniken“ (6), je ein Slot pro Eintrag, Inhalt scrollfrei lesbar, Schließen per Knopf/X/Escape/Zurück; die Welt blockiert Taps, solange das Panel offen ist. Aufruf für Tests: `--einstellungen=<slot_id>\|1`. |
+| Minimaler Welt-Text | **erledigt** | Alle Welt-Dialoge auf kurze Ein-Sätze gekürzt (max. 66 Zeichen, Ziel ≤ 80); lange Erklärungen stehen nur noch in den Einstellungen-Tutorials. Welt-Prüfung Block 9/9b prüft alle Dialoglängen und Knopfpositionen. |
+| Tests | **erledigt** | **11 Dateien · 100 Tests · 4768 Prüfungen · 0 Fehler · `TESTS_OK 100`** (vorher 10/94/4217). Neu `tests/test_abschluss.gd` (6 Tests / 538 Prüfungen: 4 Slots, Daten 19 Teile, 3→4-Slot-Migration, Datei-Migration + Save/Load-Roundtrip, Tutorial-Daten, Einstellungen-Panel ohne Szene); `test_game_state.gd` 4-Slot-Erwartung (+13 Prüfungen); `test_datenlader.gd` `tutorials` (+3); `test_anti_softlock.gd` `test_16_tutorials` (178 Prüfungen). |
+| Gegenprüfung | **erledigt – kein Blocker** | Unabhängiger Read-only-Audit-Agent (Vektor-/Rig-Prüfung, Pixelproben aller 8 Übergangspaare, Sichtprüfung aller 9 Gebiets-Screenshots + Einstellungen-Panel, 4 Slots/Migration/Tutorials/Welt-Text) und QA-Agent (Tests). Ein Sollte-Befund des Audits vom Lead behoben: `scripts/animals/tier_daten.gd` führte `"sackgasse": "Waldlager"` (im Info-Panel-Arbeitsort sichtbar) → jetzt `"Ressourcenlager"`, zusätzlich `"nordpfad": "Nordpfad"`. Danach alle Läufe erneut grün. |
+
+### 2. Final Gate – Gegenprüfung im Detail
+
+**Vektor-Kunstwerke:** Suche über `scenes/`, `scripts/`, `core/`, `tools/` nach `Polygon2D|Line2D|Skeleton2D|Bone2D|func _draw(|assets/rigs|assets/art/vektor`:
+nur Kommentare (z. B. `gebiet_layout.gd`, `tier.gd`, `tier_verwaltung.gd`, `welt_panel.gd`, `einstellungen_panel.gd`) und Prüflisten in
+`pruefung_platzierung.gd`/`pruefung_tiere.gd`. Keine Vektor-Ordner/-Dateien mehr unter `assets/`; alle 19 Accessoires nutzen den PNG-Slot.
+
+**Übergänge (Pixelproben aller 8 Paare, Wegfüllung `#e6d5b0`/Trittstein `#d4bd92`, F150-Weg `#d4bd92`):**
+
+| Paar | Seite A | Seite B | Befund |
+| --- | --- | --- | --- |
+| hof↔stadt (F150) | links 184 px, Mitte y 1159,5, `#d4bd92`; Anker y 1200 im Band | rechts 2×88 px + 8-px-Streifen = 184 px, Mitte 1459,5; Anker 1460 | Farbe/Breite gleich, ok |
+| hof↔kreuzung | rechts 148 px, Mitte 1079,5; Anker 1080 | links 186 px, Mitte 599,5; Anker 600 | Farbe/Anker gleich; Breiten 148 vs. 186 px (Hinweis) |
+| stadt↔kolosseum | oben Kappe y ≈ 42 (140 px), Anker [1460, 100] mittig | unten Sandfläche ab y ≈ 960, Anker [800, 960] | Tor verdeckt den Stoß; kosmetisch, seit R3 so akzeptiert |
+| stadt↔waldsee | unten 203 px, Mitte 871; Anker 880 | oben 157 px, Mitte 2151; Anker [2220, 80] im Band | Farbe gleich; Breite 203 vs. 157 px ≈ 22 % (Hinweis) |
+| stadt↔westland | links 148 px, Mitte 959,5; Anker 960 | rechts 148 px, Mitte 959,5; Anker 960 | exakt passend |
+| kreuzung↔nordpfad | oben 146 px, Mitte 899,5; Anker 900 | unten 160 px, Mitte 899,5; Anker 900 | Farbe/Anker gleich; 146 vs. 160 px ≈ 9 % |
+| kreuzung↔sackgasse | unten 146 px, Mitte 899,5; Anker 900 | Nordkante 172 px, Mitte 1818,5; Anker [1790, 70] im Band | Farbe gleich, genau ein Zugang; 146 vs. 172 px (Hinweis) |
+| kreuzung↔waldlichtung | rechts 186 px, Mitte 599,5; Anker 600 | links 148 px, Mitte 819,5; Anker 820 | Anker gleich; Weg dämmerungsgetönt `#b7a98a` (gewollt); 186 vs. 148 px ≈ 20 % (Hinweis) |
+
+Hof-Südweg: `ziel: ""`, Label „Südweg“, freier Platzhalterweg (einziger Ausgang ohne Ziel). Alle Anker/Seiten stimmen mit `data/gebiete.json` überein (9 Gebiete, 17 Ausgänge).
+
+**3/4-Perspektive & Licht (Sichtprüfung aller 9 Gebiets-Screenshots + 2 Einstellungen-Screenshots durch Lead und Audit):**
+Alle Texturen geladen, keine fehlenden Sprites, 3/4-Stil durchgängig (Dächer + Fronten, Fußpunkte, Schatten), HUD-Leiste und
+Knopf „Einstellungen“ in allen 9 Gebieten sichtbar; 8 Taggebiete warm, Waldlichtung in Dämmerung (halbe Sonne links am Horizont,
+großer Mond rechts oben, Sterne, Waldsilhouette, Lagerfeuer, Schilder „Guide“/„Run“). Einstellungen-Panel: Überschrift „Einstellungen“,
+Bereich „Tutorials“, beide Reiter, 15 Slots, Inhalt (Sammel-Übersicht mit 3 Spots + Raten) und „Schließen“ sauber lesbar.
+
+**Kosmetische Hinweise (nicht geändert):** Breitenabweichungen der Wege an 5 Übergängen (9–22 %, Anker deckungsgleich, Farbe gleich);
+HUD-Knopf „Einstellungen“ überdeckt in der Waldlichtung leicht das Mond-Glühen; feste Kameras schneiden in Kreuzung, Nordpfad und
+Ressourcenlager Randobjekte/Tor-Labels an (Labels bleiben lesbar, Kameras wie R4); `tier.gd`/`info_panel.gd` führen `nordpfad`
+nicht in `GEBIET_IDS`/`ARBEITSORTE` (dort gibt es keine Arbeitsspots; die 8er-Liste wird von Prüfungen erwartet);
+`deko/runstein.png` ist ungenutzt (bleibt reserviert); Info-Panel mit 4 Spalten ist headless (288/0) und rechnerisch geprüft,
+**nicht per Screenshot angesehen**.
+
+### 3. PNG-Dateien, die noch ersetzt werden müssen (alle 53 Platzhalter)
+
+Regel: gleicher Dateiname, gleiche Maße, danach `--headless --path . --import`. Manifest: `assets/art/PLATZHALTER.md`.
+Alle 19 Accessoires teilen sich derzeit `accessoires/platzhalter.png`. `assets/art/referenz_stil.png` ist nur Stil-Referenz und wird **nicht** ersetzt.
+
+| Ordner | Anzahl | Dateien (Maße in px) |
+| --- | --- | --- |
+| `accessoires/` | 1 | `platzhalter.png` 72×72 (für alle 19 Accessoires) |
+| `deko/` | 18 | `angelplatz.png` 140×80 · `baum.png` 230×240 · `blumenbeet.png` 120×64 · `bruecke.png` 260×200 · `brunnen.png` 140×140 · `busch.png` 110×60 · `heuballen.png` 108×66 · `kolosseum_fern.png` 320×190 · `lagerfeuer.png` 140×120 · `runstein.png` 160×140 · `schild_guide.png` 150×170 · `schild_run.png` 150×170 · `speerwache.png` 110×180 · `stein.png` 52×40 · `tanne.png` 200×260 · `tor.png` 160×120 · `wachen_gekreuzt.png` 240×190 · `zaun.png` 150×70 |
+| `fahrzeuge/` | 1 | `f150.png` 260×120 |
+| `gebaeude/` | 10 | `ausstatter.png` 340×300 · `eierladen.png` 300×340 · `erzmine.png` 360×260 · `farmhaus.png` 360×280 · `holzfaellerlager.png` 380×260 · `kolosseum.png` 760×480 · `lager.png` 200×160 · `rathaus.png` 520×420 · `stall.png` 330×290 · `steinbruch.png` 360×240 |
+| `hintergrund/` | 9 | `hof.png` 3200×2000 · `kolosseum.png` 1600×1000 · `kreuzung.png` 1920×1080 · `nordpfad.png` 1920×1080 · `sackgasse.png` 1920×1080 · `stadt.png` 3200×1800 · `waldlichtung.png` 1600×1000 · `waldsee.png` 2400×1400 · `westland.png` 1920×1080 |
+| `hof/` | 1 | `zaun_segment.png` 192×96 |
+| `tiere/` | 9 | `ente.png` 110×100 · `hinweis_arbeiten.png` 48×48 · `hinweis_fressen.png` 48×48 · `hinweis_schlafen.png` 48×48 · `hinweis_spielen.png` 48×48 · `katze.png` 140×120 · `schatten.png` 110×36 · `tier_platzhalter.png` 120×120 · `ziege.png` 150×130 |
+| `wege/` | 4 | `weg_ende.png` 96×96 · `weg_gerade.png` 96×96 · `weg_kreuzung.png` 96×96 · `weg_kurve.png` 96×96 |
+
+**Summe: 53 PNGs** (1 + 18 + 1 + 10 + 9 + 1 + 9 + 4), deckungsgleich mit `assets/art/PLATZHALTER.md` und dem Generator `tools/platzhalter_erzeugen.gd`.
+
+### 4. Offene Build-Schritte (Debug-APK)
+
+In Runde 5 nicht erneut gebaut; die Pfade wurden geprüft und fehlen alle drei weiterhin. Kein Gerät/Emulator vorhanden.
+
+| Baustein | Stand | Nötiger Schritt |
+| --- | --- | --- |
+| JDK 17 | **fehlt** (`C:/Users/peter/AppData/Roaming/Godot/java-sdk-17` nicht vorhanden) | Eclipse Temurin 17 (ZIP) dorthin entpacken, sodass `.../java-sdk-17/bin/java.exe` und `.../bin/keytool.exe` existieren |
+| Android-SDK | **fehlt** (`C:/Users/peter/AppData/Roaming/Godot/android-sdk` nicht vorhanden) | Commandline-Tools von Google installieren, dann `platform-tools` und Build-Tools (NDK nur für Gradle-Builds nötig, nicht für die einfache APK) |
+| Debug-Keystore | **fehlt** (`C:/Users/peter/AppData/Roaming/Godot/keystores/debug.keystore` nicht vorhanden) | Sobald `keytool` da ist: `keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore "C:/Users/peter/AppData/Roaming/Godot/keystores/debug.keystore" -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12` |
+| Export & Gerätetest | **offen** | Preset „Android Debug“ (`de.farmingfighters.prototype`, Landscape, `arm64-v8a`, APK): `--headless --path . --export-debug "Android Debug" build/farming-fighters.apk`; danach Start im Querformat/Vollbild, Touch und Zurück-Taste auf Gerät/Emulator prüfen. Details im Abschnitt „Build-Status Android“ unten. |
+
+### 5. Automatische Läufe (26.12.2026, Runde 5)
+
+| Lauf | Befehl | Ergebnis |
+| --- | --- | --- |
+| Import | `--headless --path . --import` | Exit 0 · 0 Fehler (erzeugte `.uid`/`.import` für neue Dateien inkl. Vorschau 17/18 mitgenommen) |
+| Start/Parse | `--headless --path . --quit` | Exit 0 · 0 Zeilen mit `ERROR`/`SCRIPT ERROR` |
+| Test-Runner | `--headless --path . --script res://tests/run_tests.gd` | Exit 0 · **11 Dateien · 100 Tests · 4768 Prüfungen · 0 Fehler · `TESTS_OK 100`** · 0 `SCRIPT ERROR`; einzige `ERROR`-Zeile ist die erwartete „Parse JSON failed“ aus `test_save_manager.gd` |
+| Welt/Gebiete | `--headless --path . --script res://scenes/world/pruefung_platzierung.gd` | Exit 0 · **`PRUEFUNG_PLATZIERUNG_OK 553`** (vorher 473) |
+| Tiere | `--headless --path . --script res://scripts/animals/pruefung_tiere.gd` | Exit 0 · **`PRUEFUNG_TIERE_OK 288`**, 0 Fehler (vorher 261) |
+| Runs/Sammeln | `--headless --path . --script res://scripts/runs/pruefung_runs.gd` | Exit 0 · **`PRUEFUNG_RUNS_OK 254`** |
+| Screenshots | `--resolution 1280x720 -- --gebiet=<id> --screenshot=build/r5_<id>.png --frames=70` für alle 9 Gebiete sowie `--gebiet=hof --einstellungen=mechanik_sammeln` und `--einstellungen=1` | 11 × `SCREENSHOT_OK`; alle angesehen; echter Spielstand vorher gesichert, danach per `cmp` identisch zurückkopiert |
+| Android-Export | – | nicht ausgeführt (Runde 5) · weiter offen (siehe Abschnitt 4) |
+
+Vorschau ergänzt: `docs/vorschau/17_einstellungen_sammeln.png` und `docs/vorschau/18_einstellungen_gebiete.png`.
+
+### 6. Nicht geprüft / Restrisiken
+
+- **Debug-APK und Gerät:** JDK 17, Android-SDK, Debug-Keystore fehlen; kein Android-Gerät/Emulator. Start im Querformat, Touch-Bedienung, Zurück-Taste auf Gerät und Klang sind nicht geprüft.
+- **Info-Panel (4 Spalten):** nur headless (288/0) und rechnerisch geprüft, nicht per Screenshot angesehen.
+- **Rigs:** `Skeleton2D`/`Bone2D` sind seit Runde 2 entfernt und wurden nicht wieder eingebaut (Grafik-Regel); „technisch erhalten“ ist über die PNG-Slot-Anordnung in `tier.gd` umgesetzt (Abweichung zum Wunschtext, siehe Abschnitt 1).
+- **Endgrafiken:** alle 53 PNGs in `assets/art/` sind Platzhalter und warten auf 1:1-Ersatz (Liste Abschnitt 3).
+- **Historische Doku:** `docs/abschluss.md`, `docs/plan.md` (ältere Zeilen), `docs/recherche/04_skelett_sockets.md`, `assets/CREDITS.md` nennen teils noch alte Rigs/Polygon2D – Historie, kein Spielcode.
 
 ## Runde 4 – Östliche Route & Ressourcen-Endgebiet (26.12.2026)
 

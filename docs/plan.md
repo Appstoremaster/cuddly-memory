@@ -175,3 +175,11 @@ bis der Nutzer den Stil freigibt. Agent 1 und 6 bauen in der Zeit das Code-Gerü
 - Runs: Test-Run als Auto-Battler. **Dauer 4 Minuten (240 s)** statt des früheren 3-Minuten-Scopes – Abweichung hier festgehalten und in Design-Doku sowie Tests aktualisiert; Rundentakt alle 3 s (80 Takte = 4:00), Runde = Gegner-Nummer (Miniboss jeder 5., Boss jeder 10. Gegner). Logik: `scripts/runs/run_autobattler.gd`, Konfiguration: `data/runs.json`.
 - Ressourcenlager (Süden der Kreuzung, Endgebiet ohne Weiterweg): Holzfällerlager (links), Erzmine (Mitte oben), Steinbruch (unten rechts); Tierauswahl je Sammel-Spot (max. 2 Tiere), Idle-Erträge laut `data/runs.json`.
 - Verbindliche Schnittstellen: `docs/schnittstellen_runs.md`; Topologie: `docs/welt_topologie.md` (Runde 4); Prüfung: `tests/REVIEW.md` Abschnitt „Runde 4“.
+
+
+## 11. Runde 5 – Abschluss & Final-Audit (26.12.2026)
+
+- **Sprite2D-/Rig-Pipeline:** Runde 2 hat Polygon2D/Line2D-Grafiken und Skelett-Rigs bereits entfernt; alle Gebäude, Wege, Deko, Tiere und Accessoires sind `Sprite2D` mit PNG-Platzhaltern in `assets/art/` (53 Platzhalter, 1:1 überschreibbar). Keine Default-Accessoires/Strohhüte. Rigs werden wegen der geltenden Grafik-Regel (keine Polygon2D) nicht wieder eingeführt; die Socket-Logik liegt in der PNG-Slot-Anordnung von `scripts/animals/tier.gd`.
+- **Ausrüstung:** vier Slots `kopf`, `hals`, `ruecken`, `pfote` (vorher drei) inkl. Save/Load-Migration alter Spielstände (`hals: ""`) und Tests; 3 neue Hals-Accessoires in `data/accessoires.json` (19 gesamt).
+- **Tutorials in den Einstellungen:** neues Panel „Einstellungen“ mit Bereich „Tutorials“ (Reiter Gebiete/Mechaniken, je ein Slot pro Gebiet/Mechanik, gebündelte Sammel-Übersicht Holzfällerlager/Erzmine/Steinbruch), Daten in `data/tutorials.json`; Welt-Dialoge nur noch kurze Sätze.
+- **Final Gate:** Vektor-Prüfung, Übergänge/3/4-Perspektive/Licht über alle 9 Gebiete, alle automatisierten Tests inkl. Save-Migration & 4 Slots; Morgen-Bericht mit PNG-Dateiliste und offenen Build-Schritten in `tests/REVIEW.md`.

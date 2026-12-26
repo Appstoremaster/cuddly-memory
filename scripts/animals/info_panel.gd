@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Info-Panel eines Tieres (Agent 4): Name, Level, Zuneigung, Rolle, Beschäftigung, Beschreibung,
-## Passive, Arbeitsort-Auswahl, Streicheln/Füttern und Accessoires über drei Plätze (Kopf, Rücken, Pfote).
+## Passive, Arbeitsort-Auswahl, Streicheln/Füttern und Accessoires über vier Plätze (Kopf, Hals, Rücken, Pfote).
 ## Schnittstelle: oeffnen(tier_id), schliessen(), bei_tier_geaendert(tier_id),
 ## Signale: interaktion(tier_id, text), geschlossen.
 ## Wird von res://scenes/animals/tier_verwaltung.tscn erzeugt und aus GameState + Daten gefüllt.
@@ -20,7 +20,7 @@ const FARBE_KNOPF: Color = Color("f3d9a6")
 const FARBE_KNOPF_HELL: Color = Color("f9e8c4")
 const FARBE_KNOPF_AKZENT: Color = Color("e29070")
 const FARBE_ABDUNKLUNG: Color = Color(0.16, 0.11, 0.07, 0.4)
-const SLOT_REIHENFOLGE: Array[String] = ["kopf", "ruecken", "pfote"]
+const SLOT_REIHENFOLGE: Array[String] = ["kopf", "hals", "ruecken", "pfote"]
 const ARBEITSORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "westland"]
 const FLEISSIGE_TEXTE: Array[String] = ["%s ist fleißig bei der Arbeit!", "%s werkelt fröhlich vor sich hin."]
 
@@ -132,7 +132,7 @@ func _bauen() -> void:
 	_wurzel.add_child(mitte)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "Tafel"
-	panel.custom_minimum_size = Vector2(900.0, 0.0)
+	panel.custom_minimum_size = Vector2(1100.0, 0.0)
 	panel.add_theme_stylebox_override("panel", _panel_stil())
 	mitte.add_child(panel)
 	var rand: MarginContainer = MarginContainer.new()
@@ -162,7 +162,7 @@ func _bauen() -> void:
 	# So bleibt die Tafel immer im Bild (auch bei längeren Texten) und der X-Knopf ist nie abgeschnitten.
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "InhaltScroll"
-	scroll.custom_minimum_size = Vector2(844.0, 584.0)
+	scroll.custom_minimum_size = Vector2(1044.0, 584.0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vbox.add_child(scroll)
 	var inhalt: VBoxContainer = VBoxContainer.new()
@@ -199,15 +199,15 @@ func _bauen() -> void:
 	# der Container die Höhe anfangs mit Breite 0 (Tafel würde meterhoch).
 	_beschreibung_label = _label("", 19, FARBE_TEXT)
 	_beschreibung_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_beschreibung_label.custom_minimum_size = Vector2(800.0, 0.0)
+	_beschreibung_label.custom_minimum_size = Vector2(1000.0, 0.0)
 	vbox.add_child(_beschreibung_label)
 	_arbeit_label = _label("", 18, FARBE_TEXT_WEICH)
 	_arbeit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_arbeit_label.custom_minimum_size = Vector2(800.0, 0.0)
+	_arbeit_label.custom_minimum_size = Vector2(1000.0, 0.0)
 	vbox.add_child(_arbeit_label)
 	_passive_label = _label("", 18, FARBE_TEXT_WEICH)
 	_passive_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_passive_label.custom_minimum_size = Vector2(800.0, 0.0)
+	_passive_label.custom_minimum_size = Vector2(1000.0, 0.0)
 	vbox.add_child(_passive_label)
 
 	# Arbeitsort + Zur Arbeit schicken / Zurück holen
@@ -242,11 +242,11 @@ func _bauen() -> void:
 	_fuettern_knopf.pressed.connect(_bei_fuettern)
 	aktion_zeile.add_child(_fuettern_knopf)
 
-	# Accessoires: drei Socket-Spalten (Kopf, Rücken, Pfote)
-	var acc_titel: Label = _label("Accessoires (Kopf, Rücken, Pfote)", 20, FARBE_TEXT)
+	# Accessoires: vier Socket-Spalten (Kopf, Hals, Rücken, Pfote)
+	var acc_titel: Label = _label("Accessoires (Kopf, Hals, Rücken, Pfote)", 20, FARBE_TEXT)
 	vbox.add_child(acc_titel)
 	var acc_zeile: HBoxContainer = HBoxContainer.new()
-	acc_zeile.add_theme_constant_override("separation", 14)
+	acc_zeile.add_theme_constant_override("separation", 12)
 	acc_zeile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.add_child(acc_zeile)
 	for slot: String in SLOT_REIHENFOLGE:
@@ -265,14 +265,14 @@ func _bauen() -> void:
 		_slot_wahl[slot] = wahl
 		var info: Label = _label("", 16, FARBE_TEXT_WEICH)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.custom_minimum_size = Vector2(250.0, 64.0)
+		info.custom_minimum_size = Vector2(240.0, 72.0)
 		spalte.add_child(info)
 		_slot_info[slot] = info
 
 	_meldung_label = _label("", 19, FARBE_AKZENT)
 	_meldung_label.name = "Meldung"
 	_meldung_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_meldung_label.custom_minimum_size = Vector2(800.0, 0.0)
+	_meldung_label.custom_minimum_size = Vector2(1000.0, 0.0)
 	vbox.add_child(_meldung_label)
 
 

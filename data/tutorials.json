@@ -1,0 +1,174 @@
+{
+  "tutorials": [
+    {
+      "id": "gebiet_hof",
+      "gruppe": "gebiet",
+      "titel": "Hof",
+      "text": "Zuhause im Zaun: Haus, Stall, Lager, Brunnen und Wege. Der F150 bringt dich in die Stadt, der Ostweg zur Kreuzung.",
+      "schritte": [
+        "Tiere antippen: Info-Panel mit Pflege, Arbeit und Accessoires.",
+        "HUD-Knopf „Wege“: Wegkacheln im Hof legen, drehen, ziehen, entfernen.",
+        "Zauntor Osten führt zur Kreuzung; der Südweg ist noch ein Platzhalter."
+      ]
+    },
+    {
+      "id": "gebiet_stadt",
+      "gruppe": "gebiet",
+      "titel": "Stadt",
+      "text": "Einkaufsstadt mit Rathaus, Ausstatter und Eierladen. Die F150 fährt rechts zurück zum Hof.",
+      "schritte": [
+        "Rathaus: Statistiken und Gilden folgen später.",
+        "Ausstatter und Eierladen: Läden folgen später.",
+        "Nordtor zum Kolosseum öffnet erst nach einem Besuch am Waldsee.",
+        "Westweg führt ins Unbenannte Land, Südwestweg zum Waldsee."
+      ]
+    },
+    {
+      "id": "gebiet_kolosseum",
+      "gruppe": "gebiet",
+      "titel": "Kolosseum",
+      "text": "Arena nördlich der Stadt. Der Kampfbetrieb folgt in einem späteren Ausbau.",
+      "schritte": [
+        "Erreichbar über das Nordtor der Stadt (nach Waldsee-Besuch).",
+        "Zwei Speer-Wachen stehen an der Arena.",
+        "Der Südweg führt zurück in die Stadt."
+      ]
+    },
+    {
+      "id": "gebiet_waldsee",
+      "gruppe": "gebiet",
+      "titel": "Waldsee",
+      "text": "Waldgebiet mit großem See, kleinem Teich und Fluss im Südwesten. Ein Brunnen steht hier nicht.",
+      "schritte": [
+        "Angelplatz am See: Angeln folgt später.",
+        "Zugang über den Südwestweg der Stadt.",
+        "Tiere laufen im Waldstreifen nördlich des Sees."
+      ]
+    },
+    {
+      "id": "gebiet_kreuzung",
+      "gruppe": "gebiet",
+      "titel": "Kreuzung",
+      "text": "Wald-Kreuzung mit kleinem Fluss und begehbarer Holzbrücke. Vier Wege führen in alle Richtungen.",
+      "schritte": [
+        "Westen: Hof. Osten: Waldlichtung. Süden: Ressourcenlager.",
+        "Norden: Nordpfad (Platzhalter).",
+        "Die Brücke ist begehbar und verbindet West- und Ostweg."
+      ]
+    },
+    {
+      "id": "gebiet_nordpfad",
+      "gruppe": "gebiet",
+      "titel": "Nordpfad",
+      "text": "Ruhiger Waldweg nördlich der Kreuzung. Das Schild zeigt auf eine spätere Erweiterung.",
+      "schritte": [
+        "Der Weg endet an einer kleinen Lichtung.",
+        "Der Südweg führt zurück zur Kreuzung."
+      ]
+    },
+    {
+      "id": "gebiet_sackgasse",
+      "gruppe": "gebiet",
+      "titel": "Ressourcenlager",
+      "text": "Endgebiet im Süden der Kreuzung: Der Weg führt von Nordosten nach Südwesten.",
+      "schritte": [
+        "Holzfällerlager (links), Erzmine (Mitte oben), Steinbruch (unten rechts).",
+        "Spot antippen: Bis zu 2 Tiere sammeln automatisch.",
+        "Der Ausgang oben rechts führt zurück zur Kreuzung."
+      ]
+    },
+    {
+      "id": "gebiet_waldlichtung",
+      "gruppe": "gebiet",
+      "titel": "Waldlichtung",
+      "text": "Lichtung in ewiger Dämmerung: Sonne am Horizont, großer Mond, Sterne. Hier starten Runs.",
+      "schritte": [
+        "Schild „Run“: Team (bis 5 Tiere) und Gebiet wählen, Run 4:00.",
+        "Schild „Guide“: Mechanik-Kurzüberblick und Fortschritt.",
+        "Lagerfeuer: kurzer Hinweis. Der Westweg führt zur Kreuzung."
+      ]
+    },
+    {
+      "id": "gebiet_westland",
+      "gruppe": "gebiet",
+      "titel": "Unbenanntes Land",
+      "text": "Freies Wiesenland westlich der Stadt, noch ohne eigene Aufgaben.",
+      "schritte": [
+        "Name und Ausbau sind noch offen.",
+        "Der Ostweg führt zurück in die Stadt."
+      ]
+    },
+    {
+      "id": "mechanik_tiere",
+      "gruppe": "mechanik",
+      "titel": "Tiere & Pflege",
+      "text": "Tiere laufen frei im Gebiet. Tippe ein Tier an, um sein Info-Panel zu öffnen.",
+      "schritte": [
+        "Streicheln erhöht die Zuneigung.",
+        "Füttern kostet 1 Futter und hebt die Zuneigung.",
+        "Zustände: laufen, fressen, schlafen, spielen, arbeiten."
+      ]
+    },
+    {
+      "id": "mechanik_arbeit",
+      "gruppe": "mechanik",
+      "titel": "Arbeit",
+      "text": "Im Info-Panel schickst du ein Tier zu einem Arbeitsort oder holst es zurück.",
+      "schritte": [
+        "Arbeitsort wählen und „Zur Arbeit schicken“.",
+        "Mit „Zurück holen“ endet die Arbeit.",
+        "Im Ressourcenlager sammeln Tiere an Sammel-Spots (siehe „Ressourcen sammeln“)."
+      ]
+    },
+    {
+      "id": "mechanik_accessoires",
+      "gruppe": "mechanik",
+      "titel": "Ausrüstung (4 Slots)",
+      "text": "Jedes Tier hat vier Accessoire-Slots: Kopf, Hals, Rücken und Pfote.",
+      "schritte": [
+        "Slot im Info-Panel wählen und ein Teil anlegen oder abnehmen.",
+        "Jedes Teil bringt Vorteil und Nachteil.",
+        "Tiere starten ohne Accessoire; die Tragegrafik ist ein Platzhalter."
+      ]
+    },
+    {
+      "id": "mechanik_wege",
+      "gruppe": "mechanik",
+      "titel": "Wege legen",
+      "text": "Nur im Hof: Mit dem HUD-Knopf „Wege“ legst du Deko-Wegkacheln.",
+      "schritte": [
+        "Typ wählen (Gerade, Kurve, Kreuzung, Ende) und in den Hof tippen.",
+        "Kachel ziehen verschiebt, „Drehen“ dreht um 90 Grad.",
+        "„Entfernen“ löscht Kacheln; „Fertig“ schließt das Werkzeug."
+      ]
+    },
+    {
+      "id": "mechanik_runs",
+      "gruppe": "mechanik",
+      "titel": "Runs (4:00)",
+      "text": "Runs startest du in der Waldlichtung am Schild „Run“.",
+      "schritte": [
+        "Bis zu 5 eigene Tiere wählen und ein Run-Gebiet aussuchen.",
+        "Der Auto-Battler läuft 4 Minuten; Miniboss jeder 5., Boss jeder 10. Gegner.",
+        "Beute und Punkte kommen in den Spielstand; „Aufgeben“ beendet früh."
+      ]
+    },
+    {
+      "id": "mechanik_sammeln",
+      "gruppe": "mechanik",
+      "titel": "Ressourcen sammeln",
+      "text": "Im Ressourcenlager sammeln Tiere automatisch, solange das Spiel läuft. Tippe einen Spot an.",
+      "schritte": [
+        "Holzfällerlager – Holz: 2,0 pro Tier/Minute",
+        "Erzmine – Erz: 1,5 pro Tier/Minute",
+        "Steinbruch – Stein: 2,0 pro Tier/Minute",
+        "Höchstens 2 Tiere je Spot, jedes Tier nur an einem Ort."
+      ],
+      "spots": [
+        "holzfaellerlager",
+        "erzmine",
+        "steinbruch"
+      ]
+    }
+  ]
+}

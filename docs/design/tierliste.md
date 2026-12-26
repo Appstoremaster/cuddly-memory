@@ -108,8 +108,13 @@ Alle Effekt-Typen stammen aus der Liste in `data/schema/schema.md`: `ertrag_proz
 
 ## Accessoires (Kurzüberblick)
 
-16 Teile in `data/accessoires.json`: 6 für den Kopf (u. a. Strohhut, Lederhelm, Krone), 6 für den Rücken
-(u. a. Reisebündel, Flügelumhang, Werkzeuggürtel) und 4 für die Pfote (u. a. Kletterstiefel, Glöckchen, Stahlkappe).
+19 Teile in `data/accessoires.json`: 6 für den Kopf (u. a. Strohhut, Lederhelm, Krone), 3 für den Hals
+(Halstuch, Glockenhalsband, Kräuterbeutel), 6 für den Rücken (u. a. Reisebündel, Flügelumhang, Werkzeuggürtel) und
+4 für die Pfote (u. a. Kletterstiefel, Glöckchen, Stahlkappe).
 Jedes Teil hat Vorteil **und** Nachteil (mindestens ein positiver und ein negativer Wert, je ein Satz Text).
-Drei Teile sind mit `slot_ausweich` auch am Zweitplatz nutzbar (Strohhut: Kopf → Rücken, Wollschal: Rücken → Kopf, Glöckchen: Pfote → Rücken).
+Vier Teile sind mit `slot_ausweich` auch am Zweitplatz nutzbar (Strohhut: Kopf → Rücken, Halstuch: Hals → Rücken,
+Wollschal: Rücken → Kopf, Glöckchen: Pfote → Rücken).
 Fundorte: Eierladen (Gewöhnlich/Episch), Ausstatter (Gewöhnlich/Selten), Dungeon (Selten/Episch), Quest (Krone).
+Die vier Slots im Spiel sind Kopf, Hals, Rücken und Pfote (Runde 5); alte Spielstände mit drei Slots ergänzt
+`GameState` beim Laden automatisch um den Hals-Slot. Spielerklärungen stehen im Einstellungen-Panel unter „Tutorials“
+(`data/tutorials.json`), nicht in der Spielwelt.

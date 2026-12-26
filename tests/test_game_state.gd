@@ -60,11 +60,23 @@ func test_gebaeude_verschieben_speichern_laden() -> void:
 
 func test_accessoire_je_slot() -> void:
 	GameState.neues_spiel()
+	pruefer.pruefe_gleich(GameState.ACCESSOIRE_SLOTS, ["kopf", "hals", "ruecken", "pfote"], "Runde 5: vier Slots in fester Reihenfolge")
+	var start_acc: Dictionary = GameState.tier_holen("katze").get("accessoires", {})
+	pruefer.pruefe_gleich(start_acc.size(), 4, "Startkatze hat vier Slots")
+	for slot: String in GameState.ACCESSOIRE_SLOTS:
+		pruefer.pruefe_gleich(str(start_acc.get(slot, "x")), "", "Start-Slot %s ist leer" % slot)
 	var accessoire_id: String = _erstes_accessoire()
 	for slot: String in GameState.ACCESSOIRE_SLOTS:
 		pruefer.pruefe_wahr(GameState.accessoire_anlegen("katze", slot, accessoire_id), "Accessoire in Slot %s setzen klappt" % slot)
 		var tiere: Dictionary = GameState.tier_holen("katze")
 		pruefer.pruefe_gleich(str(tiere["accessoires"].get(slot, "")), accessoire_id, "Slot %s enthält das Accessoire" % slot)
+	# Runde 5: Hals-Slot einzeln belegen und wieder leeren.
+	var hals_id: String = _accessoire_fuer_slot("hals")
+	if hals_id != "":
+		pruefer.pruefe_wahr(GameState.accessoire_anlegen("katze", "hals", hals_id), "Hals-Accessoire im Slot hals setzen klappt")
+		pruefer.pruefe_gleich(str(GameState.tier_holen("katze")["accessoires"].get("hals", "")), hals_id, "Slot hals enthält das Hals-Accessoire")
+	pruefer.pruefe_wahr(GameState.accessoire_anlegen("katze", "hals", ""), "Hals-Slot lässt sich wieder leeren")
+	pruefer.pruefe_gleich(str(GameState.tier_holen("katze")["accessoires"].get("hals", "x")), "", "Hals-Slot ist leer")
 	pruefer.pruefe_wahr(GameState.accessoire_anlegen("katze", "kopf", ""), "Slot lässt sich wieder leeren")
 	pruefer.pruefe_gleich(str(GameState.tier_holen("katze")["accessoires"]["kopf"]), "", "Kopf-Slot ist leer")
 	pruefer.pruefe_falsch(GameState.accessoire_anlegen("katze", "schwanz", accessoire_id), "unbekannter Slot liefert false")
@@ -154,6 +166,14 @@ func _erstes_accessoire() -> String:
 	if liste.is_empty():
 		return "strohhut"
 	return str(liste[0].get("id", "strohhut"))
+
+
+## Erstes Accessoire, dessen Haupt-Slot passt (z. B. "hals"); "" wenn keins gefunden.
+func _accessoire_fuer_slot(slot: String) -> String:
+	for eintrag_v: Variant in Datenlader.liste("accessoires", "accessoires"):
+		if typeof(eintrag_v) == TYPE_DICTIONARY and str((eintrag_v as Dictionary).get("slot", "")) == slot:
+			return str((eintrag_v as Dictionary).get("id", ""))
+	return ""
 
 
 func _fehler_text() -> String:

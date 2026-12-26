@@ -17,7 +17,8 @@ const RUN_MAX_TIERE: int = 5
 const FORTSCHRITT_STANDARD: Dictionary = {"waldsee_besucht": false}
 ## Platzierbare Wegkacheln (Hay-Day-Prinzip), Rotation in 90-Grad-Schritten (0..3).
 const WEG_TYPEN: Array[String] = ["gerade", "kurve", "kreuzung", "ende"]
-const ACCESSOIRE_SLOTS: Array[String] = ["kopf", "ruecken", "pfote"]
+## Runde 5: Ausruestung mit vier Slots (Kopf, Hals, Ruecken, Pfote).
+const ACCESSOIRE_SLOTS: Array[String] = ["kopf", "hals", "ruecken", "pfote"]
 const TIER_ZUSTAENDE: Array[String] = ["laufen", "fressen", "schlafen", "spielen", "arbeiten"]
 const START_TIER_STANDARD: String = "katze"
 ## Startpositionen (Fußpunkt) der Prototyp-Tiere im Hof, damit sie sich nicht überdecken.
@@ -146,7 +147,7 @@ func tier_hinzufuegen(tier_id: String, extra: Dictionary = {}) -> bool:
 		"gebiet": str(daten.get("gebiet", "hof")),
 		"position": (START_POSITIONEN.get(tier_id, STANDARD_POSITION) as Array).duplicate(),
 		"quelle": "",
-		"accessoires": {"kopf": "", "ruecken": "", "pfote": ""},
+		"accessoires": {"kopf": "", "hals": "", "ruecken": "", "pfote": ""},
 	}
 	for schluessel: Variant in extra.keys():
 		eintrag[schluessel] = extra[schluessel]
@@ -178,7 +179,7 @@ func tier_arbeit_setzen(tier_id: String, ort: String) -> bool:
 	return true
 
 
-## Legt ein Accessoire in einen Socket-Slot ("kopf", "ruecken", "pfote") oder leert ihn (id = "").
+## Legt ein Accessoire in einen Socket-Slot ("kopf", "hals", "ruecken", "pfote") oder leert ihn (id = "").
 ## Prüft die Accessoire-ID gegen res://data/accessoires.json, sofern die Datei Einträge hat.
 func accessoire_anlegen(tier_id: String, slot: String, accessoire_id: String) -> bool:
 	if not tier_besitzen(tier_id) or not ACCESSOIRE_SLOTS.has(slot):
@@ -587,6 +588,7 @@ func _standardwerte_nachtragen(ziel: Dictionary) -> void:
 		if typeof(tier) != TYPE_DICTIONARY:
 			ziel["tiere"].erase(tier_id)
 			continue
+		# Runde 5: alte Spielstaende mit drei Slots bekommen den vierten Slot "hals" automatisch dazu.
 		if typeof(tier.get("accessoires")) != TYPE_DICTIONARY:
 			tier["accessoires"] = {}
 		for slot: String in ACCESSOIRE_SLOTS:

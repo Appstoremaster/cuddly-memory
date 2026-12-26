@@ -4,14 +4,15 @@ extends RefCounted
 ## Fehlen Datendateien, liefern die Funktionen freundliche Standardwerte (kein Absturz).
 ## Grafik: austauschbare PNG-Platzhalter unter res://assets/art/tiere/ bzw. res://assets/art/accessoires/.
 
-const SLOT_NAMEN: Dictionary = {"kopf": "Kopf", "ruecken": "Rücken", "pfote": "Pfote"}
+const SLOT_NAMEN: Dictionary = {"kopf": "Kopf", "hals": "Hals", "ruecken": "Rücken", "pfote": "Pfote"}
 const GEBIET_NAMEN: Dictionary = {
 	"hof": "Hof",
 	"stadt": "Stadt",
 	"kolosseum": "Kolosseum",
 	"waldsee": "Waldsee",
 	"kreuzung": "Kreuzung",
-	"sackgasse": "Waldlager",
+	"nordpfad": "Nordpfad",
+	"sackgasse": "Ressourcenlager",
 	"waldlichtung": "Waldlichtung",
 	"westland": "Unbenanntes Land",
 }

@@ -5,7 +5,7 @@ extends Node2D
 ## - KEINE Polygon2D-/Vektor-Grafik und KEINE Skelett-Rigs. Tiere bleiben reine Tiere:
 ##   keine Default-Accessoires, keine eingebauten Huete.
 ## - Accessoires: Platzhalter-Sprite res://assets/art/accessoires/platzhalter.png an
-##   Slot-Positionen (Kopf, Ruecken, Pfote), nur wenn der Spielstand eines traegt.
+##   Slot-Positionen (Kopf, Hals, Ruecken, Pfote), nur wenn der Spielstand eines traegt.
 ## - Fluechtige Zustaende (Laufen, Stehen, Fressen, Schlafen, Spielen) leben nur in der Darstellung.
 ##   Arbeit kommt aus dem Spielstand (beschaeftigung == "arbeit", arbeitsort).
 ## - Ursprung (0,0) = Fusspunkt. Blickrichtung rechts, Spiegeln ueber scale.x der Haltung.
@@ -56,6 +56,7 @@ const HINWEIS_GROESSE: float = 36.0
 ## Anteil der Bildbreite/-hoehe fuer die Accessoire-Position (relativ zum Fusspunkt, y negativ = oben).
 const ACCESSOIRE_OFFSET_ANTEIL: Dictionary = {
 	"kopf": Vector2(0.0, -0.90),
+	"hals": Vector2(0.0, -0.66),
 	"ruecken": Vector2(0.0, -0.58),
 	"pfote": Vector2(0.0, -0.06),
 }

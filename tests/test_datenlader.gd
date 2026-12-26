@@ -26,6 +26,10 @@ func test_alle_bekannten_dateien_laden_ohne_absturz() -> void:
 	var runs: Dictionary = Datenlader.laden("runs")
 	pruefer.pruefe_gleich(int(runs.get("dauer_sekunden", 0)), 240, "data/runs.json: Run dauert 240 s (4 Minuten)")
 	pruefer.pruefe_gleich(int(runs.get("max_tiere", 0)), 5, "data/runs.json: Run mit höchstens 5 Tieren")
+	pruefer.pruefe_wahr(Datenlader.DATEIEN.has("tutorials"), "DATEIEN kennt tutorials (Runde 5)")
+	var tutorials: Array = Datenlader.liste("tutorials", "tutorials")
+	pruefer.pruefe_gleich(tutorials.size(), 15, "data/tutorials.json: 15 Tutorials (9 Gebiete, 6 Mechaniken)")
+	pruefer.pruefe_gleich(Datenlader.laden("tutorials").size(), 1, "data/tutorials.json ist geladen und hat ein Objekt mit tutorials")
 
 
 func test_kurven_fehlt_standard_cap_12_stunden() -> void:

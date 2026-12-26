@@ -84,7 +84,7 @@ Gilt zusammen mit [stil_leitfaden.md](stil_leitfaden.md) und [data/schema/schema
   farmhaus [700, 1100] · stall [2420, 1100] · lager [1520, 990] · brunnen [1880, 1360] · heuballen [1200, 1400] ·
   blumenbeet [980, 1260] · blumenbeet [2680, 1420] · baum [460, 900] · baum [2760, 880] · baum [1560, 860] ·
   busch [620, 1520] · stein [2120, 1500].
-- **Kein eingebrannter Start-Schmuck** an Tieren; keine Standard-Accessoires.
+- **Kein eingebrannter Start-Schmuck** an Tieren; keine Standard-Accessoires. **Vier Accessoire-Slots** (Runde 5): Kopf, Hals, Rücken, Pfote; Accessoires nur als PNG-Platzhalter (`assets/art/accessoires/platzhalter.png`).
 - **Platzierbare Wege:** 96-px-Raster im Bereich x 288..2912, y 808..1592 (innerhalb des Zauns). Genutzt wird
   das ganze Kachelraster x 288..2784, y 808..1576 (26 × 8 Kacheln à 96 px; Kachel-Mittelpunkt = 288+96k+48).
   Gespeichert wird der **Kachel-Mittelpunkt** in `position`. Typen: `gerade`, `kurve`, `kreuzung`, `ende`;
@@ -342,3 +342,11 @@ Der Nutzer kann jede Datei später unter **gleichem Namen und gleicher Größe**
 - Echte Sounds (Motor-Synthese ist Platzhalter), Musik, Quests, Idle-Produktion, Kämpfe.
 - Kolosseum-Kampfbetrieb und Freischalt-Quest (aktuell reicht der Besuch des Waldsees).
 - Namensfindung und Ausbau des „Unbenannten Landes“.
+
+
+## 7. Runde 5 – Einstellungen/Tutorials, vier Slots, Final-Audit
+
+- **Einstellungen-Panel** (HUD-Knopf „Einstellungen“ oben rechts, `scenes/ui/einstellungen_panel.gd`, modal): Bereich „Tutorials“ mit zwei Reitern (Gebiete, Mechaniken) und je einem Slot pro Gebiet/Mechanik; Inhalt aus `data/tutorials.json` (Abschnitt 12 in `data/schema/schema.md`). Gebündelter Eintrag „Ressourcen sammeln“ für Holzfällerlager, Erzmine, Steinbruch (Raten wie `data/runs.json`).
+- **Minimaler Text in der Spielwelt:** Welt-Dialoge sind ein kurzer Satz; Erklärungen stehen im Einstellungen-Panel unter Tutorials.
+- **Ausrüstung:** vier Slots `kopf`, `hals`, `ruecken`, `pfote`; alte Spielstände mit drei Slots werden beim Laden migriert (`hals: ""`). Keine Default-Accessoires, keine Rigs, keine Polygon-Grafik.
+- **Final-Audit (Runde 5):** Grafik-Pipeline (nur Sprite2D + PNG), Übergänge (Pixelproben), Licht-/Weg-Kontinuität und 3/4-Perspektive über alle 9 Gebiete geprüft; Bericht `tests/REVIEW.md` oben („Morgen-Bericht“).

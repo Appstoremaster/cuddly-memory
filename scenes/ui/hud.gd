@@ -1,6 +1,7 @@
 extends Control
 ## HUD für Farming Fighters (Agent 3): Ressourcenleiste, Gebietsname, Hinweis-Einblendung,
-## Knopf "Zum Hof" und das Wege-Panel für den Hof (platzierbare Dekorationswege).
+## Knopf "Zum Hof", Wege-Panel für den Hof (platzierbare Dekorationswege) und
+## Einstellungen-Knopf mit Tutorials (Runde 5, scenes/ui/einstellungen_panel.gd).
 ## Wird von Main in die Ui-Ebene geladen (res://scenes/ui/hud.tscn).
 ## Nur UI-Formen (StyleBoxFlat) und Text; Farben aus docs/stil_leitfaden.md.
 ## Wurzellayout mit Ankern, damit auch breite Bildschirme (Stretch "expand") sauber sitzen.
@@ -9,6 +10,7 @@ const FARBE_PANEL: Color = Color(0.99, 0.95, 0.86, 0.95)
 const FARBE_RAND: Color = Color("7a4a2c")
 const FARBE_TEXT: Color = Color("4b372b")
 const FARBE_AKZENT: Color = Color("d67c5e")
+const EinstellungenPanelSkript = preload("res://scenes/ui/einstellungen_panel.gd")
 
 const GEBIETS_NAMEN: Dictionary = {
 	"hof": "Hof",
@@ -65,6 +67,10 @@ var _wege_entfernen_knopf: Button = null
 var _wege_fertig_knopf: Button = null
 var _wege_update_sperre: bool = false
 
+# Einstellungen/Tutorials (Runde 5)
+var _einstellungen_knopf: Button = null
+var _einstellungen_panel: Node = null
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -73,6 +79,7 @@ func _ready() -> void:
 	_hof_knopf_bauen()
 	_hinweis_bauen()
 	_wege_bauen()
+	_einstellungen_bauen()
 	EventBus.ressourcen_geaendert.connect(_bei_ressource_geaendert)
 	EventBus.gebiet_gewechselt.connect(_bei_gebiet_gewechselt)
 	EventBus.hinweis.connect(_bei_hinweis)
@@ -81,6 +88,9 @@ func _ready() -> void:
 	_alles_aktualisieren()
 	if GameState.aktuelles_gebiet() == "hof" and _arg_wege_aktiv():
 		_bei_wege_knopf_gedrueckt()
+	var start_slot: String = _arg_einstellungen()
+	if start_slot != "":
+		_einstellungen_starten(start_slot)
 
 
 func _arg_wege_aktiv() -> bool:
@@ -88,6 +98,25 @@ func _arg_wege_aktiv() -> bool:
 		if argument == "--wege=1":
 			return true
 	return false
+
+
+## Entwickler-Argument --einstellungen=<slot_id> oder --einstellungen=1 (Panel mit Standard-Slot öffnen).
+func _arg_einstellungen() -> String:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument == "--einstellungen":
+			return "1"
+		if argument.begins_with("--einstellungen="):
+			return argument.substr("--einstellungen=".length())
+	return ""
+
+
+func _einstellungen_starten(start_slot: String) -> void:
+	if _einstellungen_panel == null or not is_instance_valid(_einstellungen_panel):
+		return
+	if start_slot == "" or start_slot == "1":
+		_einstellungen_panel.call("oeffnen")
+	else:
+		_einstellungen_panel.call("oeffnen", start_slot)
 
 
 # --- Aufbau -----------------------------------------------------------------
@@ -187,6 +216,31 @@ func _hof_knopf_bauen() -> void:
 	_hof_knopf = _ecken_knopf("ZumHof", "Zum Hof")
 	_hof_knopf.pressed.connect(_bei_hof_gedrueckt)
 	add_child(_hof_knopf)
+
+
+func _einstellungen_bauen() -> void:
+	_einstellungen_knopf = _ecken_knopf("EinstellungenKnopf", "Einstellungen")
+	# Links neben "Zum Hof"/"Wege" (gleiche Höhe, 12 px Abstand).
+	_einstellungen_knopf.offset_left = -376.0
+	_einstellungen_knopf.offset_right = -188.0
+	_einstellungen_knopf.add_theme_font_size_override("font_size", 20)
+	_einstellungen_knopf.tooltip_text = "Tutorials zu Gebieten und Mechaniken"
+	_einstellungen_knopf.pressed.connect(_bei_einstellungen_gedrueckt)
+	add_child(_einstellungen_knopf)
+	_einstellungen_panel = EinstellungenPanelSkript.new()
+	_einstellungen_panel.name = "EinstellungenPanel"
+	add_child(_einstellungen_panel)
+
+
+func _bei_einstellungen_gedrueckt() -> void:
+	if _einstellungen_panel == null or not is_instance_valid(_einstellungen_panel):
+		return
+	if bool(_einstellungen_panel.call("ist_offen")):
+		_einstellungen_panel.call("schliessen")
+		return
+	if _wege_panel != null and _wege_panel.visible:
+		_wege_schliessen()
+	_einstellungen_panel.call("oeffnen")
 
 
 func _hinweis_bauen() -> void:
@@ -398,6 +452,8 @@ func _bei_wege_knopf_gedrueckt() -> void:
 	if _wege_panel.visible:
 		_wege_schliessen()
 		return
+	if _einstellungen_panel != null and is_instance_valid(_einstellungen_panel) and bool(_einstellungen_panel.call("ist_offen")):
+		_einstellungen_panel.call("schliessen")
 	_wege_panel.visible = true
 	GameState.weg_werkzeug_setzen(true, "gerade", 0, false)
 	_wege_oberflaeche_aktualisieren()
@@ -469,6 +525,18 @@ func wege_panel_offen() -> bool:
 
 func wege_knopf() -> Button:
 	return _wege_knopf
+
+
+func einstellungen_panel() -> Node:
+	return _einstellungen_panel
+
+
+func einstellungen_knopf() -> Button:
+	return _einstellungen_knopf
+
+
+func einstellungen_offen() -> bool:
+	return _einstellungen_panel != null and is_instance_valid(_einstellungen_panel) and bool(_einstellungen_panel.call("ist_offen"))
 
 
 func _gebiets_name(id: String) -> String:

@@ -43,7 +43,7 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 - Kolosseum Ränge 4–6 (1-gegen-mehrere, deutlich schwerer als Dungeons, nur manuell, kein Zeitlimit).
 - Alle Hof-Ausbaustufen mindestens Stufe 3 (Farmhaus, Basis, Lager, Stall).
 - Erste epische Accessoires aus Dungeons (z. B. Sonnensegel) und Accessoire-Sets über alle vier Plätze
-  (Kopf, Rücken, Pfote links, Pfote rechts) zusammenstellen.
+  (Kopf, Hals, Rücken, Pfote) zusammenstellen.
 - Ziel nach Monat 1: 13 Arten, 6 Accessoires, alle 9 Gebiete voll genutzt.
 
 ### Monat 3 (Sammlungs- und Langzeitziel)
@@ -158,11 +158,16 @@ Der Test `data/pruefungen/test_anti_softlock.gd` prüft bei jedem Testlauf:
    ohne Sperre erreichbar ist. Die Gegenprobe zeigt: Ohne den Südwestweg zum Waldsee bleibt das Kolosseum gesperrt.
 2. Jede Tierart hat genau eine Pflichtquelle; jede Ei-Quelle hat ein Ei-Item mit Kategorie `ei` und eine Brutzeit > 0;
    Zufallsquellen haben `garantie_n >= 1`.
-3. Jedes Accessoire hat Vorteil, Nachteil sowie je mindestens einen positiven und negativen Wert; alle drei Slots
-   sind abgedeckt; maximal erlaubte Wertnamen.
+3. Jedes Accessoire hat Vorteil, Nachteil sowie je mindestens einen positiven und negativen Wert; alle vier Slots
+   (Kopf, Hals, Rücken, Pfote) sind abgedeckt; maximal erlaubte Wertnamen.
 4. Passive genau auf Stufe 3, 6 und 10; alle IDs eindeutig; alle Referenzen gültig.
 5. Gegenprobe mit absichtlich kaputten Daten (fehlende Quelle, unerreichbare Zutat, abgeschnittener Ausgang):
    Die Erreichbarkeitsprüfung muss die Lücken erkennen.
 6. Runs und Sammelplätze (Runde 4): `data/runs.json` hat 4 Minuten (240 s), höchstens 5 Tiere, 3 Run-Gebiete und
    3 Sammel-Spots (Holz 2,0, Erz 1,5, Stein 2,0 pro Tier und Minute); `kurven.run.zeitlimit_sekunden` passt dazu.
    9 Gebiete inkl. Nordpfad, Kreuzung mit 4 echten Ausgängen; nur der Hof-Südweg ist ein Platzhalter-Ausgang ohne Ziel.
+7. Tutorials und Ausrüstung (Runde 5): `data/tutorials.json` hat 9 Gebiets-Einträge (Titel = Gebietsname) und
+   Mechanik-Einträge inkl. gebündelter Sammel-Übersicht (Holzfällerlager, Erzmine, Steinbruch mit Raten aus
+   `runs.json`); Texte höchstens 160 Zeichen, 2–4 Schritte je höchstens 100 Zeichen. Vier Accessoire-Slots `kopf`,
+   `hals`, `ruecken`, `pfote` sind mit Teilen abgedeckt (19 Accessoires). Angezeigt werden die Tutorials im
+   Einstellungen-Panel; in der Spielwelt stehen nur kurze Namen und Hinweise.
