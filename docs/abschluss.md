@@ -3,6 +3,15 @@
 Stand: 26.12.2026 · Agent 1 (Lead) · Godot 4.8-stable · Windows-Rechner des Nutzers
 Grundlage: [PROMPT_REBUFF_FARM.md](../PROMPT_REBUFF_FARM.md) · Unabhängiges Review: [tests/REVIEW.md](../tests/REVIEW.md)
 
+> **Nachtrag Runde 2 (26.12.2026):** Der Nutzer hat die Vektor-Pipeline gestoppt. Es gelten jetzt
+> [docs/welt_topologie.md](welt_topologie.md) (7 Gebiete, Hof 3200×2000 scrollbar, transparenter Zaun,
+> platzierbare Wege, F150 mit Motorsound) und die PNG-Platzhalter-Pipeline (`Sprite2D` + PNG in `assets/art/`,
+> 1:1 überschreibbar, Manifest `assets/art/PLATZHALTER.md`, Stil `docs/stil_leitfaden.md`). Alle Aussagen unten
+> zu Skelett-Rigs, Strohhut, Wildpfad/Lichtung/Bergwerk und Vektor-Comic beschreiben den alten Stand (Runde 1).
+> Geprüfter Stand Runde 2: `tests/REVIEW.md` Abschnitt „Runde 2“ (72 Tests, 2895 Prüfungen, 0 Fehler;
+> Welt-Prüfung 250/0; Tier-Prüfung 232/0; Gegenprüfungen Grafik/Welt und Code/Tests bestanden).
+> Die Debug-APK bleibt offen (JDK 17, Android-SDK, Debug-Keystore fehlen; kein Gerät/Emulator).
+
 ## 1. Kurzfassung
 
 Der Prototyp ist spielbar auf dem Desktop (Godot-Fenster, 1280×720, Querformat-Layout) und deckt bis auf den

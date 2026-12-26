@@ -1,8 +1,11 @@
 # Daten-Schema (nur Agent 1 ändert diese Datei)
 
-Stand: 25.12.2026, Schema-Version 1 (Save-Version 1).
+Stand: 26.12.2026, Schema-Version 1 (Save-Version 1).
 Datendateien liegen unter `res://data/<name>.json` (JSON, UTF-8, keine Kommentare).
 Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
+
+Verbindlich für Welt, Anker und Grafik: [docs/welt_topologie.md](../../docs/welt_topologie.md),
+[docs/stil_leitfaden.md](../../docs/stil_leitfaden.md) und `assets/art/PLATZHALTER.md`.
 
 ## Allgemeine Regeln
 
@@ -23,6 +26,7 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 | `gebiete[].id`, `gebiete[].ausgaenge[].ziel` | `gebiete[].id` |
 | `gebiete[].ausgaenge[].quest` | `kurven.quests[].id` (optional) |
 | `gebaeude[].kosten` | Schlüssel = `items[].id` |
+| `gebaeude[].gebiet` | `gebiete[].id` oder `alle` |
 | `accessoires[].out`/`werte` | freie Stat-Namen laut Liste unten |
 | `rezepte[].inputs`/`outputs` | Schlüssel = `items[].id` |
 | `rezepte[].gebaeude` | `gebaeude[].id` oder einer der Dienste `brutkasten`, `eierladen`, `ausstatter`, `rathaus` |
@@ -32,6 +36,20 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 - Kategorien (Enums) sind geschlossene Listen. Neue Werte nur über Agent 1.
 - Jede Tierart hat **genau eine** Quelle in `quellen.json` mit `typ` in `start`, `ei`, `fund`.
 - Daten müssen den Anti-Softlock-Test bestehen (`data/pruefungen/`).
+
+## Grafik-Pipeline (PNG-Platzhalter, 1:1 überschreibbar)
+
+- Es gibt **keine** selbst gezeichneten `Polygon2D`-Grafiken mehr für Gebäude, Tiere, Wege oder Deko.
+- Jede Grafik ist ein PNG unter `res://assets/art/...` und wird als `Sprite2D` angezeigt. Der Nutzer ersetzt
+  die Dateien später **unter gleichem Namen und gleicher Größe**; Pfade, Anker und Größen stehen in
+  `docs/welt_topologie.md` (Abschnitt 4) und `assets/art/PLATZHALTER.md`.
+- `grafik` in `gebaeude.json` ist immer ein PNG-Pfad (`res://assets/art/gebaeude/<id>.png` oder
+  `res://assets/art/deko/<id>.png`). Ist ein Pfad leer oder fehlt die Datei, zeigt die Welt einen Box-Platzhalter.
+- Tiergrafik: `res://assets/art/tiere/<tier_id>.png`, sonst `res://assets/art/tiere/tier_platzhalter.png`.
+  Das alte Feld `rig` ist leer (Vektor-Rigs wurden entfernt).
+- Accessoires: `grafik` ist leer oder ein PNG-Pfad; `res://assets/art/accessoires/platzhalter.png` ist der Standard.
+- Stil-Referenz `assets/art/referenz_stil.png` (KI-Bild) gilt nur für Palette, Perspektive, Licht und
+  Proportionen und ist **nicht** im Spiel.
 
 ## 1. `kurven.json`
 
@@ -44,7 +62,7 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
   "level": {"xp_basis": 100, "xp_wachstum": 1.35, "max_level": 50},
   "zuneigung": {"max": 100, "xp_pro_streicheln": 2, "xp_pro_fuettern": 5},
   "run": {"zeitlimit_sekunden": 180, "zeitlimit_erweiterbar_sekunden": 60, "miniboss_alle": 5, "boss_alle": 10},
-  "quests": [{"id": "q_kolosseum", "name": "Mutprobe", "schaltet_gebiet": "stadt", "beschreibung": ""}]
+  "quests": [{"id": "q_kolosseum", "name": "Mutprobe", "schaltet_gebiet": "", "beschreibung": ""}]
 }
 ```
 
@@ -59,7 +77,7 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 | `level` | Objekt | XP-Kurve |
 | `zuneigung` | Objekt | Grenzen und XP je Interaktion |
 | `run` | Objekt | Zeitlimit (3 Min., optional 4 Min., nie verlängerbar), Miniboss/Boss-Takt |
-| `quests` | Liste | Quest-IDs mit Freischaltungen (mindestens `q_kolosseum`) |
+| `quests` | Liste | Quest-IDs mit Freischaltungen (mindestens `q_kolosseum`); IDs bleiben stabil (`q_bergwerk`, `q_lichtung`) |
 
 ## 2. `tiere.json`
 
@@ -88,9 +106,9 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
         {"stufe": 6, "id": "...", "name": "...", "beschreibung": "...", "effekt": {"typ": "tempo_prozent", "wert": 5}},
         {"stufe": 10, "id": "...", "name": "...", "beschreibung": "...", "effekt": {"typ": "fund_garantie", "wert": 1}}
       ],
-      "rig": "res://assets/rigs/katze/katze.tscn",
-      "groesse_px": [120, 100],
-      "fussabdruck_px": [70, 30],
+      "rig": "",
+      "groesse_px": [140, 120],
+      "fussabdruck_px": [80, 30],
       "sockets": ["kopf", "ruecken", "pfote"]
     }
   ]
@@ -99,13 +117,14 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 
 - `rolle`: `sammler` | `arbeiter` | `kaempfer` | `brut` | `mix`
 - `seltenheit`: `starter` | `gewoehnlich` | `selten` | `episch`
-- `gebiet`: `hof` | `wildpfad` | `lichtung` | `bergwerk` | `stadt` | `ueberall`
+- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `kreuzung` | `sackgasse` | `waldlichtung` | `ueberall`
 - `arbeit`: Objekt oder `null`. `arbeitsort` = Gebiet oder Gebäudetyp, an dem gearbeitet wird.
 - `produkt`: Objekt oder `null`. `braucht_zuneigung` = Mindestwert (0 = egal).
 - `kampf.stil`: `flink` | `tank` | `staerke` | `zauber` | `unterstuetzung`
 - `passive`: genau 3 Einträge mit `stufe` 3, 6, 10. `effekt.typ`: `ertrag_prozent` | `tempo_prozent` | `angriff_prozent` | `leben_prozent` | `fund_garantie` | `offline_prozent` | `zuneigung_pro_aktion` | `spezial_abklingzeit` | `gold_prozent` | `seltener_fund_prozent`
-- `sockets`: Teilmenge von `kopf`, `ruecken`, `pfote`
-- `rig`: Pfad zur Tier-Szene (Agent 2/4). Fehlt die Datei, zeichnet Agent 4 einen Platzhalter.
+- `sockets`: Teilmenge von `kopf`, `ruecken`, `pfote` (logische Accessoire-Slots, keine Skelett-Bones mehr).
+- `rig`: leer. Die Tiergrafik kommt als `Sprite2D` aus `res://assets/art/tiere/<id>.png` (sonst `tier_platzhalter.png`).
+- `groesse_px`: Größe des Tier-Sprites in Weltpixeln.
 
 ## 3. `items.json`
 
@@ -131,12 +150,12 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
       "slot": "kopf",
       "slot_ausweich": "ruecken",
       "seltenheit": "gewoehnlich",
-      "werte": {"angriff": 0, "leben": 10, "tempo": 0, "verteidigung": 0, "spezial_abklingzeit": 1, "ertrag_prozent": 0, "gold_prozent": 0},
+      "werte": {"angriff": 0, "leben": 10, "tempo": -1, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 5, "gold_prozent": 0},
       "vorteil": "Text für die Anzeige.",
       "nachteil": "Text für die Anzeige.",
       "fundort": "eierladen",
       "preis": {"gold": 100},
-      "grafik": "res://assets/rigs/accessoires/strohhut.tscn",
+      "grafik": "",
       "beschreibung": ""
     }
   ]
@@ -149,7 +168,8 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 - `vorteil` und `nachteil`: Pflicht, je ein Satz. Mindestens ein Wert im `werte`-Objekt muss positiv und mindestens einer negativ sein (Vor- und Nachteile).
 - `fundort`: `dungeon` | `eierladen` | `ausstatter` | `quest`
 - `seltenheit`: `gewoehnlich` | `selten` | `episch` | `legendaer`
-- `grafik`: Pfad zur Accessoire-Szene (Agent 4/2), sonst Platzhalter.
+- `grafik`: leer (Standard: `res://assets/art/accessoires/platzhalter.png`) oder PNG-Pfad. Keine Accessoire-Szenen mehr.
+- Es gibt **keine Standard-Accessoires** an Tieren. Tiere bleiben reine Tiere.
 
 ## 5. `gebiete.json`
 
@@ -163,23 +183,33 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
       "szene": "res://scenes/world/hof.tscn",
       "ab_start": true,
       "freischaltung": {"quest": ""},
-      "groesse_px": [1280, 720],
+      "groesse_px": [3200, 2000],
+      "kamera_start": [900, 1100],
       "ausgaenge": [
-        {"seite": "links", "ziel": "wildpfad", "label": "Wildpfad", "quest": ""},
-        {"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": ""},
-        {"seite": "unten", "ziel": " lichtung", "label": "Lichtung", "quest": ""}
+        {"seite": "links", "ziel": "stadt", "label": "Stadt (Ford F150)", "quest": "", "anker": [150, 1200], "art": "f150"},
+        {"seite": "rechts", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [3030, 1080], "art": "tor"},
+        {"seite": "unten", "ziel": "", "label": "Südweg", "quest": "", "anker": [1600, 1960], "art": "tor", "hinweis": "Südweg: freier Platzhalterweg (kommt später)."}
       ],
-      "besonderheiten": ["brunnen", "froesche"],
+      "besonderheiten": ["start", "zaun", "wege_platzieren", "f150"],
       "beschreibung": ""
     }
   ]
 }
 ```
 
-- `seite`: `links` | `rechts` | `oben` | `unten` | `tor`. Der Hof hat Ausgänge links, rechts und unten.
-- `besonderheiten`: freie Liste, z. B. `brunnen`, `froesche`, `angelplatz`, `start_run`, `eierladen`, `ausstatter`, `rathaus`, `kolosseum`, `bergwerk`.
-- `freischaltung.quest` / `ausgaenge[].quest`: leer = frei, sonst Quest-ID (Gebiet nur sichtbar/offen, wenn `GameState.quest_abgeschlossen(quest)` wahr ist).
-- Gebiete: `hof`, `wildpfad`, `lichtung` (Wildfahrtlichtung), `bergwerk`, `stadt`.
+- `seite`: `links` | `rechts` | `oben` | `unten` | `tor` (Richtung der Verbindung in der Welt).
+- `groesse_px`: Weltgröße in Pixeln (Kamera klemmt auf `0..groesse_px`). Werte je Gebiet laut `docs/welt_topologie.md`.
+- `kamera_start`: Startfokus der Kamera in Weltpixeln (optional; sonst Gebietsmitte).
+- `ausgaenge[]`:
+  - `ziel`: Ziel-Gebiet oder `""` für einen freien Platzhalter-Ausgang.
+  - `label`: Beschriftung am Tor.
+  - `quest`: leer = frei, sonst Quest-ID (im Prototyp sperrt keine Quest).
+  - `anker`: `[x, y]` Weltposition des Tores/Objekts (Fußpunkt) laut Topologie-Doku.
+  - `art`: `tor` (Tor-Platzhalter `assets/art/deko/tor.png`) oder `f150` (Ford F150, Fahrt-Animation mit Motorensound).
+  - `hinweis`: Pflicht, wenn `ziel` leer ist (Text im Platzhalter-Dialog).
+- Verbindungen sind beidseitig: Jeder Ausgang mit Ziel hat im Zielgebiet einen Rückweg.
+- `besonderheiten`: freie Liste, z. B. `rathaus`, `ausstatter`, `eierladen`, `kolosseum`, `speerwachen`, `see`, `fluss`, `angelplatz`, `bruecke`, `holzfaellerlager`, `erzmine`, `steinbruch`, `start_run`, `daemmerung`, `zaun`, `wege_platzieren`, `f150`.
+- Gebiete (7): `hof`, `stadt`, `kolosseum`, `waldsee`, `kreuzung`, `sackgasse` (Name „Waldlager“), `waldlichtung`.
 
 ## 6. `gebaeude.json`
 
@@ -192,20 +222,25 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
       "kategorie": "haus",
       "platzierbar": true,
       "gebiet": "hof",
-      "groesse_px": [220, 200],
-      "fussabdruck_px": [180, 60],
+      "groesse_px": [360, 280],
+      "fussabdruck_px": [300, 70],
       "kosten": {"holz": 50},
-      "grafik": "res://assets/art/gebaeude/farmhaus.tscn",
+      "grafik": "res://assets/art/gebaeude/farmhaus.png",
       "beschreibung": ""
     }
   ]
 }
 ```
 
-- `kategorie`: `haus` | `stall` | `lager` | `stadt` | `deko`
-- `gebiet`: `hof` | `stadt` | `alle`
-- Platzierbare Gebäude und Deko nutzen dieselbe Datei. Der Mittelpunkt der Position ist der Fußpunkt (Bodenkontakt) für die Tiefensortierung.
-- Mögliche IDs (Agent 5 legt sie an): `farmhaus`, `stall`, `lager`, `zaun`, `baum`, `blumenbeet`, `stein`, `brunnen`, `rathaus`, `kolosseum`, `eierladen`, `ausstatter`.
+- `kategorie`: `haus` | `stall` | `lager` | `stadt` | `betrieb` | `deko`
+- `gebiet`: `hof` | `stadt` | `kolosseum` | `waldsee` | `kreuzung` | `sackgasse` | `waldlichtung` | `alle`
+- `platzierbar`: `true` = frei verschiebbar (Hof) und `kosten` nicht leer; `false` = fest stehendes Gebäude/Deko
+  (Stadt-Dienste, Betriebe im Waldlager, Speer-Wachen, Runstein); `kosten` darf dann leer sein.
+- `grafik`: PNG-Pfad (siehe Grafik-Pipeline). Fehlt die Datei, zeigt die Welt eine Platzhalter-Box.
+- `groesse_px` entspricht der PNG-Größe; der Fußpunkt (Bodenkontakt, unten mittig) ist der Anker.
+- IDs: `farmhaus`, `stall`, `lager`, `zaun`, `baum`, `busch`, `blumenbeet`, `stein`, `heuballen`, `brunnen`,
+  `rathaus`, `ausstatter` (Name „Ausrüstungsladen“), `eierladen`, `kolosseum`, `holzfaellerlager`, `erzmine`,
+  `steinbruch`, `speerwache`, `runstein`.
 
 ## 7. `quellen.json`
 
@@ -213,7 +248,7 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 {
   "quellen": [
     {"id": "start_katze", "typ": "start", "tier_id": "katze", "item_id": "", "gebiet": "hof", "garantie_n": 0, "menge_min": 1, "menge_max": 1, "brutzeit_sekunden": 0, "beschreibung": ""},
-    {"id": "ei_ziege", "typ": "ei", "tier_id": "ziege", "item_id": "ei_ziege", "gebiet": "wildpfad", "garantie_n": 8, "menge_min": 1, "menge_max": 1, "brutzeit_sekunden": 300, "beschreibung": ""}
+    {"id": "ei_ziege", "typ": "ei", "tier_id": "ziege", "item_id": "ei_ziege", "gebiet": "waldsee", "garantie_n": 8, "menge_min": 1, "menge_max": 1, "brutzeit_sekunden": 300, "beschreibung": ""}
   ]
 }
 ```
@@ -222,6 +257,8 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 - Je Tierart genau ein Eintrag mit `typ` in `start`, `ei`, `fund` (die Pflichtquelle).
 - `garantie_n`: Zufallsfunde mit Garantie nach N Versuchen (0 = kein Zufall). Erschöpfte Quellen liefern keine weiteren Tiere/Eier dieser Art.
 - `item_id`: Pflicht bei `typ = ei` (Ei-Item in `items.json`).
+- Fundgebiete: `waldsee` (Ente, Frosch, Eier Ziege/Huhn/Schaf), `waldlichtung` (Eichhörnchen, Hund, Biene, Fuchs),
+  `sackgasse`/Waldlager (Maulwurf, Esel, Fledermaus, Eule), `stadt` (Taube, Kuh), `hof` (Startkatze).
 
 ## 8. `rezepte.json`
 
@@ -247,13 +284,16 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
     "katze": {
       "id": "katze", "name": "", "level": 1, "zuneigung": 0,
       "zustand": "laufen", "beschaeftigung": "frei", "arbeitsort": "",
-      "gebiet": "hof", "position": [640.0, 420.0], "quelle": "start",
+      "gebiet": "hof", "position": [900.0, 1420.0], "quelle": "start",
       "accessoires": {"kopf": "", "ruecken": "", "pfote": ""}
     }
   },
-  "gebaeude": [{"instanz_id": "farmhaus_1", "typ": "farmhaus", "gebiet": "hof", "position": [400.0, 380.0]}],
+  "gebaeude": [{"instanz_id": "farmhaus_1", "typ": "farmhaus", "gebiet": "hof", "position": [700.0, 1100.0]}],
   "deko": [],
-  "freigeschaltet": {"gebiete": ["hof", "wildpfad", "lichtung", "bergwerk", "stadt"], "quests": []},
+  "wege": [
+    {"instanz_id": "gerade_1", "typ": "gerade", "gebiet": "hof", "position": [432.0, 856.0], "rotation": 0}
+  ],
+  "freigeschaltet": {"gebiete": ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"], "quests": []},
   "zuletzt_gesehen_utc": 1799999999,
   "uhr_marke_utc": 1799999999,
   "statistik": {"spielzeit_sekunden": 0.0, "tiere_gesamt": 1}
@@ -262,11 +302,23 @@ Agent 5 füllt die Dateien. Andere Agenten melden Änderungswünsche an Agent 1.
 
 - `zustand`: `laufen` | `fressen` | `schlafen` | `spielen` | `arbeiten`
 - `beschaeftigung`: `frei` | `arbeit` (freie Erweiterung für weitere Tätigkeiten)
-- Zusätzliche Felder sind erlaubt. GameState ergänzt fehlende Felder mit Standardwerten.
-- Speicherformat der Accessoire-Platzierung: `accessoires` enthält nur Slot → Accessoire-ID. Socket, Offset, Scale und Rotation kommen aus der Accessoire-Szene bzw. aus `data/accessoires.json` (Standard: Socket-Anker).
+- Zusätzliche Felder sind erlaubt. GameState ergänzt fehlende Felder mit Standardwerten (`wege` wird als leere Liste ergänzt).
+- `wege`: frei platzierbare Deko-Wegkacheln im Hof (Hay-Day-Prinzip).
+  - `instanz_id`: eindeutig, z. B. `gerade_1`.
+  - `typ`: `gerade` | `kurve` | `kreuzung` | `ende` (Konstante `GameState.WEG_TYPEN`).
+  - `gebiet`: Gebiets-ID (im Prototyp `hof`).
+  - `position`: `[x, y]` = **Mittelpunkt** der 96×96-Kachel in Weltpixeln, auf dem Raster x 288..2784, y 808..1576.
+  - `rotation`: `0..3` = 90-Grad-Schritte im Uhrzeigersinn. PNG-Orientierung bei 0: `gerade` = oben+unten,
+    `kurve` = oben+rechts, `kreuzung` = alle vier, `ende` = oben (Abschluss unten).
+- `accessoires`: nur Slot → Accessoire-ID (keine Grafik-Pfade). Es gibt keine Standard-Accessoires.
+- Methoden in `GameState`: `wege_liste(gebiet)`, `weg_holen(id)`, `weg_hinzufuegen(typ, gebiet, position, rotation)`,
+  `weg_verschieben(id, position, rotation)`, `weg_entfernen(id)`, `weg_position(id)`, `weg_rotation(id)`.
+  Werkzeug-Zustand (nicht gespeichert): `GameState.weg_werkzeug`, `GameState.weg_werkzeug_setzen(...)`.
 
 ## 10. Eigenes Testformat (Agent 5, Anti-Softlock)
 
 - Testdateien: `res://data/pruefungen/test_*.gd`, `extends RefCounted`, Methoden `test_*() -> void`.
 - Helfer: `Tests`-Objekt wird vom Runner unter dem Namen `pruefer` gesetzt, siehe `tests/test_basis.gd` (Agent 6).
 - Der Runner (`tests/run_tests.gd`) führt `res://tests/test_*.gd` und `res://data/pruefungen/test_*.gd` aus.
+- Geprüft werden zusätzlich: 7 Gebiete, beidseitige Ausgänge, Anker innerhalb `groesse_px`, gültige `art`,
+  `hinweis` bei leerem Ziel, PNG-Grafikpfade, keine Vektor-Rigs, Arbeitsorte der Betriebe im Waldlager.

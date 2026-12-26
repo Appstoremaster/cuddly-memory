@@ -3,12 +3,12 @@ extends Node2D
 ## Agent 3 hängt diese Szene (res://scenes/animals/tier_verwaltung.tscn) in jede Gebietsszene innerhalb
 ## des Y-Sort-Bereichs ein. Sie:
 ## - legt je Tierart aus GameState.alle_tiere() einen Tier-Knoten an (res://scenes/animals/tier.tscn),
-##   der das Rig über "rig" aus data/tiere.json lädt (sonst [PLATZHALTER]),
+##   der ein PNG-Platzhalter-Sprite zeigt (res://assets/art/tiere/<tier_id>.png, 1:1 ueberschreibbar),
 ## - zeigt arbeitende Tiere an ihrem Arbeitsort (Gebiet oder Gebäudetyp aus "arbeitsort"),
 ## - öffnet beim Antippen eines Tieres das Info-Panel (res://scenes/animals/info_panel.tscn),
 ## - aktualisiert sich bei EventBus.gebiet_gewechselt / tier_geaendert / tier_hinzugefuegt /
 ##   spielstand_geladen / gebaeude_geaendert.
-## Grafik bleibt austauschbar: keine internen Rig-Knoten werden angesprochen (nur Rig-Schnittstelle).
+## Grafik: nur Sprite2D mit PNG-Platzhaltern, keine Polygon2D-/Vektor-Grafik, keine Rigs.
 
 const TierSkript = preload("res://scripts/animals/tier.gd")
 const TierDaten = preload("res://scripts/animals/tier_daten.gd")
@@ -24,6 +24,7 @@ var _neu_aufbau_geplant: bool = false
 
 
 func _ready() -> void:
+	y_sort_enabled = true
 	EventBus.gebiet_gewechselt.connect(_bei_gebiet_gewechselt)
 	EventBus.tier_geaendert.connect(_bei_tier_geaendert)
 	EventBus.tier_hinzugefuegt.connect(_bei_tier_geaendert)
@@ -59,6 +60,15 @@ func tier_anzahl() -> int:
 		if is_instance_valid(wert):
 			anzahl += 1
 	return anzahl
+
+
+## Alle angezeigten Tier-IDs im aktuellen Gebiet.
+func tier_ids() -> Array[String]:
+	var ergebnis: Array[String] = []
+	for id: Variant in _tiere.keys():
+		if is_instance_valid(_tiere[id]):
+			ergebnis.append(str(id))
+	return ergebnis
 
 
 func info_panel() -> CanvasLayer:

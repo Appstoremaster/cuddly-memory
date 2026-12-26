@@ -1,7 +1,8 @@
 extends Control
-## HUD für Farming Fighters (Agent 3): Ressourcenleiste, Gebietsname, Hinweis-Einblendung
-## und Knopf "Zum Hof". Wird von Main in die Ui-Ebene geladen (res://scenes/ui/hud.tscn).
-## Nur UI-Formen (StyleBoxFlat) und Text, Farben aus docs/stil_leitfaden.md.
+## HUD für Farming Fighters (Agent 3): Ressourcenleiste, Gebietsname, Hinweis-Einblendung,
+## Knopf "Zum Hof" und das Wege-Panel für den Hof (platzierbare Dekorationswege).
+## Wird von Main in die Ui-Ebene geladen (res://scenes/ui/hud.tscn).
+## Nur UI-Formen (StyleBoxFlat) und Text; Farben aus docs/stil_leitfaden.md.
 ## Wurzellayout mit Ankern, damit auch breite Bildschirme (Stretch "expand") sauber sitzen.
 
 const FARBE_PANEL: Color = Color(0.99, 0.95, 0.86, 0.95)
@@ -11,11 +12,21 @@ const FARBE_AKZENT: Color = Color("d67c5e")
 
 const GEBIETS_NAMEN: Dictionary = {
 	"hof": "Hof",
-	"wildpfad": "Wildpfad",
-	"lichtung": "Wildfahrtlichtung",
-	"bergwerk": "Bergwerk",
 	"stadt": "Stadt",
+	"kolosseum": "Kolosseum",
+	"waldsee": "Waldsee",
+	"kreuzung": "Kreuzung",
+	"sackgasse": "Waldlager",
+	"waldlichtung": "Waldlichtung",
 }
+
+## Wege-Typen im Panel: [id, Beschriftung].
+const WEG_TYPEN_UI: Array = [
+	["gerade", "Gerade"],
+	["kurve", "Kurve"],
+	["kreuzung", "Kreuzung"],
+	["ende", "Ende"],
+]
 
 ## Rückfall-Ressourcen, falls data/items.json (noch) fehlt. Daten haben immer Vorrang.
 const RESSOURCEN_FALLBACK: Array[Dictionary] = [
@@ -43,6 +54,15 @@ var _hinweis_panel: PanelContainer = null
 var _hinweis_label: Label = null
 var _hinweis_tween: Tween = null
 
+# Wege-Panel (nur Hof)
+var _wege_knopf: Button = null
+var _wege_panel: PanelContainer = null
+var _wege_typ_knoepfe: Dictionary = {}
+var _wege_drehen_knopf: Button = null
+var _wege_entfernen_knopf: Button = null
+var _wege_fertig_knopf: Button = null
+var _wege_update_sperre: bool = false
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -50,11 +70,22 @@ func _ready() -> void:
 	_ressourcenleiste_bauen()
 	_hof_knopf_bauen()
 	_hinweis_bauen()
+	_wege_bauen()
 	EventBus.ressourcen_geaendert.connect(_bei_ressource_geaendert)
 	EventBus.gebiet_gewechselt.connect(_bei_gebiet_gewechselt)
 	EventBus.hinweis.connect(_bei_hinweis)
 	EventBus.spielstand_geladen.connect(_alles_aktualisieren)
+	EventBus.weg_werkzeug_geaendert.connect(_bei_werkzeug_geaendert)
 	_alles_aktualisieren()
+	if GameState.aktuelles_gebiet() == "hof" and _arg_wege_aktiv():
+		_bei_wege_knopf_gedrueckt()
+
+
+func _arg_wege_aktiv() -> bool:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument == "--wege=1":
+			return true
+	return false
 
 
 # --- Aufbau -----------------------------------------------------------------
@@ -125,27 +156,33 @@ func _ressourcenleiste_bauen() -> void:
 		_ressourcen_labels[str(eintrag["id"])] = wert_label
 
 
+## Großer Knopf oben rechts (48+ px hoch).
+func _ecken_knopf(knoten_name: String, text: String) -> Button:
+	var knopf: Button = Button.new()
+	knopf.name = knoten_name
+	knopf.text = text
+	knopf.focus_mode = Control.FOCUS_NONE
+	knopf.add_theme_font_size_override("font_size", 22)
+	knopf.add_theme_color_override("font_color", FARBE_TEXT)
+	knopf.add_theme_color_override("font_hover_color", FARBE_TEXT)
+	knopf.add_theme_color_override("font_pressed_color", FARBE_TEXT)
+	knopf.add_theme_stylebox_override("normal", _knopf_stil(Color(0.99, 0.94, 0.82, 0.97)))
+	knopf.add_theme_stylebox_override("hover", _knopf_stil(Color(1.0, 0.97, 0.88, 0.98)))
+	knopf.add_theme_stylebox_override("pressed", _knopf_stil(Color(0.94, 0.86, 0.7, 0.98)))
+	knopf.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	knopf.anchor_left = 1.0
+	knopf.anchor_right = 1.0
+	knopf.anchor_top = 0.0
+	knopf.anchor_bottom = 0.0
+	knopf.offset_left = -176.0
+	knopf.offset_right = -14.0
+	knopf.offset_top = 10.0
+	knopf.offset_bottom = 66.0
+	return knopf
+
+
 func _hof_knopf_bauen() -> void:
-	_hof_knopf = Button.new()
-	_hof_knopf.name = "ZumHof"
-	_hof_knopf.text = "Zum Hof"
-	_hof_knopf.focus_mode = Control.FOCUS_NONE
-	_hof_knopf.add_theme_font_size_override("font_size", 22)
-	_hof_knopf.add_theme_color_override("font_color", FARBE_TEXT)
-	_hof_knopf.add_theme_color_override("font_hover_color", FARBE_TEXT)
-	_hof_knopf.add_theme_color_override("font_pressed_color", FARBE_TEXT)
-	_hof_knopf.add_theme_stylebox_override("normal", _knopf_stil(Color(0.99, 0.94, 0.82, 0.97)))
-	_hof_knopf.add_theme_stylebox_override("hover", _knopf_stil(Color(1.0, 0.97, 0.88, 0.98)))
-	_hof_knopf.add_theme_stylebox_override("pressed", _knopf_stil(Color(0.94, 0.86, 0.7, 0.98)))
-	_hof_knopf.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_hof_knopf.anchor_left = 1.0
-	_hof_knopf.anchor_right = 1.0
-	_hof_knopf.anchor_top = 0.0
-	_hof_knopf.anchor_bottom = 0.0
-	_hof_knopf.offset_left = -176.0
-	_hof_knopf.offset_right = -14.0
-	_hof_knopf.offset_top = 10.0
-	_hof_knopf.offset_bottom = 66.0
+	_hof_knopf = _ecken_knopf("ZumHof", "Zum Hof")
 	_hof_knopf.pressed.connect(_bei_hof_gedrueckt)
 	add_child(_hof_knopf)
 
@@ -174,6 +211,85 @@ func _hinweis_bauen() -> void:
 	_hinweis_label.add_theme_color_override("font_color", FARBE_TEXT)
 	_hinweis_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hinweis_panel.add_child(_hinweis_label)
+
+
+func _panel_knopf(knoten_name: String, text: String, groesse: Vector2) -> Button:
+	var knopf: Button = Button.new()
+	knopf.name = knoten_name
+	knopf.text = text
+	knopf.focus_mode = Control.FOCUS_NONE
+	knopf.custom_minimum_size = groesse
+	knopf.add_theme_font_size_override("font_size", 19)
+	knopf.add_theme_color_override("font_color", FARBE_TEXT)
+	knopf.add_theme_color_override("font_hover_color", FARBE_TEXT)
+	knopf.add_theme_color_override("font_pressed_color", FARBE_TEXT)
+	knopf.add_theme_color_override("font_hover_pressed_color", FARBE_TEXT)
+	knopf.add_theme_stylebox_override("normal", _knopf_stil(Color(0.99, 0.94, 0.82, 0.97)))
+	knopf.add_theme_stylebox_override("hover", _knopf_stil(Color(1.0, 0.97, 0.88, 0.98)))
+	knopf.add_theme_stylebox_override("pressed", _knopf_stil(Color(0.94, 0.8, 0.56, 0.99)))
+	knopf.add_theme_stylebox_override("hover_pressed", _knopf_stil(Color(0.96, 0.84, 0.62, 0.99)))
+	knopf.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	return knopf
+
+
+func _wege_bauen() -> void:
+	_wege_knopf = _ecken_knopf("WegeKnopf", "Wege")
+	_wege_knopf.tooltip_text = "Wege im Hof legen, drehen, verschieben und entfernen"
+	_wege_knopf.pressed.connect(_bei_wege_knopf_gedrueckt)
+	add_child(_wege_knopf)
+
+	_wege_panel = PanelContainer.new()
+	_wege_panel.name = "WegePanel"
+	_wege_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_wege_panel.add_theme_stylebox_override("panel", _panel_stil())
+	_wege_panel.anchor_left = 0.0
+	_wege_panel.anchor_right = 0.0
+	_wege_panel.anchor_top = 1.0
+	_wege_panel.anchor_bottom = 1.0
+	_wege_panel.offset_left = 14.0
+	_wege_panel.offset_right = 566.0
+	_wege_panel.offset_top = -186.0
+	_wege_panel.offset_bottom = -14.0
+	_wege_panel.visible = false
+	add_child(_wege_panel)
+
+	var spalte: VBoxContainer = VBoxContainer.new()
+	spalte.name = "Inhalt"
+	spalte.add_theme_constant_override("separation", 8)
+	_wege_panel.add_child(spalte)
+	var titel: Label = Label.new()
+	titel.name = "Titel"
+	titel.text = "Wege im Hof: Typ wählen, in den Hof tippen. Kachel ziehen = verschieben."
+	titel.add_theme_font_size_override("font_size", 17)
+	titel.add_theme_color_override("font_color", FARBE_TEXT)
+	spalte.add_child(titel)
+
+	var reihe: HBoxContainer = HBoxContainer.new()
+	reihe.name = "Typen"
+	reihe.add_theme_constant_override("separation", 8)
+	spalte.add_child(reihe)
+	for eintrag: Array in WEG_TYPEN_UI:
+		var typ: String = str(eintrag[0])
+		var knopf: Button = _panel_knopf("WegTyp_" + typ, str(eintrag[1]), Vector2(122.0, 48.0))
+		knopf.toggle_mode = true
+		knopf.pressed.connect(_bei_wege_typ_gedrueckt.bind(typ))
+		reihe.add_child(knopf)
+		_wege_typ_knoepfe[typ] = knopf
+
+	var reihe2: HBoxContainer = HBoxContainer.new()
+	reihe2.name = "Werkzeuge"
+	reihe2.add_theme_constant_override("separation", 8)
+	spalte.add_child(reihe2)
+	_wege_drehen_knopf = _panel_knopf("WegDrehen", "Drehen ↑", Vector2(140.0, 48.0))
+	_wege_drehen_knopf.pressed.connect(_bei_wege_drehen_gedrueckt)
+	reihe2.add_child(_wege_drehen_knopf)
+	_wege_entfernen_knopf = _panel_knopf("WegEntfernen", "Entfernen: Aus", Vector2(180.0, 48.0))
+	_wege_entfernen_knopf.toggle_mode = true
+	_wege_entfernen_knopf.pressed.connect(_bei_wege_entfernen_gedrueckt)
+	reihe2.add_child(_wege_entfernen_knopf)
+	_wege_fertig_knopf = _panel_knopf("WegFertig", "Fertig", Vector2(110.0, 48.0))
+	_wege_fertig_knopf.pressed.connect(_bei_wege_fertig_gedrueckt)
+	reihe2.add_child(_wege_fertig_knopf)
 
 
 # --- Daten und Signale ------------------------------------------------------
@@ -230,6 +346,10 @@ func _bei_gebiet_gewechselt(_gebiet_id: String) -> void:
 	_alles_aktualisieren()
 
 
+func _bei_werkzeug_geaendert() -> void:
+	_wege_oberflaeche_aktualisieren()
+
+
 func _bei_hinweis(text: String) -> void:
 	if _hinweis_panel == null or _hinweis_label == null:
 		return
@@ -265,6 +385,88 @@ func _alles_aktualisieren() -> void:
 		_gebiet_label.text = name
 	if _hof_knopf != null:
 		_hof_knopf.visible = gebiet != "hof"
+	_wege_oberflaeche_aktualisieren()
+
+
+# --- Wege-Panel -------------------------------------------------------------
+
+func _bei_wege_knopf_gedrueckt() -> void:
+	if GameState.aktuelles_gebiet() != "hof":
+		return
+	if _wege_panel.visible:
+		_wege_schliessen()
+		return
+	_wege_panel.visible = true
+	GameState.weg_werkzeug_setzen(true, "gerade", 0, false)
+	_wege_oberflaeche_aktualisieren()
+
+
+func _wege_schliessen() -> void:
+	if GameState.weg_werkzeug.get("aktiv", false) or bool(GameState.weg_werkzeug.get("entfernen", false)):
+		GameState.weg_werkzeug_setzen(false, "", -1, false)
+	if _wege_panel != null:
+		_wege_panel.visible = false
+	_wege_oberflaeche_aktualisieren()
+
+
+func _bei_wege_typ_gedrueckt(typ: String) -> void:
+	if not _wege_panel.visible:
+		return
+	GameState.weg_werkzeug_setzen(true, typ, -1, false)
+	_wege_oberflaeche_aktualisieren()
+
+
+func _bei_wege_drehen_gedrueckt() -> void:
+	if not _wege_panel.visible:
+		return
+	var neu: int = (int(GameState.weg_werkzeug.get("rotation", 0)) + 1) % 4
+	GameState.weg_werkzeug_setzen(true, "", neu, bool(GameState.weg_werkzeug.get("entfernen", false)))
+	_wege_oberflaeche_aktualisieren()
+
+
+func _bei_wege_entfernen_gedrueckt() -> void:
+	if not _wege_panel.visible:
+		return
+	var neu: bool = not bool(GameState.weg_werkzeug.get("entfernen", false))
+	GameState.weg_werkzeug_setzen(true, "", -1, neu)
+	_wege_oberflaeche_aktualisieren()
+
+
+func _bei_wege_fertig_gedrueckt() -> void:
+	_wege_schliessen()
+
+
+func _wege_oberflaeche_aktualisieren() -> void:
+	if _wege_update_sperre or _wege_knopf == null or _wege_panel == null:
+		return
+	_wege_update_sperre = true
+	var im_hof: bool = GameState.aktuelles_gebiet() == "hof"
+	_wege_knopf.visible = im_hof
+	if not im_hof:
+		if _wege_panel.visible:
+			_wege_panel.visible = false
+		if bool(GameState.weg_werkzeug.get("aktiv", false)) or bool(GameState.weg_werkzeug.get("entfernen", false)):
+			GameState.weg_werkzeug_setzen(false, "", -1, false)
+	var werkzeug: Dictionary = GameState.weg_werkzeug
+	var typ: String = str(werkzeug.get("typ", "gerade"))
+	for schluessel: Variant in _wege_typ_knoepfe.keys():
+		var knopf: Button = _wege_typ_knoepfe[schluessel]
+		knopf.set_pressed_no_signal(str(schluessel) == typ)
+	var pfeile: Array[String] = ["↑", "→", "↓", "←"]
+	_wege_drehen_knopf.text = "Drehen %s" % pfeile[posmod(int(werkzeug.get("rotation", 0)), 4)]
+	var entfernen: bool = bool(werkzeug.get("entfernen", false))
+	_wege_entfernen_knopf.set_pressed_no_signal(entfernen)
+	_wege_entfernen_knopf.text = "Entfernen: An" if entfernen else "Entfernen: Aus"
+	_wege_knopf.text = "Wege (an)" if _wege_panel.visible else "Wege"
+	_wege_update_sperre = false
+
+
+func wege_panel_offen() -> bool:
+	return _wege_panel != null and _wege_panel.visible
+
+
+func wege_knopf() -> Button:
+	return _wege_knopf
 
 
 func _gebiets_name(id: String) -> String:

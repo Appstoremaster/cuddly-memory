@@ -6,68 +6,352 @@
       "name": "Hof",
       "szene": "res://scenes/world/hof.tscn",
       "ab_start": true,
-      "freischaltung": {"quest": ""},
-      "groesse_px": [1280, 720],
-      "ausgaenge": [
-        {"seite": "links", "ziel": "wildpfad", "label": "Wildpfad", "quest": ""},
-        {"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": ""},
-        {"seite": "unten", "ziel": "lichtung", "label": "Lichtung", "quest": ""}
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        3200,
+        2000
       ],
-      "besonderheiten": ["start", "freie_platzierung", "teich"],
-      "beschreibung": "Dein Zuhause. Hier wohnen die meisten Tiere, hier stehen Farmhaus und Stall. Gebäude und Deko sind frei platzierbar."
-    },
-    {
-      "id": "wildpfad",
-      "name": "Wildpfad",
-      "szene": "res://scenes/world/wildpfad.tscn",
-      "ab_start": false,
-      "freischaltung": {"quest": ""},
-      "groesse_px": [1280, 720],
-      "ausgaenge": [
-        {"seite": "rechts", "ziel": "hof", "label": "Hof", "quest": ""},
-        {"seite": "unten", "ziel": "bergwerk", "label": "Bergwerk", "quest": ""}
+      "kamera_start": [
+        900,
+        1100
       ],
-      "besonderheiten": ["brunnen", "froesche", "angelplatz"],
-      "beschreibung": "Ein gewundener Pfad mit Brunnen. Hier wird geangelt: Eier für den Brutkasten und Frösche warten am Wasser."
-    },
-    {
-      "id": "lichtung",
-      "name": "Wildfahrtlichtung",
-      "szene": "res://scenes/world/lichtung.tscn",
-      "ab_start": false,
-      "freischaltung": {"quest": ""},
-      "groesse_px": [1280, 720],
       "ausgaenge": [
-        {"seite": "oben", "ziel": "hof", "label": "Hof", "quest": ""}
+        {
+          "seite": "links",
+          "ziel": "stadt",
+          "label": "Stadt (Ford F150)",
+          "quest": "",
+          "anker": [
+            150,
+            1200
+          ],
+          "art": "f150"
+        },
+        {
+          "seite": "rechts",
+          "ziel": "kreuzung",
+          "label": "Kreuzung",
+          "quest": "",
+          "anker": [
+            3030,
+            1080
+          ],
+          "art": "tor"
+        },
+        {
+          "seite": "unten",
+          "ziel": "",
+          "label": "Südweg",
+          "quest": "",
+          "anker": [
+            1600,
+            1960
+          ],
+          "art": "tor",
+          "hinweis": "Südweg: freier Platzhalterweg (kommt später)."
+        }
       ],
-      "besonderheiten": ["start_run"],
-      "beschreibung": "Eine ruhige Lichtung im Wald. Hier starten die Wildfahrten (Runs) mit bis zu fünf Tieren."
-    },
-    {
-      "id": "bergwerk",
-      "name": "Bergwerk",
-      "szene": "res://scenes/world/bergwerk.tscn",
-      "ab_start": false,
-      "freischaltung": {"quest": ""},
-      "groesse_px": [1280, 720],
-      "ausgaenge": [
-        {"seite": "oben", "ziel": "wildpfad", "label": "Wildpfad", "quest": ""}
+      "besonderheiten": [
+        "start",
+        "freie_platzierung",
+        "zaun",
+        "wege_platzieren",
+        "f150",
+        "teich"
       ],
-      "besonderheiten": ["bergwerk", "stein", "erz", "dungeon"],
-      "beschreibung": "Ein alter Stollen. Arbeitsort für Stein und Erz, Heimat von Maulwurf, Esel und Fledermaus."
+      "beschreibung": "Dein Zuhause und Startgebiet: großer, scrollbarer Hof mit durchsichtigem Zaun, frei platzierbaren Gebäuden und Deko-Wegen. Im Westen fährt der Ford F150 in die Stadt, im Osten geht es zur Kreuzung."
     },
     {
       "id": "stadt",
       "name": "Stadt",
       "szene": "res://scenes/world/stadt.tscn",
       "ab_start": false,
-      "freischaltung": {"quest": ""},
-      "groesse_px": [1280, 720],
-      "ausgaenge": [
-        {"seite": "links", "ziel": "hof", "label": "Hof", "quest": ""}
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        2560,
+        1440
       ],
-      "besonderheiten": ["rathaus", "kolosseum", "eierladen", "ausstatter"],
-      "beschreibung": "Die Stadt mit Rathaus, Kolosseum, Eierladen und Ausstatter. Hier gibt es Gold, Eier und Ausrüstung."
+      "kamera_start": [
+        1280,
+        560
+      ],
+      "ausgaenge": [
+        {
+          "seite": "oben",
+          "ziel": "kolosseum",
+          "label": "Kolosseum",
+          "quest": "",
+          "anker": [
+            1260,
+            80
+          ],
+          "art": "tor"
+        },
+        {
+          "seite": "links",
+          "ziel": "",
+          "label": "Westtor",
+          "quest": "",
+          "anker": [
+            60,
+            900
+          ],
+          "art": "tor",
+          "hinweis": "Westtor: offen für spätere Gebiete (Platzhalter)."
+        },
+        {
+          "seite": "unten",
+          "ziel": "waldsee",
+          "label": "Waldsee",
+          "quest": "",
+          "anker": [
+            480,
+            1360
+          ],
+          "art": "tor"
+        },
+        {
+          "seite": "rechts",
+          "ziel": "hof",
+          "label": "Hof (Rückfahrt)",
+          "quest": "",
+          "anker": [
+            2500,
+            1180
+          ],
+          "art": "f150"
+        }
+      ],
+      "besonderheiten": [
+        "rathaus",
+        "ausstatter",
+        "eierladen",
+        "kolosseum",
+        "westtor_offen",
+        "brutkasten"
+      ],
+      "beschreibung": "Die Stadt westlich vom Hof. Rathaus in der Mitte, Ausrüstungsladen und Eierladen in Eiform. Der Nordweg führt zum Kolosseum mit seinen Speer-Wachen, im Südwesten liegt der Waldsee. Das Westtor bleibt für spätere Gebiete offen."
+    },
+    {
+      "id": "kolosseum",
+      "name": "Kolosseum",
+      "szene": "res://scenes/world/kolosseum.tscn",
+      "ab_start": false,
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        1600,
+        1000
+      ],
+      "kamera_start": [
+        800,
+        520
+      ],
+      "ausgaenge": [
+        {
+          "seite": "unten",
+          "ziel": "stadt",
+          "label": "Stadt",
+          "quest": "",
+          "anker": [
+            800,
+            960
+          ],
+          "art": "tor"
+        }
+      ],
+      "besonderheiten": [
+        "kolosseum",
+        "speerwachen",
+        "arena"
+      ],
+      "beschreibung": "Nördlich der Stadt: die Arena für Kämpfe 1 gegen mehrere. Zwei Speer-Wachen stehen am Weg zum Eingang."
+    },
+    {
+      "id": "waldsee",
+      "name": "Waldsee",
+      "szene": "res://scenes/world/waldsee.tscn",
+      "ab_start": false,
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        1920,
+        1080
+      ],
+      "kamera_start": [
+        1100,
+        560
+      ],
+      "ausgaenge": [
+        {
+          "seite": "rechts",
+          "ziel": "stadt",
+          "label": "Stadt",
+          "quest": "",
+          "anker": [
+            1780,
+            120
+          ],
+          "art": "tor"
+        }
+      ],
+      "besonderheiten": [
+        "see",
+        "fluss",
+        "angelplatz",
+        "ente",
+        "froesche"
+      ],
+      "beschreibung": "Südwestlich der Stadt: ein ruhiger See mit Fluss nach Südwesten. Am Angelplatz gibt es Eier und Frösche; Enten planschen am Ufer."
+    },
+    {
+      "id": "kreuzung",
+      "name": "Kreuzung",
+      "szene": "res://scenes/world/kreuzung.tscn",
+      "ab_start": false,
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        1920,
+        1080
+      ],
+      "kamera_start": [
+        900,
+        560
+      ],
+      "ausgaenge": [
+        {
+          "seite": "links",
+          "ziel": "hof",
+          "label": "Hof",
+          "quest": "",
+          "anker": [
+            90,
+            600
+          ],
+          "art": "tor"
+        },
+        {
+          "seite": "rechts",
+          "ziel": "waldlichtung",
+          "label": "Waldlichtung",
+          "quest": "",
+          "anker": [
+            1830,
+            600
+          ],
+          "art": "tor"
+        },
+        {
+          "seite": "unten",
+          "ziel": "sackgasse",
+          "label": "Waldlager",
+          "quest": "",
+          "anker": [
+            900,
+            1010
+          ],
+          "art": "tor"
+        },
+        {
+          "seite": "oben",
+          "ziel": "",
+          "label": "Nordpfad",
+          "quest": "",
+          "anker": [
+            900,
+            70
+          ],
+          "art": "tor",
+          "hinweis": "Nordpfad: noch gesperrt (Platzhalter)."
+        }
+      ],
+      "besonderheiten": [
+        "fluss",
+        "bruecke",
+        "kreuzung"
+      ],
+      "beschreibung": "Östlich vom Hof: eine Kreuzung mit Fluss und Brücke. Wege führen nach Westen zum Hof, Osten zur Waldlichtung, Süden ins Waldlager und Norden auf den noch gesperrten Nordpfad."
+    },
+    {
+      "id": "sackgasse",
+      "name": "Waldlager",
+      "szene": "res://scenes/world/sackgasse.tscn",
+      "ab_start": false,
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        1920,
+        1080
+      ],
+      "kamera_start": [
+        1100,
+        500
+      ],
+      "ausgaenge": [
+        {
+          "seite": "rechts",
+          "ziel": "kreuzung",
+          "label": "Kreuzung",
+          "quest": "",
+          "anker": [
+            1760,
+            90
+          ],
+          "art": "tor"
+        }
+      ],
+      "besonderheiten": [
+        "holzfaellerlager",
+        "erzmine",
+        "steinbruch",
+        "endgebiet"
+      ],
+      "beschreibung": "Südlich der Kreuzung: Sackgasse und Endgebiet mit Holzfällerlager, Erzmine und Steinbruch. Der Weg führt von Nordosten nach Südwesten."
+    },
+    {
+      "id": "waldlichtung",
+      "name": "Waldlichtung",
+      "szene": "res://scenes/world/waldlichtung.tscn",
+      "ab_start": false,
+      "freischaltung": {
+        "quest": ""
+      },
+      "groesse_px": [
+        1600,
+        1000
+      ],
+      "kamera_start": [
+        800,
+        560
+      ],
+      "ausgaenge": [
+        {
+          "seite": "links",
+          "ziel": "kreuzung",
+          "label": "Kreuzung",
+          "quest": "",
+          "anker": [
+            90,
+            820
+          ],
+          "art": "tor"
+        }
+      ],
+      "besonderheiten": [
+        "start_run",
+        "daemmerung",
+        "runstein"
+      ],
+      "beschreibung": "Östlich der Kreuzung: eine Lichtung in ewiger Dämmerung. Am Runstein starten die Wildfahrten (Runs) mit bis zu fünf Tieren."
     }
   ]
 }

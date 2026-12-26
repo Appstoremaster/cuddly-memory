@@ -1,20 +1,388 @@
 {
   "accessoires": [
-    {"id": "strohhut", "name": "Strohhut", "slot": "kopf", "slot_ausweich": "ruecken", "seltenheit": "gewoehnlich", "werte": {"angriff": 0, "leben": 10, "tempo": -1, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 5, "gold_prozent": 0}, "vorteil": "Schützt vor der Sonne: 10 mehr Leben und 5 % mehr Ertrag bei der Arbeit.", "nachteil": "Der breite Rand bremst: 1 Tempo weniger im Kampf.", "fundort": "eierladen", "preis": {"gold": 120}, "grafik": "res://assets/rigs/accessoires/strohhut.tscn", "beschreibung": "Ein luftiger Strohhut, der jedem Tier gut steht."},
-    {"id": "lederhelm", "name": "Lederhelm", "slot": "kopf", "slot_ausweich": "", "seltenheit": "selten", "werte": {"angriff": 0, "leben": 15, "tempo": -2, "verteidigung": 8, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Robuster Schutz: 8 mehr Verteidigung und 15 mehr Leben.", "nachteil": "Schwer auf dem Kopf: 2 Tempo weniger.", "fundort": "ausstatter", "preis": {"gold": 260}, "grafik": "", "beschreibung": "Ein fester Helm aus weichem Leder."},
-    {"id": "blumenkranz", "name": "Blumenkranz", "slot": "kopf", "slot_ausweich": "", "seltenheit": "gewoehnlich", "werte": {"angriff": -2, "leben": 5, "tempo": 1, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Hübsch und beliebt: 5 mehr Leben und 1 mehr Tempo.", "nachteil": "Nur Zierde: 2 weniger Angriff.", "fundort": "eierladen", "preis": {"gold": 90}, "grafik": "", "beschreibung": "Frische Blüten für einen fröhlichen Auftritt."},
-    {"id": "schlafmuetze", "name": "Schlafmütze", "slot": "kopf", "slot_ausweich": "", "seltenheit": "gewoehnlich", "werte": {"angriff": 0, "leben": 8, "tempo": -2, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 8, "gold_prozent": 0}, "vorteil": "Gemütlich: 8 mehr Leben und 8 % mehr Ertrag bei der Arbeit.", "nachteil": "Macht schläfrig: 2 Tempo weniger.", "fundort": "ausstatter", "preis": {"gold": 140}, "grafik": "", "beschreibung": "Weiche Mütze mit Bommel für lange Arbeitstage."},
-    {"id": "kochtopf", "name": "Kochtopf", "slot": "kopf", "slot_ausweich": "", "seltenheit": "selten", "werte": {"angriff": 0, "leben": 0, "tempo": -3, "verteidigung": 10, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 10}, "vorteil": "Schützt wie ein Helm und bringt 10 % mehr Gold ein.", "nachteil": "Klappert und bremst: 3 Tempo weniger.", "fundort": "ausstatter", "preis": {"gold": 320}, "grafik": "", "beschreibung": "Ein alter Kochtopf als Schutzhelm."},
-    {"id": "krone", "name": "Krone", "slot": "kopf", "slot_ausweich": "", "seltenheit": "legendaer", "werte": {"angriff": 10, "leben": 20, "tempo": 0, "verteidigung": 5, "spezial_abklingzeit": 0, "ertrag_prozent": -10, "gold_prozent": 15}, "vorteil": "Majestätisch: 10 mehr Angriff, 20 mehr Leben, 5 mehr Verteidigung und 15 % mehr Gold.", "nachteil": "Kostet Pflege: 10 % weniger Ertrag bei der Arbeit.", "fundort": "quest", "preis": {"gold": 0}, "grafik": "", "beschreibung": "Die Krone des Kolosseums. Ehre für jede Tierart."},
-    {"id": "reisepaeckchen", "name": "Reisepäckchen", "slot": "ruecken", "slot_ausweich": "", "seltenheit": "gewoehnlich", "werte": {"angriff": -2, "leben": 6, "tempo": 2, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Leicht und praktisch: 6 mehr Leben und 2 mehr Tempo.", "nachteil": "Kein Platz für Werkzeug: 2 weniger Angriff.", "fundort": "eierladen", "preis": {"gold": 100}, "grafik": "", "beschreibung": "Kleines Bündel für Ausflüge in die Wildnis."},
-    {"id": "fluegelumhang", "name": "Flügelumhang", "slot": "ruecken", "slot_ausweich": "", "seltenheit": "selten", "werte": {"angriff": 3, "leben": 0, "tempo": 4, "verteidigung": -4, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Windig: 4 mehr Tempo und 3 mehr Angriff.", "nachteil": "Dünner Stoff: 4 weniger Verteidigung.", "fundort": "dungeon", "preis": {"gold": 0}, "grafik": "", "beschreibung": "Leichter Umhang mit fedrigen Säumen."},
-    {"id": "wollschal", "name": "Wollschal", "slot": "ruecken", "slot_ausweich": "kopf", "seltenheit": "gewoehnlich", "werte": {"angriff": 0, "leben": 12, "tempo": -1, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 4, "gold_prozent": 0}, "vorteil": "Warm eingepackt: 12 mehr Leben und 4 % mehr Ertrag.", "nachteil": "Kratzt ein wenig: 1 Tempo weniger.", "fundort": "ausstatter", "preis": {"gold": 150}, "grafik": "", "beschreibung": "Handgewebter Schal aus eigener Wolle."},
-    {"id": "ruhestein", "name": "Ruhestein", "slot": "ruecken", "slot_ausweich": "", "seltenheit": "episch", "werte": {"angriff": 6, "leben": 0, "tempo": -3, "verteidigung": 0, "spezial_abklingzeit": 1, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Sammelt Kraft: Spezial ist 1 Runde schneller bereit und 6 mehr Angriff.", "nachteil": "Zieht nach unten: 3 Tempo weniger.", "fundort": "dungeon", "preis": {"gold": 0}, "grafik": "", "beschreibung": "Ein warmer Stein, der Kräfte bündelt."},
-    {"id": "werkzeuggurt", "name": "Werkzeuggurt", "slot": "ruecken", "slot_ausweich": "", "seltenheit": "selten", "werte": {"angriff": 0, "leben": 0, "tempo": -2, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 12, "gold_prozent": 8}, "vorteil": "Alles dabei: 12 % mehr Ertrag und 8 % mehr Gold.", "nachteil": "Schwer: 2 Tempo weniger.", "fundort": "ausstatter", "preis": {"gold": 280}, "grafik": "", "beschreibung": "Gurt mit Hämmerchen, Zange und vielen Taschen."},
-    {"id": "sonnensegel", "name": "Sonnensegel", "slot": "ruecken", "slot_ausweich": "", "seltenheit": "episch", "werte": {"angriff": -3, "leben": 18, "tempo": 0, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 10}, "vorteil": "Schattenspender: 18 mehr Leben und 10 % mehr Gold.", "nachteil": "Nimmt Schwung: 3 weniger Angriff.", "fundort": "eierladen", "preis": {"gold": 650}, "grafik": "", "beschreibung": "Buntes Segel, das Schatten spendet und auffällt."},
-    {"id": "kletterstiefel", "name": "Kletterstiefel", "slot": "pfote", "slot_ausweich": "", "seltenheit": "gewoehnlich", "werte": {"angriff": 0, "leben": -5, "tempo": 3, "verteidigung": 2, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Griffig: 3 mehr Tempo und 2 mehr Verteidigung.", "nachteil": "Drückt: 5 weniger Leben.", "fundort": "ausstatter", "preis": {"gold": 130}, "grafik": "", "beschreibung": "Leichte Stiefel mit gutem Profil."},
-    {"id": "gloeckchen", "name": "Glöckchen", "slot": "pfote", "slot_ausweich": "ruecken", "seltenheit": "gewoehnlich", "werte": {"angriff": 2, "leben": 0, "tempo": 2, "verteidigung": -3, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Klingelt munter: 2 mehr Angriff und 2 mehr Tempo.", "nachteil": "Verletzlich: 3 weniger Verteidigung.", "fundort": "eierladen", "preis": {"gold": 95}, "grafik": "", "beschreibung": "Kleines Messingglöckchen für ein fröhliches Klingeln."},
-    {"id": "federkissen", "name": "Federkissen", "slot": "pfote", "slot_ausweich": "", "seltenheit": "selten", "werte": {"angriff": -2, "leben": 10, "tempo": 1, "verteidigung": 0, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Weicher Tritt: 10 mehr Leben und 1 mehr Tempo.", "nachteil": "Zu weich für Kämpfe: 2 weniger Angriff.", "fundort": "dungeon", "preis": {"gold": 0}, "grafik": "", "beschreibung": "Flauschiges Kissen aus Daunen."},
-    {"id": "stahlkappe", "name": "Stahlkappe", "slot": "pfote", "slot_ausweich": "", "seltenheit": "selten", "werte": {"angriff": 4, "leben": 0, "tempo": -2, "verteidigung": 7, "spezial_abklingzeit": 0, "ertrag_prozent": 0, "gold_prozent": 0}, "vorteil": "Stahltritt: 4 mehr Angriff und 7 mehr Verteidigung.", "nachteil": "Schwer: 2 Tempo weniger.", "fundort": "ausstatter", "preis": {"gold": 300}, "grafik": "", "beschreibung": "Verstärkte Kappe für starke Tritte."}
+    {
+      "id": "strohhut",
+      "name": "Strohhut",
+      "slot": "kopf",
+      "slot_ausweich": "ruecken",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": 0,
+        "leben": 10,
+        "tempo": -1,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 5,
+        "gold_prozent": 0
+      },
+      "vorteil": "Schützt vor der Sonne: 10 mehr Leben und 5 % mehr Ertrag bei der Arbeit.",
+      "nachteil": "Der breite Rand bremst: 1 Tempo weniger im Kampf.",
+      "fundort": "eierladen",
+      "preis": {
+        "gold": 120
+      },
+      "grafik": "",
+      "beschreibung": "Ein luftiger Strohhut, der jedem Tier gut steht."
+    },
+    {
+      "id": "lederhelm",
+      "name": "Lederhelm",
+      "slot": "kopf",
+      "slot_ausweich": "",
+      "seltenheit": "selten",
+      "werte": {
+        "angriff": 0,
+        "leben": 15,
+        "tempo": -2,
+        "verteidigung": 8,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Robuster Schutz: 8 mehr Verteidigung und 15 mehr Leben.",
+      "nachteil": "Schwer auf dem Kopf: 2 Tempo weniger.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 260
+      },
+      "grafik": "",
+      "beschreibung": "Ein fester Helm aus weichem Leder."
+    },
+    {
+      "id": "blumenkranz",
+      "name": "Blumenkranz",
+      "slot": "kopf",
+      "slot_ausweich": "",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": -2,
+        "leben": 5,
+        "tempo": 1,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Hübsch und beliebt: 5 mehr Leben und 1 mehr Tempo.",
+      "nachteil": "Nur Zierde: 2 weniger Angriff.",
+      "fundort": "eierladen",
+      "preis": {
+        "gold": 90
+      },
+      "grafik": "",
+      "beschreibung": "Frische Blüten für einen fröhlichen Auftritt."
+    },
+    {
+      "id": "schlafmuetze",
+      "name": "Schlafmütze",
+      "slot": "kopf",
+      "slot_ausweich": "",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": 0,
+        "leben": 8,
+        "tempo": -2,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 8,
+        "gold_prozent": 0
+      },
+      "vorteil": "Gemütlich: 8 mehr Leben und 8 % mehr Ertrag bei der Arbeit.",
+      "nachteil": "Macht schläfrig: 2 Tempo weniger.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 140
+      },
+      "grafik": "",
+      "beschreibung": "Weiche Mütze mit Bommel für lange Arbeitstage."
+    },
+    {
+      "id": "kochtopf",
+      "name": "Kochtopf",
+      "slot": "kopf",
+      "slot_ausweich": "",
+      "seltenheit": "selten",
+      "werte": {
+        "angriff": 0,
+        "leben": 0,
+        "tempo": -3,
+        "verteidigung": 10,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 10
+      },
+      "vorteil": "Schützt wie ein Helm und bringt 10 % mehr Gold ein.",
+      "nachteil": "Klappert und bremst: 3 Tempo weniger.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 320
+      },
+      "grafik": "",
+      "beschreibung": "Ein alter Kochtopf als Schutzhelm."
+    },
+    {
+      "id": "krone",
+      "name": "Krone",
+      "slot": "kopf",
+      "slot_ausweich": "",
+      "seltenheit": "legendaer",
+      "werte": {
+        "angriff": 10,
+        "leben": 20,
+        "tempo": 0,
+        "verteidigung": 5,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": -10,
+        "gold_prozent": 15
+      },
+      "vorteil": "Majestätisch: 10 mehr Angriff, 20 mehr Leben, 5 mehr Verteidigung und 15 % mehr Gold.",
+      "nachteil": "Kostet Pflege: 10 % weniger Ertrag bei der Arbeit.",
+      "fundort": "quest",
+      "preis": {
+        "gold": 0
+      },
+      "grafik": "",
+      "beschreibung": "Die Krone des Kolosseums. Ehre für jede Tierart."
+    },
+    {
+      "id": "reisepaeckchen",
+      "name": "Reisepäckchen",
+      "slot": "ruecken",
+      "slot_ausweich": "",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": -2,
+        "leben": 6,
+        "tempo": 2,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Leicht und praktisch: 6 mehr Leben und 2 mehr Tempo.",
+      "nachteil": "Kein Platz für Werkzeug: 2 weniger Angriff.",
+      "fundort": "eierladen",
+      "preis": {
+        "gold": 100
+      },
+      "grafik": "",
+      "beschreibung": "Kleines Bündel für Ausflüge in die Wildnis."
+    },
+    {
+      "id": "fluegelumhang",
+      "name": "Flügelumhang",
+      "slot": "ruecken",
+      "slot_ausweich": "",
+      "seltenheit": "selten",
+      "werte": {
+        "angriff": 3,
+        "leben": 0,
+        "tempo": 4,
+        "verteidigung": -4,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Windig: 4 mehr Tempo und 3 mehr Angriff.",
+      "nachteil": "Dünner Stoff: 4 weniger Verteidigung.",
+      "fundort": "dungeon",
+      "preis": {
+        "gold": 0
+      },
+      "grafik": "",
+      "beschreibung": "Leichter Umhang mit fedrigen Säumen."
+    },
+    {
+      "id": "wollschal",
+      "name": "Wollschal",
+      "slot": "ruecken",
+      "slot_ausweich": "kopf",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": 0,
+        "leben": 12,
+        "tempo": -1,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 4,
+        "gold_prozent": 0
+      },
+      "vorteil": "Warm eingepackt: 12 mehr Leben und 4 % mehr Ertrag.",
+      "nachteil": "Kratzt ein wenig: 1 Tempo weniger.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 150
+      },
+      "grafik": "",
+      "beschreibung": "Handgewebter Schal aus eigener Wolle."
+    },
+    {
+      "id": "ruhestein",
+      "name": "Ruhestein",
+      "slot": "ruecken",
+      "slot_ausweich": "",
+      "seltenheit": "episch",
+      "werte": {
+        "angriff": 6,
+        "leben": 0,
+        "tempo": -3,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 1,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Sammelt Kraft: Spezial ist 1 Runde schneller bereit und 6 mehr Angriff.",
+      "nachteil": "Zieht nach unten: 3 Tempo weniger.",
+      "fundort": "dungeon",
+      "preis": {
+        "gold": 0
+      },
+      "grafik": "",
+      "beschreibung": "Ein warmer Stein, der Kräfte bündelt."
+    },
+    {
+      "id": "werkzeuggurt",
+      "name": "Werkzeuggurt",
+      "slot": "ruecken",
+      "slot_ausweich": "",
+      "seltenheit": "selten",
+      "werte": {
+        "angriff": 0,
+        "leben": 0,
+        "tempo": -2,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 12,
+        "gold_prozent": 8
+      },
+      "vorteil": "Alles dabei: 12 % mehr Ertrag und 8 % mehr Gold.",
+      "nachteil": "Schwer: 2 Tempo weniger.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 280
+      },
+      "grafik": "",
+      "beschreibung": "Gurt mit Hämmerchen, Zange und vielen Taschen."
+    },
+    {
+      "id": "sonnensegel",
+      "name": "Sonnensegel",
+      "slot": "ruecken",
+      "slot_ausweich": "",
+      "seltenheit": "episch",
+      "werte": {
+        "angriff": -3,
+        "leben": 18,
+        "tempo": 0,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 10
+      },
+      "vorteil": "Schattenspender: 18 mehr Leben und 10 % mehr Gold.",
+      "nachteil": "Nimmt Schwung: 3 weniger Angriff.",
+      "fundort": "eierladen",
+      "preis": {
+        "gold": 650
+      },
+      "grafik": "",
+      "beschreibung": "Buntes Segel, das Schatten spendet und auffällt."
+    },
+    {
+      "id": "kletterstiefel",
+      "name": "Kletterstiefel",
+      "slot": "pfote",
+      "slot_ausweich": "",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": 0,
+        "leben": -5,
+        "tempo": 3,
+        "verteidigung": 2,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Griffig: 3 mehr Tempo und 2 mehr Verteidigung.",
+      "nachteil": "Drückt: 5 weniger Leben.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 130
+      },
+      "grafik": "",
+      "beschreibung": "Leichte Stiefel mit gutem Profil."
+    },
+    {
+      "id": "gloeckchen",
+      "name": "Glöckchen",
+      "slot": "pfote",
+      "slot_ausweich": "ruecken",
+      "seltenheit": "gewoehnlich",
+      "werte": {
+        "angriff": 2,
+        "leben": 0,
+        "tempo": 2,
+        "verteidigung": -3,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Klingelt munter: 2 mehr Angriff und 2 mehr Tempo.",
+      "nachteil": "Verletzlich: 3 weniger Verteidigung.",
+      "fundort": "eierladen",
+      "preis": {
+        "gold": 95
+      },
+      "grafik": "",
+      "beschreibung": "Kleines Messingglöckchen für ein fröhliches Klingeln."
+    },
+    {
+      "id": "federkissen",
+      "name": "Federkissen",
+      "slot": "pfote",
+      "slot_ausweich": "",
+      "seltenheit": "selten",
+      "werte": {
+        "angriff": -2,
+        "leben": 10,
+        "tempo": 1,
+        "verteidigung": 0,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Weicher Tritt: 10 mehr Leben und 1 mehr Tempo.",
+      "nachteil": "Zu weich für Kämpfe: 2 weniger Angriff.",
+      "fundort": "dungeon",
+      "preis": {
+        "gold": 0
+      },
+      "grafik": "",
+      "beschreibung": "Flauschiges Kissen aus Daunen."
+    },
+    {
+      "id": "stahlkappe",
+      "name": "Stahlkappe",
+      "slot": "pfote",
+      "slot_ausweich": "",
+      "seltenheit": "selten",
+      "werte": {
+        "angriff": 4,
+        "leben": 0,
+        "tempo": -2,
+        "verteidigung": 7,
+        "spezial_abklingzeit": 0,
+        "ertrag_prozent": 0,
+        "gold_prozent": 0
+      },
+      "vorteil": "Stahltritt: 4 mehr Angriff und 7 mehr Verteidigung.",
+      "nachteil": "Schwer: 2 Tempo weniger.",
+      "fundort": "ausstatter",
+      "preis": {
+        "gold": 300
+      },
+      "grafik": "",
+      "beschreibung": "Verstärkte Kappe für starke Tritte."
+    }
   ]
 }

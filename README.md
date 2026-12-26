@@ -6,9 +6,15 @@ Regeln für alle Agenten: [AGENTS.md](AGENTS.md).
 
 ## Stand
 
-Prototyp fertig (26.12.2026): Hof und vier weitere Gebiete, Gebäude verschieben mit Speichern, Katze/Ziege/Ente
-als Skelett-Rigs mit Info-Panel und Accessoires, 16 Tierarten als Daten, Design-Dokumente und Anti-Softlock-Test.
-Alles Weitere (echt / Platzhalter / nächste Schritte / offene APK-Schritte): [docs/abschluss.md](docs/abschluss.md).
+**Runde 2 (26.12.2026):** Die Vektor-Pipeline ist gestoppt. Alle Grafiken sind jetzt austauschbare `Sprite2D`-Nodes
+mit PNG-Platzhaltern in `assets/art/` (1:1 überschreibbar, Liste: `assets/art/PLATZHALTER.md`, Stil: `docs/stil_leitfaden.md`).
+Neue Welt mit 7 Gebieten und Nahtstellen (`docs/welt_topologie.md`): großer, scrollbarer Hof (3200×2000, `Camera2D` mit
+Clamping, transparenter Zaun, platzierbare Wege im Hay-Day-Prinzip mit Speichern), Stadt mit Rathaus, Ausrüstungsladen,
+Eierladen in Eiform, Nordweg zum Kolosseum mit Speer-Wachen, Westtor und Südweg zum Waldsee, Kreuzung mit Fluss und
+Brücke, Waldlager (Holzfällerlager, Erzmine, Steinbruch) und Waldlichtung in ewiger Dämmerung. Oranger Ford F150 am
+Westausgang des Hofs: Tipp startet die Fahrt in die Stadt (Motorsound synthetisiert), Rückfahrt aus der Stadt nach rechts.
+Tiere sind reine Sprite-Tiere ohne Hüte/Default-Accessoires. Alles Weitere (echt / Platzhalter / nächste Schritte /
+offene APK-Schritte): [docs/abschluss.md](docs/abschluss.md).
 Plan: [docs/plan.md](docs/plan.md) · Review: [tests/REVIEW.md](tests/REVIEW.md) · Vorschau: `docs/vorschau/`.
 
 ## Ordner
@@ -18,9 +24,9 @@ Plan: [docs/plan.md](docs/plan.md) · Review: [tests/REVIEW.md](tests/REVIEW.md)
 | `core/` | Kernsysteme ohne Grafik (Agent 1): Zustand, Speichern, Offline-Zeit, EventBus |
 | `scenes/main/` | Hauptszene und Verkabelung (Agent 1) |
 | `scenes/world/`, `scenes/ui/` | Gebiete, Tore, Gebäude-Platzierung, HUD (Agent 3) |
-| `scenes/animals/`, `scripts/animals/` | Tier-Rigs, Zustände, Interaktion, Accessoires (Agent 4) |
+| `scenes/animals/`, `scripts/animals/` | Tiere als Sprite2D-Placeholder, Zustände, Interaktion, Accessoires (Agent 4) |
 | `data/` | Datendateien (Agent 5), `data/schema/` (nur Agent 1) |
-| `assets/art/`, `assets/rigs/` | Grafik und Skelett-Rigs (Agent 2) |
+| `assets/art/` | PNG-Platzhalter (1:1 überschreibbar) + `PLATZHALTER.md` + Stil-Referenz (Agent 2) |
 | `tests/` | Tests (Agent 6) |
 | `docs/recherche/` | Rechercheergebnisse mit Quellen |
 | `docs/plan.md` | Projektplan, Arbeitspakete, offene Fragen |

@@ -4,22 +4,32 @@ extends RefCounted
 ## 1. Erreichbarkeit ab der Startkatze (Fixpunkt über Quellen, Arbeit, Produkte, Rezepte, Ausgänge)
 ## 2. Genau eine Pflichtquelle je Tierart, gültige Ei-Quellen, gültige Referenzen
 ## 3. Vor- und Nachteile der Accessoires, Passive genau auf Stufe 3/6/10
-## 4. Gegenprobe: absichtlich kaputte Daten werden erkannt
+## 4. Welt-Topologie: 7 Gebiete, beidseitige Ausgänge, Anker, PNG-Platzhalter statt Vektor-Rigs
+## 5. Gegenprobe: absichtlich kaputte Daten werden erkannt
 ## Läuft über tests/run_tests.gd; der Runner setzt "pruefer".
 
 var pruefer
 
 const ROLLEN: Array[String] = ["sammler", "arbeiter", "kaempfer", "brut", "mix"]
 const SELTENHEITEN: Array[String] = ["starter", "gewoehnlich", "selten", "episch"]
-const GEBIET_ORTE: Array[String] = ["hof", "wildpfad", "lichtung", "bergwerk", "stadt", "ueberall"]
+const GEBIET_ORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung", "ueberall"]
 const KAMPF_STILE: Array[String] = ["flink", "tank", "staerke", "zauber", "unterstuetzung"]
 const EFFEKT_TYPEN: Array[String] = ["ertrag_prozent", "tempo_prozent", "angriff_prozent", "leben_prozent", "fund_garantie", "offline_prozent", "zuneigung_pro_aktion", "spezial_abklingzeit", "gold_prozent", "seltener_fund_prozent"]
 const SLOTS: Array[String] = ["kopf", "ruecken", "pfote"]
 const ACCESSOIRE_SELTENHEITEN: Array[String] = ["gewoehnlich", "selten", "episch", "legendaer"]
 const FUNDORTE: Array[String] = ["dungeon", "eierladen", "ausstatter", "quest"]
 const WERT_NAMEN: Array[String] = ["angriff", "leben", "tempo", "verteidigung", "spezial_abklingzeit", "ertrag_prozent", "gold_prozent"]
-const GEB_KATEGORIEN: Array[String] = ["haus", "stall", "lager", "stadt", "deko"]
-const GEB_GEBIETE: Array[String] = ["hof", "stadt", "alle"]
+const GEB_KATEGORIEN: Array[String] = ["haus", "stall", "lager", "stadt", "betrieb", "deko"]
+const TOPOLOGIE_IDS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+const TOPOLOGIE_GROESSEN: Dictionary = {
+	"hof": [3200, 2000],
+	"stadt": [2560, 1440],
+	"kolosseum": [1600, 1000],
+	"waldsee": [1920, 1080],
+	"kreuzung": [1920, 1080],
+	"sackgasse": [1920, 1080],
+	"waldlichtung": [1600, 1000],
+}
 const SEITEN: Array[String] = ["links", "rechts", "oben", "unten", "tor"]
 const QUELL_TYPEN: Array[String] = ["start", "ei", "fund", "quest"]
 const PFICHT_QUELL_TYPEN: Array[String] = ["start", "ei", "fund"]
@@ -72,6 +82,17 @@ func _finde(liste: Array, gesuchte_id: String) -> Dictionary:
 	if index.has(gesuchte_id):
 		var eintrag: Dictionary = index[gesuchte_id]
 		return eintrag
+	return {}
+
+
+## Sucht den Ausgang eines Gebiets, dessen Ziel die angegebene Gebiets-ID ist.
+func _finde_ausgang(gebiet: Dictionary, ziel_id: String) -> Dictionary:
+	var ausgaenge: Variant = gebiet.get("ausgaenge", [])
+	if typeof(ausgaenge) != TYPE_ARRAY:
+		return {}
+	for a_v: Variant in ausgaenge:
+		if typeof(a_v) == TYPE_DICTIONARY and str((a_v as Dictionary).get("ziel", "")) == ziel_id:
+			return a_v
 	return {}
 
 
@@ -183,8 +204,8 @@ func _erreichbarkeit(daten: Dictionary) -> Dictionary:
 					erreicht_items[produkt_item] = true
 					geaendert = true
 
-		# 4. Gold: Währung aus Kolosseum (Stadt), Runs (Lichtung) und Quests
-		if erreicht_gebiete.has("stadt") and erreicht_gebiete.has("lichtung") and not erreicht_items.has("gold"):
+		# 4. Gold: Währung aus Kolosseum (Stadt), Runs (Waldlichtung) und Quests
+		if erreicht_gebiete.has("stadt") and erreicht_gebiete.has("waldlichtung") and not erreicht_items.has("gold"):
 			erreicht_items["gold"] = true
 			geaendert = true
 
@@ -266,7 +287,7 @@ func test_01_datendateien_vollstaendig() -> void:
 	pruefer.pruefe_wahr(tiere.size() >= 12 and tiere.size() <= 20, "Tierliste hat 12–20 Arten (ist: %d)" % tiere.size())
 	pruefer.pruefe_gleich(tiere.size(), 16, "Tierliste hat 16 Arten")
 	pruefer.pruefe_wahr(_liste(daten, "accessoires", "accessoires").size() >= 12, "mindestens 12 Accessoires")
-	pruefer.pruefe_gleich(_liste(daten, "gebiete", "gebiete").size(), 5, "fünf Gebiete")
+	pruefer.pruefe_gleich(_liste(daten, "gebiete", "gebiete").size(), 7, "sieben Gebiete")
 	pruefer.pruefe_wahr(_liste(daten, "rezepte", "rezepte").size() >= 6, "mindestens 6 Rezepte")
 
 
@@ -603,13 +624,14 @@ func test_10_tiere_felder() -> void:
 				var masse_liste: Array = masse
 				masse_ok = masse_liste.size() == 2 and float(masse_liste[0]) > 0.0 and float(masse_liste[1]) > 0.0
 			pruefer.pruefe_wahr(masse_ok, "Tier '%s' hat gültige %s" % [id, feld])
+		# Vektor-Rigs sind entfernt: Tiere laufen als Sprite2D mit PNG-Platzhalter (res://assets/art/tiere/<id>.png).
 		var rig: String = str(tier.get("rig", ""))
-		if rig != "":
-			pruefer.pruefe_wahr(rig.begins_with("res://") and FileAccess.file_exists(rig), "Rig von '%s' existiert: %s" % [id, rig])
-	# Die drei vorhandenen Rigs (Katze, Ziege, Ente) müssen eingetragen sein.
-	for rig_tier: String in ["katze", "ziege", "ente"]:
-		var rig_eintrag: Dictionary = _finde(tiere, rig_tier)
-		pruefer.pruefe_wahr(str(rig_eintrag.get("rig", "")) != "", "Tier '%s' nutzt sein vorhandenes Rig" % rig_tier)
+		pruefer.pruefe_gleich(rig, "", "Tier '%s' hat kein Vektor-Rig mehr (Sprite2D-Platzhalter)" % id)
+	# Die drei Starttiere (Katze, Ziege, Ente) haben eine eigene PNG-Größe laut Topologie.
+	var start_groessen: Dictionary = {"katze": [140, 120], "ziege": [150, 130], "ente": [110, 100]}
+	for start_tier: String in start_groessen.keys():
+		var start_eintrag: Dictionary = _finde(tiere, start_tier)
+		pruefer.pruefe_gleich(start_eintrag.get("groesse_px", []), start_groessen[start_tier], "Tier '%s' hat die PNG-Größe laut Topologie" % start_tier)
 
 
 func test_11_gebiete_und_gebaeude() -> void:
@@ -657,9 +679,23 @@ func test_11_gebiete_und_gebaeude() -> void:
 			var ausgang: Dictionary = a_v
 			pruefer.pruefe_wahr(SEITEN.has(str(ausgang.get("seite", ""))), "Ausgang von '%s' hat gültige Seite" % id)
 			var ziel: String = str(ausgang.get("ziel", ""))
-			pruefer.pruefe_wahr(gebiete_index.has(ziel), "Ausgang von '%s' zeigt auf bekanntes Gebiet (ist: '%s')" % [id, ziel])
-			pruefer.pruefe_nicht_gleich(ziel, id, "Ausgang von '%s' zeigt nicht auf sich selbst" % id)
+			if ziel == "":
+				pruefer.pruefe_wahr(str(ausgang.get("hinweis", "")) != "", "Ausgang von '%s' ohne Ziel hat einen Hinweis" % id)
+			else:
+				pruefer.pruefe_wahr(gebiete_index.has(ziel), "Ausgang von '%s' zeigt auf bekanntes Gebiet (ist: '%s')" % [id, ziel])
+				pruefer.pruefe_nicht_gleich(ziel, id, "Ausgang von '%s' zeigt nicht auf sich selbst" % id)
+				pruefer.pruefe_wahr(not _finde_ausgang(gebiete_index.get(ziel, {}), id).is_empty(), "Ausgang von '%s' nach '%s' hat einen Rückweg" % [id, ziel])
 			pruefer.pruefe_wahr(str(ausgang.get("label", "")) != "", "Ausgang von '%s' hat eine Beschriftung" % id)
+			var art: String = str(ausgang.get("art", "tor"))
+			pruefer.pruefe_wahr(art == "tor" or art == "f150", "Ausgang von '%s' hat gültige Art '%s'" % [id, art])
+			var anker_ok: bool = false
+			var anker: Variant = ausgang.get("anker")
+			var groesse_v: Variant = gebiet.get("groesse_px")
+			if typeof(anker) == TYPE_ARRAY and (anker as Array).size() == 2 and typeof(groesse_v) == TYPE_ARRAY and (groesse_v as Array).size() == 2:
+				var ax: float = float((anker as Array)[0])
+				var ay: float = float((anker as Array)[1])
+				anker_ok = ax >= 0.0 and ay >= 0.0 and ax <= float((groesse_v as Array)[0]) and ay <= float((groesse_v as Array)[1])
+			pruefer.pruefe_wahr(anker_ok, "Ausgang von '%s' hat einen Anker innerhalb der Gebietsgröße" % id)
 			var ausgang_quest: String = str(ausgang.get("quest", ""))
 			pruefer.pruefe_wahr(ausgang_quest == "" or quest_ids.has(ausgang_quest), "Ausgangs-Quest '%s' von '%s' existiert" % [ausgang_quest, id])
 	# Hof braucht die drei Ausgänge links, rechts, unten (Auftrag).
@@ -687,12 +723,16 @@ func test_11_gebiete_und_gebaeude() -> void:
 		pruefer.pruefe_wahr(gid != "" and not geb_ids.has(gid), "Gebäude-ID '%s' ist eindeutig" % gid)
 		geb_ids[gid] = true
 		pruefer.pruefe_wahr(GEB_KATEGORIEN.has(str(geb.get("kategorie", ""))), "Gebäude '%s' hat gültige Kategorie" % gid)
-		pruefer.pruefe_wahr(GEB_GEBIETE.has(str(geb.get("gebiet", ""))), "Gebäude '%s' hat gültiges Gebiet" % gid)
+		var geb_gebiet: String = str(geb.get("gebiet", ""))
+		pruefer.pruefe_wahr(geb_gebiet == "alle" or gebiete_index.has(geb_gebiet), "Gebäude '%s' hat gültiges Gebiet (ist: '%s')" % [gid, geb_gebiet])
+		var geb_platzierbar: bool = bool(geb.get("platzierbar", false))
 		var kosten: Variant = geb.get("kosten")
 		if typeof(kosten) != TYPE_DICTIONARY:
 			pruefer.pruefe_wahr(false, "Gebäude '%s' hat Kosten als Objekt" % gid)
 		else:
 			var kosten_dict: Dictionary = kosten
+			if geb_platzierbar:
+				pruefer.pruefe_wahr(not kosten_dict.is_empty(), "Platzierbares Gebäude '%s' hat Kosten" % gid)
 			for item_id: Variant in kosten_dict.keys():
 				pruefer.pruefe_wahr(items_index.has(str(item_id)), "Kosten-Item '%s' von Gebäude '%s' existiert" % [str(item_id), gid])
 				pruefer.pruefe_wahr(float(kosten_dict.get(item_id, 0.0)) > 0.0, "Kosten von Gebäude '%s' für '%s' sind positiv" % [gid, str(item_id)])
@@ -704,10 +744,11 @@ func test_11_gebiete_und_gebaeude() -> void:
 				masse_ok = masse_liste.size() == 2 and float(masse_liste[0]) > 0.0 and float(masse_liste[1]) > 0.0
 			pruefer.pruefe_wahr(masse_ok, "Gebäude '%s' hat gültige %s" % [gid, feld])
 		var grafik: String = str(geb.get("grafik", ""))
+		pruefer.pruefe_wahr(grafik.begins_with("res://assets/art/") and grafik.ends_with(".png"), "Gebäude '%s' nutzt eine PNG-Platzhaltergrafik (ist: '%s')" % [gid, grafik])
 		if grafik != "":
 			pruefer.pruefe_wahr(FileAccess.file_exists(grafik), "Grafik von Gebäude '%s' existiert: %s" % [gid, grafik])
 	pruefer.pruefe_gleich(geb_ids.size(), gebaeude.size(), "alle Gebäude-IDs sind eindeutig")
-	for pflicht_id: String in ["farmhaus", "stall", "lager", "zaun", "baum", "blumenbeet", "stein", "brunnen", "rathaus", "kolosseum", "eierladen", "ausstatter"]:
+	for pflicht_id: String in ["farmhaus", "stall", "lager", "zaun", "baum", "busch", "blumenbeet", "stein", "heuballen", "brunnen", "rathaus", "kolosseum", "eierladen", "ausstatter", "holzfaellerlager", "erzmine", "steinbruch", "speerwache", "runstein"]:
 		pruefer.pruefe_wahr(geb_ids.has(pflicht_id), "Gebäude-ID '%s' ist vorhanden" % pflicht_id)
 	for art: String in ["farmhaus", "stall"]:
 		var geb_eintrag: Dictionary = _finde(gebaeude, art)
@@ -810,6 +851,88 @@ func test_12_kurven_items_rezepte() -> void:
 			for item_id: Variant in eintraege_dict.keys():
 				pruefer.pruefe_wahr(item_ids.has(str(item_id)), "Rezept '%s' nutzt bekanntes Item '%s' in %s" % [rid, str(item_id), seite])
 				pruefer.pruefe_wahr(float(eintraege_dict.get(item_id, 0.0)) > 0.0, "Menge von '%s' in Rezept '%s' (%s) ist positiv" % [str(item_id), rid, seite])
+
+
+func test_14_topologie_und_png_platzhalter() -> void:
+	var daten: Dictionary = _daten()
+	var gebiete: Array = _liste(daten, "gebiete", "gebiete")
+	var gebiete_index: Dictionary = _index(gebiete)
+	for id: String in TOPOLOGIE_IDS:
+		pruefer.pruefe_wahr(gebiete_index.has(id), "Gebiet '%s' ist in gebiete.json vorhanden" % id)
+	pruefer.pruefe_gleich(gebiete.size(), TOPOLOGIE_IDS.size(), "genau sieben Gebiete laut Welt-Topologie")
+	for id: String in TOPOLOGIE_IDS:
+		var gebiet: Dictionary = gebiete_index.get(id, {})
+		pruefer.pruefe_gleich(gebiet.get("groesse_px", []), TOPOLOGIE_GROESSEN[id], "Gebiet '%s' hat die Topologie-Größe" % id)
+		pruefer.pruefe_gleich(str(gebiet.get("szene", "")), "res://scenes/world/%s.tscn" % id, "Gebiet '%s' hat seine Szene" % id)
+		pruefer.pruefe_wahr(gebiet.has("kamera_start"), "Gebiet '%s' hat einen Kamera-Startfokus" % id)
+	# Hof: links (F150) zur Stadt, rechts zur Kreuzung, unten Platzhalterweg
+	var hof: Dictionary = gebiete_index.get("hof", {})
+	var hof_links: Dictionary = _finde_ausgang(hof, "stadt")
+	var hof_rechts: Dictionary = _finde_ausgang(hof, "kreuzung")
+	pruefer.pruefe_wahr(not hof_links.is_empty(), "Hof hat einen Ausgang zur Stadt")
+	pruefer.pruefe_gleich(str(hof_links.get("art", "")), "f150", "Hof → Stadt wird mit dem Ford F150 befahren")
+	pruefer.pruefe_wahr(not hof_rechts.is_empty(), "Hof hat einen Ausgang zur Kreuzung")
+	var suedweg_ok: bool = false
+	var hof_ausgaenge: Variant = hof.get("ausgaenge", [])
+	if typeof(hof_ausgaenge) == TYPE_ARRAY:
+		for a_v: Variant in hof_ausgaenge:
+			if typeof(a_v) == TYPE_DICTIONARY and str((a_v as Dictionary).get("seite", "")) == "unten":
+				suedweg_ok = str((a_v as Dictionary).get("ziel", "")) == "" and str((a_v as Dictionary).get("hinweis", "")) != ""
+	pruefer.pruefe_wahr(suedweg_ok, "Hof-Ausgang Süden ist der freie Platzhalterweg mit Hinweis")
+	# Kreuzung: Westen Hof, Osten Waldlichtung, Süden Waldlager, Norden Platzhalter
+	var kreuzung: Dictionary = gebiete_index.get("kreuzung", {})
+	pruefer.pruefe_wahr(not _finde_ausgang(kreuzung, "hof").is_empty(), "Kreuzung hat einen Ausgang zum Hof")
+	pruefer.pruefe_wahr(not _finde_ausgang(kreuzung, "waldlichtung").is_empty(), "Kreuzung hat einen Ausgang zur Waldlichtung")
+	pruefer.pruefe_wahr(not _finde_ausgang(kreuzung, "sackgasse").is_empty(), "Kreuzung hat einen Ausgang ins Waldlager")
+	var nord_ok: bool = false
+	var kreuzung_ausgaenge: Variant = kreuzung.get("ausgaenge", [])
+	if typeof(kreuzung_ausgaenge) == TYPE_ARRAY:
+		for a_v: Variant in kreuzung_ausgaenge:
+			if typeof(a_v) == TYPE_DICTIONARY and str((a_v as Dictionary).get("seite", "")) == "oben":
+				nord_ok = str((a_v as Dictionary).get("ziel", "")) == "" and str((a_v as Dictionary).get("hinweis", "")) != ""
+	pruefer.pruefe_wahr(nord_ok, "Kreuzung-Ausgang Norden ist ein Platzhalter mit Hinweis")
+	# Waldlager (Sackgasse): genau ein Ausgang zurück zur Kreuzung
+	var sackgasse: Dictionary = gebiete_index.get("sackgasse", {})
+	var sack_ausgaenge: Variant = sackgasse.get("ausgaenge", [])
+	pruefer.pruefe_gleich((sack_ausgaenge as Array).size() if typeof(sack_ausgaenge) == TYPE_ARRAY else 0, 1, "Waldlager (Sackgasse) hat genau einen Ausgang")
+	pruefer.pruefe_wahr(not _finde_ausgang(sackgasse, "kreuzung").is_empty(), "Waldlager führt zurück zur Kreuzung")
+	# Stadt: Nordweg Kolosseum, Südweg Waldsee, Westtor-Platzhalter, Rückfahrt Hof mit F150
+	var stadt: Dictionary = gebiete_index.get("stadt", {})
+	pruefer.pruefe_wahr(not _finde_ausgang(stadt, "kolosseum").is_empty(), "Stadt hat einen Nordweg zum Kolosseum")
+	pruefer.pruefe_wahr(not _finde_ausgang(stadt, "waldsee").is_empty(), "Stadt hat einen Südweg zum Waldsee")
+	pruefer.pruefe_wahr(not _finde_ausgang(stadt, "hof").is_empty(), "Stadt hat eine Rückfahrt zum Hof")
+	pruefer.pruefe_gleich(str(_finde_ausgang(stadt, "hof").get("art", "")), "f150", "Stadt → Hof nutzt den Ford F150")
+	var westtor_ok: bool = false
+	var stadt_ausgaenge: Variant = stadt.get("ausgaenge", [])
+	if typeof(stadt_ausgaenge) == TYPE_ARRAY:
+		for a_v: Variant in stadt_ausgaenge:
+			if typeof(a_v) == TYPE_DICTIONARY and str((a_v as Dictionary).get("seite", "")) == "links":
+				westtor_ok = str((a_v as Dictionary).get("ziel", "")) == "" and str((a_v as Dictionary).get("hinweis", "")) != ""
+	pruefer.pruefe_wahr(westtor_ok, "Stadt-Ausgang Westen ist das offene Westtor als Platzhalter")
+	# Betriebe im Waldlager
+	var gebaeude: Array = _liste(daten, "gebaeude", "gebaeude")
+	for ort: String in ["holzfaellerlager", "erzmine", "steinbruch"]:
+		var eintrag: Dictionary = _finde(gebaeude, ort)
+		pruefer.pruefe_wahr(not eintrag.is_empty(), "Gebäude '%s' ist vorhanden" % ort)
+		pruefer.pruefe_gleich(str(eintrag.get("gebiet", "")), "sackgasse", "Gebäude '%s' steht im Waldlager (sackgasse)" % ort)
+		pruefer.pruefe_wahr(not bool(eintrag.get("platzierbar", true)), "Gebäude '%s' ist fest stehend (nicht platzierbar)" % ort)
+	# Speer-Wachen am Kolosseum, Runstein an der Waldlichtung
+	pruefer.pruefe_gleich(str(_finde(gebaeude, "speerwache").get("gebiet", "")), "kolosseum", "Speer-Wache steht im Kolosseum")
+	pruefer.pruefe_gleich(str(_finde(gebaeude, "runstein").get("gebiet", "")), "waldlichtung", "Runstein steht an der Waldlichtung")
+	# Arbeitsorte aller Tiere sind gültige Gebiete oder Gebäude
+	var gebaeude_index: Dictionary = _index(gebaeude)
+	for t_v: Variant in _liste(daten, "tiere", "tiere"):
+		if typeof(t_v) != TYPE_DICTIONARY:
+			continue
+		var arbeit: Variant = (t_v as Dictionary).get("arbeit")
+		if typeof(arbeit) == TYPE_DICTIONARY:
+			var ort2: String = str((arbeit as Dictionary).get("arbeitsort", ""))
+			pruefer.pruefe_wahr(gebiete_index.has(ort2) or gebaeude_index.has(ort2), "Arbeitsort '%s' von '%s' ist ein Gebiet oder Gebäude" % [ort2, str((t_v as Dictionary).get("id", ""))])
+	# Alle Accessoires ohne Vektor-Rig-Pfade
+	for a_v: Variant in _liste(daten, "accessoires", "accessoires"):
+		if typeof(a_v) == TYPE_DICTIONARY:
+			var grafik2: String = str((a_v as Dictionary).get("grafik", ""))
+			pruefer.pruefe_wahr(grafik2 == "" or grafik2.begins_with("res://assets/art/"), "Accessoire '%s' hat keinen Vektor-Rig-Pfad mehr" % str((a_v as Dictionary).get("id", "")))
 
 
 func test_13_gegenprobe_kaputte_daten() -> void:

@@ -1,228 +1,1165 @@
 {
   "tiere": [
     {
-      "id": "katze", "name": "Katze", "rolle": "sammler",
+      "id": "katze",
+      "name": "Katze",
+      "rolle": "sammler",
       "beschreibung": "Deine verschmuste Startkatze. Sie findet im Hof kleine Vorräte und öffnet dir den Weg zu den ersten Ressourcen.",
-      "gebiet": "hof", "seltenheit": "starter", "quelle": "start_katze",
-      "arbeit": {"ressource": "holz", "menge_pro_minute": 0.8, "arbeitsort": "hof"},
+      "gebiet": "hof",
+      "seltenheit": "starter",
+      "quelle": "start_katze",
+      "arbeit": {
+        "ressource": "holz",
+        "menge_pro_minute": 0.8,
+        "arbeitsort": "hof"
+      },
       "produkt": null,
-      "kampf": {"stil": "flink", "basis_angriff": 12, "basis_leben": 110, "geschwindigkeit": 11, "special": {"id": "kratzer", "name": "Kratzer", "beschreibung": "Ein schneller Hieb mit den Krallen.", "schaden_faktor": 1.5, "abklingzeit_runden": 3}},
+      "kampf": {
+        "stil": "flink",
+        "basis_angriff": 12,
+        "basis_leben": 110,
+        "geschwindigkeit": 11,
+        "special": {
+          "id": "kratzer",
+          "name": "Kratzer",
+          "beschreibung": "Ein schneller Hieb mit den Krallen.",
+          "schaden_faktor": 1.5,
+          "abklingzeit_runden": 3
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "sammelglueck", "name": "Sammelglück", "beschreibung": "10 % mehr Ertrag bei der Arbeit.", "effekt": {"typ": "ertrag_prozent", "wert": 10}},
-        {"stufe": 6, "id": "flinke_pfoten", "name": "Flinke Pfoten", "beschreibung": "5 % mehr Tempo im Kampf.", "effekt": {"typ": "tempo_prozent", "wert": 5}},
-        {"stufe": 10, "id": "fundnase", "name": "Fundnase", "beschreibung": "Zufallsfunde gelingen eine Stufe früher.", "effekt": {"typ": "fund_garantie", "wert": 1}}
+        {
+          "stufe": 3,
+          "id": "sammelglueck",
+          "name": "Sammelglück",
+          "beschreibung": "10 % mehr Ertrag bei der Arbeit.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 10
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "flinke_pfoten",
+          "name": "Flinke Pfoten",
+          "beschreibung": "5 % mehr Tempo im Kampf.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 5
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "fundnase",
+          "name": "Fundnase",
+          "beschreibung": "Zufallsfunde gelingen eine Stufe früher.",
+          "effekt": {
+            "typ": "fund_garantie",
+            "wert": 1
+          }
+        }
       ],
-      "rig": "res://assets/rigs/katze/katze.tscn", "groesse_px": [140, 140], "fussabdruck_px": [80, 30], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        140,
+        120
+      ],
+      "fussabdruck_px": [
+        80,
+        30
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "ente", "name": "Ente", "rolle": "sammler",
-      "beschreibung": "Eine aufgeweckte Ente vom Wildpfad. Sie sucht Kiesel am Ufer und verliert dabei feine Daunenfedern.",
-      "gebiet": "wildpfad", "seltenheit": "gewoehnlich", "quelle": "fund_ente",
-      "arbeit": {"ressource": "stein", "menge_pro_minute": 1.2, "arbeitsort": "wildpfad"},
-      "produkt": {"item": "daunenfeder", "menge_pro_stunde": 1.0, "braucht_zuneigung": 0},
-      "kampf": {"stil": "flink", "basis_angriff": 9, "basis_leben": 85, "geschwindigkeit": 12, "special": {"id": "schnabelhieb", "name": "Schnabelhieb", "beschreibung": "Ein flinker Pickser.", "schaden_faktor": 1.3, "abklingzeit_runden": 2}},
+      "id": "ente",
+      "name": "Ente",
+      "rolle": "sammler",
+      "beschreibung": "Eine aufgeweckte Ente vom Waldsee. Sie sucht Kiesel am Ufer und verliert dabei feine Daunenfedern.",
+      "gebiet": "waldsee",
+      "seltenheit": "gewoehnlich",
+      "quelle": "fund_ente",
+      "arbeit": {
+        "ressource": "stein",
+        "menge_pro_minute": 1.2,
+        "arbeitsort": "waldsee"
+      },
+      "produkt": {
+        "item": "daunenfeder",
+        "menge_pro_stunde": 1,
+        "braucht_zuneigung": 0
+      },
+      "kampf": {
+        "stil": "flink",
+        "basis_angriff": 9,
+        "basis_leben": 85,
+        "geschwindigkeit": 12,
+        "special": {
+          "id": "schnabelhieb",
+          "name": "Schnabelhieb",
+          "beschreibung": "Ein flinker Pickser.",
+          "schaden_faktor": 1.3,
+          "abklingzeit_runden": 2
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "watschelglueck", "name": "Watschelglück", "beschreibung": "10 % höhere Chance auf seltene Funde.", "effekt": {"typ": "seltener_fund_prozent", "wert": 10}},
-        {"stufe": 6, "id": "dichtes_gefieder", "name": "Dichtes Gefieder", "beschreibung": "8 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 8}},
-        {"stufe": 10, "id": "wasserfreund", "name": "Wasserfreund", "beschreibung": "8 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 8}}
+        {
+          "stufe": 3,
+          "id": "watschelglueck",
+          "name": "Watschelglück",
+          "beschreibung": "10 % höhere Chance auf seltene Funde.",
+          "effekt": {
+            "typ": "seltener_fund_prozent",
+            "wert": 10
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "dichtes_gefieder",
+          "name": "Dichtes Gefieder",
+          "beschreibung": "8 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 8
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "wasserfreund",
+          "name": "Wasserfreund",
+          "beschreibung": "8 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 8
+          }
+        }
       ],
-      "rig": "res://assets/rigs/ente/ente.tscn", "groesse_px": [95, 75], "fussabdruck_px": [60, 25], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        110,
+        100
+      ],
+      "fussabdruck_px": [
+        60,
+        25
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "ziege", "name": "Ziege", "rolle": "arbeiter",
+      "id": "ziege",
+      "name": "Ziege",
+      "rolle": "arbeiter",
       "beschreibung": "Eine kräftige Ziege. Sie zieht Holz zum Hof und gibt morgens frische Milch.",
-      "gebiet": "hof", "seltenheit": "gewoehnlich", "quelle": "ei_ziege",
-      "arbeit": {"ressource": "holz", "menge_pro_minute": 2.5, "arbeitsort": "hof"},
-      "produkt": {"item": "milch", "menge_pro_stunde": 1.2, "braucht_zuneigung": 0},
-      "kampf": {"stil": "tank", "basis_angriff": 10, "basis_leben": 150, "geschwindigkeit": 8, "special": {"id": "sturmlauf", "name": "Sturmlauf", "beschreibung": "Ein kräftiger Anlauf mit den Hörnern.", "schaden_faktor": 1.4, "abklingzeit_runden": 4}},
+      "gebiet": "hof",
+      "seltenheit": "gewoehnlich",
+      "quelle": "ei_ziege",
+      "arbeit": {
+        "ressource": "holz",
+        "menge_pro_minute": 2.5,
+        "arbeitsort": "hof"
+      },
+      "produkt": {
+        "item": "milch",
+        "menge_pro_stunde": 1.2,
+        "braucht_zuneigung": 0
+      },
+      "kampf": {
+        "stil": "tank",
+        "basis_angriff": 10,
+        "basis_leben": 150,
+        "geschwindigkeit": 8,
+        "special": {
+          "id": "sturmlauf",
+          "name": "Sturmlauf",
+          "beschreibung": "Ein kräftiger Anlauf mit den Hörnern.",
+          "schaden_faktor": 1.4,
+          "abklingzeit_runden": 4
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "ziegenkraft", "name": "Ziegenkraft", "beschreibung": "15 % mehr Ertrag bei der Arbeit.", "effekt": {"typ": "ertrag_prozent", "wert": 15}},
-        {"stufe": 6, "id": "dickes_fell", "name": "Dickes Fell", "beschreibung": "12 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 12}},
-        {"stufe": 10, "id": "ausdauer", "name": "Ausdauer", "beschreibung": "10 % mehr Offline-Ertrag.", "effekt": {"typ": "offline_prozent", "wert": 10}}
+        {
+          "stufe": 3,
+          "id": "ziegenkraft",
+          "name": "Ziegenkraft",
+          "beschreibung": "15 % mehr Ertrag bei der Arbeit.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 15
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "dickes_fell",
+          "name": "Dickes Fell",
+          "beschreibung": "12 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 12
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "ausdauer",
+          "name": "Ausdauer",
+          "beschreibung": "10 % mehr Offline-Ertrag.",
+          "effekt": {
+            "typ": "offline_prozent",
+            "wert": 10
+          }
+        }
       ],
-      "rig": "res://assets/rigs/ziege/ziege.tscn", "groesse_px": [160, 170], "fussabdruck_px": [100, 40], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        150,
+        130
+      ],
+      "fussabdruck_px": [
+        100,
+        40
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "huhn", "name": "Huhn", "rolle": "brut",
+      "id": "huhn",
+      "name": "Huhn",
+      "rolle": "brut",
       "beschreibung": "Ein fleißiges Huhn. Jeden Tag legt es ein Frühstücksei und macht allen Mut.",
-      "gebiet": "hof", "seltenheit": "gewoehnlich", "quelle": "ei_huhn",
+      "gebiet": "hof",
+      "seltenheit": "gewoehnlich",
+      "quelle": "ei_huhn",
       "arbeit": null,
-      "produkt": {"item": "fruehstuecksei", "menge_pro_stunde": 1.5, "braucht_zuneigung": 0},
-      "kampf": {"stil": "unterstuetzung", "basis_angriff": 7, "basis_leben": 80, "geschwindigkeit": 9, "special": {"id": "mutmacher", "name": "Mutmacher", "beschreibung": "Ein lautes Gackern, das alle stärkt.", "schaden_faktor": 1.1, "abklingzeit_runden": 3}},
+      "produkt": {
+        "item": "fruehstuecksei",
+        "menge_pro_stunde": 1.5,
+        "braucht_zuneigung": 0
+      },
+      "kampf": {
+        "stil": "unterstuetzung",
+        "basis_angriff": 7,
+        "basis_leben": 80,
+        "geschwindigkeit": 9,
+        "special": {
+          "id": "mutmacher",
+          "name": "Mutmacher",
+          "beschreibung": "Ein lautes Gackern, das alle stärkt.",
+          "schaden_faktor": 1.1,
+          "abklingzeit_runden": 3
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "frueher_wurm", "name": "Früher Wurm", "beschreibung": "2 Punkte mehr Zuneigung pro Aktion.", "effekt": {"typ": "zuneigung_pro_aktion", "wert": 2}},
-        {"stufe": 6, "id": "federkleid", "name": "Federkleid", "beschreibung": "8 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 8}},
-        {"stufe": 10, "id": "glueckshenne", "name": "Glückshenne", "beschreibung": "10 % höhere Chance auf seltene Funde.", "effekt": {"typ": "seltener_fund_prozent", "wert": 10}}
+        {
+          "stufe": 3,
+          "id": "frueher_wurm",
+          "name": "Früher Wurm",
+          "beschreibung": "2 Punkte mehr Zuneigung pro Aktion.",
+          "effekt": {
+            "typ": "zuneigung_pro_aktion",
+            "wert": 2
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "federkleid",
+          "name": "Federkleid",
+          "beschreibung": "8 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 8
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "glueckshenne",
+          "name": "Glückshenne",
+          "beschreibung": "10 % höhere Chance auf seltene Funde.",
+          "effekt": {
+            "typ": "seltener_fund_prozent",
+            "wert": 10
+          }
+        }
       ],
-      "rig": "", "groesse_px": [90, 90], "fussabdruck_px": [50, 25], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        90,
+        90
+      ],
+      "fussabdruck_px": [
+        50,
+        25
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "frosch", "name": "Frosch", "rolle": "kaempfer",
-      "beschreibung": "Ein quirliger Frosch vom Brunnenrand. Er kämpft mit Sprungkraft und einer langen Zunge.",
-      "gebiet": "wildpfad", "seltenheit": "gewoehnlich", "quelle": "fund_frosch",
+      "id": "frosch",
+      "name": "Frosch",
+      "rolle": "kaempfer",
+      "beschreibung": "Ein quirliger Frosch vom Ufer des Waldsees. Er kämpft mit Sprungkraft und einer langen Zunge.",
+      "gebiet": "waldsee",
+      "seltenheit": "gewoehnlich",
+      "quelle": "fund_frosch",
       "arbeit": null,
       "produkt": null,
-      "kampf": {"stil": "zauber", "basis_angriff": 16, "basis_leben": 95, "geschwindigkeit": 10, "special": {"id": "zungenhieb", "name": "Zungenhieb", "beschreibung": "Die Zunge schnellt blitzschnell nach vorn.", "schaden_faktor": 1.6, "abklingzeit_runden": 3}},
+      "kampf": {
+        "stil": "zauber",
+        "basis_angriff": 16,
+        "basis_leben": 95,
+        "geschwindigkeit": 10,
+        "special": {
+          "id": "zungenhieb",
+          "name": "Zungenhieb",
+          "beschreibung": "Die Zunge schnellt blitzschnell nach vorn.",
+          "schaden_faktor": 1.6,
+          "abklingzeit_runden": 3
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "sprungfeder", "name": "Sprungfeder", "beschreibung": "10 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 10}},
-        {"stufe": 6, "id": "schleimhaut", "name": "Schleimhaut", "beschreibung": "10 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 10}},
-        {"stufe": 10, "id": "giftblase", "name": "Giftblase", "beschreibung": "15 % mehr Angriff.", "effekt": {"typ": "angriff_prozent", "wert": 15}}
+        {
+          "stufe": 3,
+          "id": "sprungfeder",
+          "name": "Sprungfeder",
+          "beschreibung": "10 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 10
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "schleimhaut",
+          "name": "Schleimhaut",
+          "beschreibung": "10 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 10
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "giftblase",
+          "name": "Giftblase",
+          "beschreibung": "15 % mehr Angriff.",
+          "effekt": {
+            "typ": "angriff_prozent",
+            "wert": 15
+          }
+        }
       ],
-      "rig": "", "groesse_px": [80, 70], "fussabdruck_px": [55, 25], "sockets": ["kopf", "ruecken"]
+      "rig": "",
+      "groesse_px": [
+        80,
+        70
+      ],
+      "fussabdruck_px": [
+        55,
+        25
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken"
+      ]
     },
     {
-      "id": "schaf", "name": "Schaf", "rolle": "brut",
+      "id": "schaf",
+      "name": "Schaf",
+      "rolle": "brut",
       "beschreibung": "Ein gemütliches Schaf. Wenn es dir vertraut, liefert es wertvolle Wolle.",
-      "gebiet": "hof", "seltenheit": "gewoehnlich", "quelle": "ei_schaf",
+      "gebiet": "hof",
+      "seltenheit": "gewoehnlich",
+      "quelle": "ei_schaf",
       "arbeit": null,
-      "produkt": {"item": "wolle", "menge_pro_stunde": 1.0, "braucht_zuneigung": 20},
-      "kampf": {"stil": "tank", "basis_angriff": 8, "basis_leben": 140, "geschwindigkeit": 7, "special": {"id": "wollwall", "name": "Wollwall", "beschreibung": "Eine flauschige Deckung aus Wolle.", "schaden_faktor": 1.1, "abklingzeit_runden": 4}},
+      "produkt": {
+        "item": "wolle",
+        "menge_pro_stunde": 1,
+        "braucht_zuneigung": 20
+      },
+      "kampf": {
+        "stil": "tank",
+        "basis_angriff": 8,
+        "basis_leben": 140,
+        "geschwindigkeit": 7,
+        "special": {
+          "id": "wollwall",
+          "name": "Wollwall",
+          "beschreibung": "Eine flauschige Deckung aus Wolle.",
+          "schaden_faktor": 1.1,
+          "abklingzeit_runden": 4
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "weiche_wolle", "name": "Weiche Wolle", "beschreibung": "12 % mehr Ertrag.", "effekt": {"typ": "ertrag_prozent", "wert": 12}},
-        {"stufe": 6, "id": "dichtes_vlies", "name": "Dichtes Vlies", "beschreibung": "14 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 14}},
-        {"stufe": 10, "id": "wolltraum", "name": "Wolltraum", "beschreibung": "15 % mehr Offline-Ertrag.", "effekt": {"typ": "offline_prozent", "wert": 15}}
+        {
+          "stufe": 3,
+          "id": "weiche_wolle",
+          "name": "Weiche Wolle",
+          "beschreibung": "12 % mehr Ertrag.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 12
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "dichtes_vlies",
+          "name": "Dichtes Vlies",
+          "beschreibung": "14 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 14
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "wolltraum",
+          "name": "Wolltraum",
+          "beschreibung": "15 % mehr Offline-Ertrag.",
+          "effekt": {
+            "typ": "offline_prozent",
+            "wert": 15
+          }
+        }
       ],
-      "rig": "", "groesse_px": [150, 140], "fussabdruck_px": [95, 40], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        150,
+        140
+      ],
+      "fussabdruck_px": [
+        95,
+        40
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "eichhoernchen", "name": "Eichhörnchen", "rolle": "sammler",
-      "beschreibung": "Ein flinkes Eichhörnchen von der Lichtung. Es sammelt Holz und versteckt gern Vorräte.",
-      "gebiet": "lichtung", "seltenheit": "gewoehnlich", "quelle": "fund_eichhoernchen",
-      "arbeit": {"ressource": "holz", "menge_pro_minute": 2.0, "arbeitsort": "lichtung"},
+      "id": "eichhoernchen",
+      "name": "Eichhörnchen",
+      "rolle": "sammler",
+      "beschreibung": "Ein flinkes Eichhörnchen von der Waldlichtung. Es sammelt Holz und versteckt gern Vorräte.",
+      "gebiet": "waldlichtung",
+      "seltenheit": "gewoehnlich",
+      "quelle": "fund_eichhoernchen",
+      "arbeit": {
+        "ressource": "holz",
+        "menge_pro_minute": 2,
+        "arbeitsort": "waldlichtung"
+      },
       "produkt": null,
-      "kampf": {"stil": "flink", "basis_angriff": 10, "basis_leben": 75, "geschwindigkeit": 14, "special": {"id": "nussknacker", "name": "Nussknacker", "beschreibung": "Ein Knall mit einer harten Nuss.", "schaden_faktor": 1.4, "abklingzeit_runden": 3}},
+      "kampf": {
+        "stil": "flink",
+        "basis_angriff": 10,
+        "basis_leben": 75,
+        "geschwindigkeit": 14,
+        "special": {
+          "id": "nussknacker",
+          "name": "Nussknacker",
+          "beschreibung": "Ein Knall mit einer harten Nuss.",
+          "schaden_faktor": 1.4,
+          "abklingzeit_runden": 3
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "fleissige_pfoten", "name": "Fleißige Pfoten", "beschreibung": "12 % mehr Ertrag.", "effekt": {"typ": "ertrag_prozent", "wert": 12}},
-        {"stufe": 6, "id": "kletterkuenstler", "name": "Kletterkünstler", "beschreibung": "10 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 10}},
-        {"stufe": 10, "id": "versteck", "name": "Versteck", "beschreibung": "12 % höhere Chance auf seltene Funde.", "effekt": {"typ": "seltener_fund_prozent", "wert": 12}}
+        {
+          "stufe": 3,
+          "id": "fleissige_pfoten",
+          "name": "Fleißige Pfoten",
+          "beschreibung": "12 % mehr Ertrag.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 12
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "kletterkuenstler",
+          "name": "Kletterkünstler",
+          "beschreibung": "10 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 10
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "versteck",
+          "name": "Versteck",
+          "beschreibung": "12 % höhere Chance auf seltene Funde.",
+          "effekt": {
+            "typ": "seltener_fund_prozent",
+            "wert": 12
+          }
+        }
       ],
-      "rig": "", "groesse_px": [80, 85], "fussabdruck_px": [45, 22], "sockets": ["kopf", "ruecken"]
+      "rig": "",
+      "groesse_px": [
+        80,
+        85
+      ],
+      "fussabdruck_px": [
+        45,
+        22
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken"
+      ]
     },
     {
-      "id": "hund", "name": "Hund", "rolle": "kaempfer",
-      "beschreibung": "Ein treuer Hund von der Lichtung. Er beschützt den Hof und kämpft mit kräftigem Biss.",
-      "gebiet": "hof", "seltenheit": "selten", "quelle": "fund_hund",
+      "id": "hund",
+      "name": "Hund",
+      "rolle": "kaempfer",
+      "beschreibung": "Ein treuer Hund von der Waldlichtung. Er beschützt den Hof und kämpft mit kräftigem Biss.",
+      "gebiet": "hof",
+      "seltenheit": "selten",
+      "quelle": "fund_hund",
       "arbeit": null,
       "produkt": null,
-      "kampf": {"stil": "staerke", "basis_angriff": 18, "basis_leben": 130, "geschwindigkeit": 12, "special": {"id": "biss", "name": "Biss", "beschreibung": "Ein kräftiger Biss.", "schaden_faktor": 1.7, "abklingzeit_runden": 3}},
+      "kampf": {
+        "stil": "staerke",
+        "basis_angriff": 18,
+        "basis_leben": 130,
+        "geschwindigkeit": 12,
+        "special": {
+          "id": "biss",
+          "name": "Biss",
+          "beschreibung": "Ein kräftiger Biss.",
+          "schaden_faktor": 1.7,
+          "abklingzeit_runden": 3
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "wachhund", "name": "Wachhund", "beschreibung": "12 % mehr Angriff.", "effekt": {"typ": "angriff_prozent", "wert": 12}},
-        {"stufe": 6, "id": "flinker_lauf", "name": "Flinker Lauf", "beschreibung": "8 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 8}},
-        {"stufe": 10, "id": "spuernase", "name": "Spürnase", "beschreibung": "10 % mehr Gold.", "effekt": {"typ": "gold_prozent", "wert": 10}}
+        {
+          "stufe": 3,
+          "id": "wachhund",
+          "name": "Wachhund",
+          "beschreibung": "12 % mehr Angriff.",
+          "effekt": {
+            "typ": "angriff_prozent",
+            "wert": 12
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "flinker_lauf",
+          "name": "Flinker Lauf",
+          "beschreibung": "8 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 8
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "spuernase",
+          "name": "Spürnase",
+          "beschreibung": "10 % mehr Gold.",
+          "effekt": {
+            "typ": "gold_prozent",
+            "wert": 10
+          }
+        }
       ],
-      "rig": "", "groesse_px": [150, 130], "fussabdruck_px": [90, 35], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        150,
+        130
+      ],
+      "fussabdruck_px": [
+        90,
+        35
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "biene", "name": "Biene", "rolle": "sammler",
-      "beschreibung": "Eine fleißige Biene von der Lichtung. Sie sammelt Honig und findet seltene Funde.",
-      "gebiet": "lichtung", "seltenheit": "selten", "quelle": "ei_biene",
+      "id": "biene",
+      "name": "Biene",
+      "rolle": "sammler",
+      "beschreibung": "Eine fleißige Biene von der Waldlichtung. Sie sammelt Honig und findet seltene Funde.",
+      "gebiet": "waldlichtung",
+      "seltenheit": "selten",
+      "quelle": "ei_biene",
       "arbeit": null,
-      "produkt": {"item": "honig", "menge_pro_stunde": 0.8, "braucht_zuneigung": 10},
-      "kampf": {"stil": "unterstuetzung", "basis_angriff": 8, "basis_leben": 65, "geschwindigkeit": 13, "special": {"id": "stachelstich", "name": "Stachelstich", "beschreibung": "Ein schneller Stich.", "schaden_faktor": 1.5, "abklingzeit_runden": 3}},
+      "produkt": {
+        "item": "honig",
+        "menge_pro_stunde": 0.8,
+        "braucht_zuneigung": 10
+      },
+      "kampf": {
+        "stil": "unterstuetzung",
+        "basis_angriff": 8,
+        "basis_leben": 65,
+        "geschwindigkeit": 13,
+        "special": {
+          "id": "stachelstich",
+          "name": "Stachelstich",
+          "beschreibung": "Ein schneller Stich.",
+          "schaden_faktor": 1.5,
+          "abklingzeit_runden": 3
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "honigsammlerin", "name": "Honigsammlerin", "beschreibung": "15 % mehr Ertrag.", "effekt": {"typ": "ertrag_prozent", "wert": 15}},
-        {"stufe": 6, "id": "summflug", "name": "Summflug", "beschreibung": "15 % höhere Chance auf seltene Funde.", "effekt": {"typ": "seltener_fund_prozent", "wert": 15}},
-        {"stufe": 10, "id": "schwarmgeist", "name": "Schwarmgeist", "beschreibung": "6 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 6}}
+        {
+          "stufe": 3,
+          "id": "honigsammlerin",
+          "name": "Honigsammlerin",
+          "beschreibung": "15 % mehr Ertrag.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 15
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "summflug",
+          "name": "Summflug",
+          "beschreibung": "15 % höhere Chance auf seltene Funde.",
+          "effekt": {
+            "typ": "seltener_fund_prozent",
+            "wert": 15
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "schwarmgeist",
+          "name": "Schwarmgeist",
+          "beschreibung": "6 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 6
+          }
+        }
       ],
-      "rig": "", "groesse_px": [65, 60], "fussabdruck_px": [35, 18], "sockets": ["kopf", "ruecken"]
+      "rig": "",
+      "groesse_px": [
+        65,
+        60
+      ],
+      "fussabdruck_px": [
+        35,
+        18
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken"
+      ]
     },
     {
-      "id": "maulwurf", "name": "Maulwurf", "rolle": "arbeiter",
-      "beschreibung": "Ein ruhiger Maulwurf aus dem Bergwerk. Er gräbt unermüdlich Stein und ist mit sich im Reinen.",
-      "gebiet": "bergwerk", "seltenheit": "gewoehnlich", "quelle": "fund_maulwurf",
-      "arbeit": {"ressource": "stein", "menge_pro_minute": 2.0, "arbeitsort": "bergwerk"},
+      "id": "maulwurf",
+      "name": "Maulwurf",
+      "rolle": "arbeiter",
+      "beschreibung": "Ein ruhiger Maulwurf aus der Erzmine im Waldlager. Er gräbt unermüdlich Stein und ist mit sich im Reinen.",
+      "gebiet": "sackgasse",
+      "seltenheit": "gewoehnlich",
+      "quelle": "fund_maulwurf",
+      "arbeit": {
+        "ressource": "stein",
+        "menge_pro_minute": 2,
+        "arbeitsort": "sackgasse"
+      },
       "produkt": null,
-      "kampf": {"stil": "tank", "basis_angriff": 11, "basis_leben": 145, "geschwindigkeit": 6, "special": {"id": "buddeln", "name": "Buddeln", "beschreibung": "Wirft Erde und Steine auf.", "schaden_faktor": 1.2, "abklingzeit_runden": 4}},
+      "kampf": {
+        "stil": "tank",
+        "basis_angriff": 11,
+        "basis_leben": 145,
+        "geschwindigkeit": 6,
+        "special": {
+          "id": "buddeln",
+          "name": "Buddeln",
+          "beschreibung": "Wirft Erde und Steine auf.",
+          "schaden_faktor": 1.2,
+          "abklingzeit_runden": 4
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "grabepfoten", "name": "Grabepfoten", "beschreibung": "18 % mehr Ertrag.", "effekt": {"typ": "ertrag_prozent", "wert": 18}},
-        {"stufe": 6, "id": "fellmantel", "name": "Fellmantel", "beschreibung": "12 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 12}},
-        {"stufe": 10, "id": "tiefschlaf", "name": "Tiefschlaf", "beschreibung": "12 % mehr Offline-Ertrag.", "effekt": {"typ": "offline_prozent", "wert": 12}}
+        {
+          "stufe": 3,
+          "id": "grabepfoten",
+          "name": "Grabepfoten",
+          "beschreibung": "18 % mehr Ertrag.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 18
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "fellmantel",
+          "name": "Fellmantel",
+          "beschreibung": "12 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 12
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "tiefschlaf",
+          "name": "Tiefschlaf",
+          "beschreibung": "12 % mehr Offline-Ertrag.",
+          "effekt": {
+            "typ": "offline_prozent",
+            "wert": 12
+          }
+        }
       ],
-      "rig": "", "groesse_px": [95, 80], "fussabdruck_px": [60, 28], "sockets": ["kopf", "ruecken"]
+      "rig": "",
+      "groesse_px": [
+        95,
+        80
+      ],
+      "fussabdruck_px": [
+        60,
+        28
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken"
+      ]
     },
     {
-      "id": "esel", "name": "Esel", "rolle": "arbeiter",
-      "beschreibung": "Ein starker Esel. Er schleppt Erz aus dem Bergwerk herbei und gibt so schnell nicht auf.",
-      "gebiet": "bergwerk", "seltenheit": "selten", "quelle": "ei_esel",
-      "arbeit": {"ressource": "erz", "menge_pro_minute": 1.5, "arbeitsort": "bergwerk"},
+      "id": "esel",
+      "name": "Esel",
+      "rolle": "arbeiter",
+      "beschreibung": "Ein starker Esel. Er schleppt Erz aus der Erzmine herbei und gibt so schnell nicht auf.",
+      "gebiet": "sackgasse",
+      "seltenheit": "selten",
+      "quelle": "ei_esel",
+      "arbeit": {
+        "ressource": "erz",
+        "menge_pro_minute": 1.5,
+        "arbeitsort": "sackgasse"
+      },
       "produkt": null,
-      "kampf": {"stil": "staerke", "basis_angriff": 13, "basis_leben": 160, "geschwindigkeit": 7, "special": {"id": "tritt", "name": "Tritt", "beschreibung": "Ein kräftiger Doppeltritt.", "schaden_faktor": 1.6, "abklingzeit_runden": 4}},
+      "kampf": {
+        "stil": "staerke",
+        "basis_angriff": 13,
+        "basis_leben": 160,
+        "geschwindigkeit": 7,
+        "special": {
+          "id": "tritt",
+          "name": "Tritt",
+          "beschreibung": "Ein kräftiger Doppeltritt.",
+          "schaden_faktor": 1.6,
+          "abklingzeit_runden": 4
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "lastentraeger", "name": "Lastenträger", "beschreibung": "20 % mehr Ertrag.", "effekt": {"typ": "ertrag_prozent", "wert": 20}},
-        {"stufe": 6, "id": "zaeher_wille", "name": "Zäher Wille", "beschreibung": "15 % mehr Offline-Ertrag.", "effekt": {"typ": "offline_prozent", "wert": 15}},
-        {"stufe": 10, "id": "starker_ruecken", "name": "Starker Rücken", "beschreibung": "10 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 10}}
+        {
+          "stufe": 3,
+          "id": "lastentraeger",
+          "name": "Lastenträger",
+          "beschreibung": "20 % mehr Ertrag.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 20
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "zaeher_wille",
+          "name": "Zäher Wille",
+          "beschreibung": "15 % mehr Offline-Ertrag.",
+          "effekt": {
+            "typ": "offline_prozent",
+            "wert": 15
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "starker_ruecken",
+          "name": "Starker Rücken",
+          "beschreibung": "10 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 10
+          }
+        }
       ],
-      "rig": "", "groesse_px": [160, 150], "fussabdruck_px": [100, 45], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        160,
+        150
+      ],
+      "fussabdruck_px": [
+        100,
+        45
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "fledermaus", "name": "Fledermaus", "rolle": "kaempfer",
-      "beschreibung": "Eine flinke Fledermaus aus dem Stollen. Im Kampf ist sie kaum zu erwischen.",
-      "gebiet": "bergwerk", "seltenheit": "selten", "quelle": "fund_fledermaus",
+      "id": "fledermaus",
+      "name": "Fledermaus",
+      "rolle": "kaempfer",
+      "beschreibung": "Eine flinke Fledermaus aus der Erzmine im Waldlager. Im Kampf ist sie kaum zu erwischen.",
+      "gebiet": "sackgasse",
+      "seltenheit": "selten",
+      "quelle": "fund_fledermaus",
       "arbeit": null,
       "produkt": null,
-      "kampf": {"stil": "zauber", "basis_angriff": 17, "basis_leben": 80, "geschwindigkeit": 16, "special": {"id": "schallwelle", "name": "Schallwelle", "beschreibung": "Ein schriller Ortungsschrei.", "schaden_faktor": 1.5, "abklingzeit_runden": 3}},
+      "kampf": {
+        "stil": "zauber",
+        "basis_angriff": 17,
+        "basis_leben": 80,
+        "geschwindigkeit": 16,
+        "special": {
+          "id": "schallwelle",
+          "name": "Schallwelle",
+          "beschreibung": "Ein schriller Ortungsschrei.",
+          "schaden_faktor": 1.5,
+          "abklingzeit_runden": 3
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "echoortung", "name": "Echoortung", "beschreibung": "14 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 14}},
-        {"stufe": 6, "id": "nachtschwinge", "name": "Nachtschwinge", "beschreibung": "12 % mehr Angriff.", "effekt": {"typ": "angriff_prozent", "wert": 12}},
-        {"stufe": 10, "id": "feines_gehoer", "name": "Feines Gehör", "beschreibung": "10 % höhere Chance auf seltene Funde.", "effekt": {"typ": "seltener_fund_prozent", "wert": 10}}
+        {
+          "stufe": 3,
+          "id": "echoortung",
+          "name": "Echoortung",
+          "beschreibung": "14 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 14
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "nachtschwinge",
+          "name": "Nachtschwinge",
+          "beschreibung": "12 % mehr Angriff.",
+          "effekt": {
+            "typ": "angriff_prozent",
+            "wert": 12
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "feines_gehoer",
+          "name": "Feines Gehör",
+          "beschreibung": "10 % höhere Chance auf seltene Funde.",
+          "effekt": {
+            "typ": "seltener_fund_prozent",
+            "wert": 10
+          }
+        }
       ],
-      "rig": "", "groesse_px": [110, 80], "fussabdruck_px": [45, 20], "sockets": ["kopf", "ruecken"]
+      "rig": "",
+      "groesse_px": [
+        110,
+        80
+      ],
+      "fussabdruck_px": [
+        45,
+        20
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken"
+      ]
     },
     {
-      "id": "taube", "name": "Taube", "rolle": "kaempfer",
+      "id": "taube",
+      "name": "Taube",
+      "rolle": "kaempfer",
       "beschreibung": "Eine Stadt-Taube. Sie kennt jede Ecke und bringt Glück bei Gold und Kämpfen.",
-      "gebiet": "stadt", "seltenheit": "selten", "quelle": "ei_taube",
+      "gebiet": "stadt",
+      "seltenheit": "selten",
+      "quelle": "ei_taube",
       "arbeit": null,
       "produkt": null,
-      "kampf": {"stil": "unterstuetzung", "basis_angriff": 8, "basis_leben": 75, "geschwindigkeit": 14, "special": {"id": "aufwind", "name": "Aufwind", "beschreibung": "Ein kräftiger Flügelschlag.", "schaden_faktor": 1.1, "abklingzeit_runden": 2}},
+      "kampf": {
+        "stil": "unterstuetzung",
+        "basis_angriff": 8,
+        "basis_leben": 75,
+        "geschwindigkeit": 14,
+        "special": {
+          "id": "aufwind",
+          "name": "Aufwind",
+          "beschreibung": "Ein kräftiger Flügelschlag.",
+          "schaden_faktor": 1.1,
+          "abklingzeit_runden": 2
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "stadtbote", "name": "Stadtbote", "beschreibung": "10 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 10}},
-        {"stufe": 6, "id": "federpolster", "name": "Federpolster", "beschreibung": "8 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 8}},
-        {"stufe": 10, "id": "glitzerschnabel", "name": "Glitzerschnabel", "beschreibung": "10 % mehr Gold.", "effekt": {"typ": "gold_prozent", "wert": 10}}
+        {
+          "stufe": 3,
+          "id": "stadtbote",
+          "name": "Stadtbote",
+          "beschreibung": "10 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 10
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "federpolster",
+          "name": "Federpolster",
+          "beschreibung": "8 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 8
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "glitzerschnabel",
+          "name": "Glitzerschnabel",
+          "beschreibung": "10 % mehr Gold.",
+          "effekt": {
+            "typ": "gold_prozent",
+            "wert": 10
+          }
+        }
       ],
-      "rig": "", "groesse_px": [80, 75], "fussabdruck_px": [45, 20], "sockets": ["kopf", "ruecken"]
+      "rig": "",
+      "groesse_px": [
+        80,
+        75
+      ],
+      "fussabdruck_px": [
+        45,
+        20
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken"
+      ]
     },
     {
-      "id": "kuh", "name": "Kuh", "rolle": "brut",
+      "id": "kuh",
+      "name": "Kuh",
+      "rolle": "brut",
       "beschreibung": "Eine gemütliche Kuh. Mit genug Zuneigung gibt sie täglich frische Butter.",
-      "gebiet": "hof", "seltenheit": "selten", "quelle": "ei_kuh",
+      "gebiet": "hof",
+      "seltenheit": "selten",
+      "quelle": "ei_kuh",
       "arbeit": null,
-      "produkt": {"item": "butter", "menge_pro_stunde": 0.8, "braucht_zuneigung": 30},
-      "kampf": {"stil": "tank", "basis_angriff": 9, "basis_leben": 170, "geschwindigkeit": 6, "special": {"id": "stampfer", "name": "Stampfer", "beschreibung": "Ein schwerer Hufschlag.", "schaden_faktor": 1.3, "abklingzeit_runden": 4}},
+      "produkt": {
+        "item": "butter",
+        "menge_pro_stunde": 0.8,
+        "braucht_zuneigung": 30
+      },
+      "kampf": {
+        "stil": "tank",
+        "basis_angriff": 9,
+        "basis_leben": 170,
+        "geschwindigkeit": 6,
+        "special": {
+          "id": "stampfer",
+          "name": "Stampfer",
+          "beschreibung": "Ein schwerer Hufschlag.",
+          "schaden_faktor": 1.3,
+          "abklingzeit_runden": 4
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "fette_weide", "name": "Fette Weide", "beschreibung": "15 % mehr Ertrag.", "effekt": {"typ": "ertrag_prozent", "wert": 15}},
-        {"stufe": 6, "id": "warmes_fell", "name": "Warmes Fell", "beschreibung": "15 % mehr Leben.", "effekt": {"typ": "leben_prozent", "wert": 15}},
-        {"stufe": 10, "id": "ruhepol", "name": "Ruhepol", "beschreibung": "20 % mehr Offline-Ertrag.", "effekt": {"typ": "offline_prozent", "wert": 20}}
+        {
+          "stufe": 3,
+          "id": "fette_weide",
+          "name": "Fette Weide",
+          "beschreibung": "15 % mehr Ertrag.",
+          "effekt": {
+            "typ": "ertrag_prozent",
+            "wert": 15
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "warmes_fell",
+          "name": "Warmes Fell",
+          "beschreibung": "15 % mehr Leben.",
+          "effekt": {
+            "typ": "leben_prozent",
+            "wert": 15
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "ruhepol",
+          "name": "Ruhepol",
+          "beschreibung": "20 % mehr Offline-Ertrag.",
+          "effekt": {
+            "typ": "offline_prozent",
+            "wert": 20
+          }
+        }
       ],
-      "rig": "", "groesse_px": [170, 150], "fussabdruck_px": [105, 45], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        170,
+        150
+      ],
+      "fussabdruck_px": [
+        105,
+        45
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "fuchs", "name": "Fuchs", "rolle": "kaempfer",
-      "beschreibung": "Ein schlauer Fuchs von der Lichtung. Er ist schnell, listig und bringt Beute mit.",
-      "gebiet": "lichtung", "seltenheit": "episch", "quelle": "ei_fuchs",
+      "id": "fuchs",
+      "name": "Fuchs",
+      "rolle": "kaempfer",
+      "beschreibung": "Ein schlauer Fuchs von der Waldlichtung. Er ist schnell, listig und bringt Beute mit.",
+      "gebiet": "waldlichtung",
+      "seltenheit": "episch",
+      "quelle": "ei_fuchs",
       "arbeit": null,
       "produkt": null,
-      "kampf": {"stil": "flink", "basis_angriff": 20, "basis_leben": 115, "geschwindigkeit": 15, "special": {"id": "flinke_list", "name": "Flinke List", "beschreibung": "Ein überraschender Doppelangriff aus dem Hinterhalt.", "schaden_faktor": 1.8, "abklingzeit_runden": 4}},
+      "kampf": {
+        "stil": "flink",
+        "basis_angriff": 20,
+        "basis_leben": 115,
+        "geschwindigkeit": 15,
+        "special": {
+          "id": "flinke_list",
+          "name": "Flinke List",
+          "beschreibung": "Ein überraschender Doppelangriff aus dem Hinterhalt.",
+          "schaden_faktor": 1.8,
+          "abklingzeit_runden": 4
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "schleicher", "name": "Schleicher", "beschreibung": "15 % mehr Angriff.", "effekt": {"typ": "angriff_prozent", "wert": 15}},
-        {"stufe": 6, "id": "wendig", "name": "Wendig", "beschreibung": "12 % mehr Tempo.", "effekt": {"typ": "tempo_prozent", "wert": 12}},
-        {"stufe": 10, "id": "goldnase", "name": "Goldnase", "beschreibung": "15 % mehr Gold.", "effekt": {"typ": "gold_prozent", "wert": 15}}
+        {
+          "stufe": 3,
+          "id": "schleicher",
+          "name": "Schleicher",
+          "beschreibung": "15 % mehr Angriff.",
+          "effekt": {
+            "typ": "angriff_prozent",
+            "wert": 15
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "wendig",
+          "name": "Wendig",
+          "beschreibung": "12 % mehr Tempo.",
+          "effekt": {
+            "typ": "tempo_prozent",
+            "wert": 12
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "goldnase",
+          "name": "Goldnase",
+          "beschreibung": "15 % mehr Gold.",
+          "effekt": {
+            "typ": "gold_prozent",
+            "wert": 15
+          }
+        }
       ],
-      "rig": "", "groesse_px": [130, 110], "fussabdruck_px": [75, 30], "sockets": ["kopf", "ruecken", "pfote"]
+      "rig": "",
+      "groesse_px": [
+        130,
+        110
+      ],
+      "fussabdruck_px": [
+        75,
+        30
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken",
+        "pfote"
+      ]
     },
     {
-      "id": "eule", "name": "Eule", "rolle": "kaempfer",
-      "beschreibung": "Eine weise Eule aus dem Bergwerk. Ihr scharfer Blick findet Beute und seltene Schätze.",
-      "gebiet": "bergwerk", "seltenheit": "episch", "quelle": "ei_eule",
+      "id": "eule",
+      "name": "Eule",
+      "rolle": "kaempfer",
+      "beschreibung": "Eine weise Eule aus dem Waldlager. Ihr scharfer Blick findet Beute und seltene Schätze.",
+      "gebiet": "sackgasse",
+      "seltenheit": "episch",
+      "quelle": "ei_eule",
       "arbeit": null,
       "produkt": null,
-      "kampf": {"stil": "zauber", "basis_angriff": 21, "basis_leben": 120, "geschwindigkeit": 11, "special": {"id": "nachtflug", "name": "Nachtflug", "beschreibung": "Ein lautloser Sturzflug aus der Dunkelheit.", "schaden_faktor": 1.9, "abklingzeit_runden": 4}},
+      "kampf": {
+        "stil": "zauber",
+        "basis_angriff": 21,
+        "basis_leben": 120,
+        "geschwindigkeit": 11,
+        "special": {
+          "id": "nachtflug",
+          "name": "Nachtflug",
+          "beschreibung": "Ein lautloser Sturzflug aus der Dunkelheit.",
+          "schaden_faktor": 1.9,
+          "abklingzeit_runden": 4
+        }
+      },
       "passive": [
-        {"stufe": 3, "id": "scharfer_blick", "name": "Scharfer Blick", "beschreibung": "18 % mehr Angriff.", "effekt": {"typ": "angriff_prozent", "wert": 18}},
-        {"stufe": 6, "id": "weise_eule", "name": "Weise Eule", "beschreibung": "Spezial ist 1 Runde schneller bereit.", "effekt": {"typ": "spezial_abklingzeit", "wert": 1}},
-        {"stufe": 10, "id": "naechtlicher_fund", "name": "Nächtlicher Fund", "beschreibung": "20 % höhere Chance auf seltene Funde.", "effekt": {"typ": "seltener_fund_prozent", "wert": 20}}
+        {
+          "stufe": 3,
+          "id": "scharfer_blick",
+          "name": "Scharfer Blick",
+          "beschreibung": "18 % mehr Angriff.",
+          "effekt": {
+            "typ": "angriff_prozent",
+            "wert": 18
+          }
+        },
+        {
+          "stufe": 6,
+          "id": "weise_eule",
+          "name": "Weise Eule",
+          "beschreibung": "Spezial ist 1 Runde schneller bereit.",
+          "effekt": {
+            "typ": "spezial_abklingzeit",
+            "wert": 1
+          }
+        },
+        {
+          "stufe": 10,
+          "id": "naechtlicher_fund",
+          "name": "Nächtlicher Fund",
+          "beschreibung": "20 % höhere Chance auf seltene Funde.",
+          "effekt": {
+            "typ": "seltener_fund_prozent",
+            "wert": 20
+          }
+        }
       ],
-      "rig": "", "groesse_px": [110, 120], "fussabdruck_px": [55, 25], "sockets": ["kopf", "ruecken"]
+      "rig": "",
+      "groesse_px": [
+        110,
+        120
+      ],
+      "fussabdruck_px": [
+        55,
+        25
+      ],
+      "sockets": [
+        "kopf",
+        "ruecken"
+      ]
     }
   ]
 }

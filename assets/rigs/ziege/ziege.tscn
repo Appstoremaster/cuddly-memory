@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://assets/rigs/ziege/ziege_rig.gd" id="1_ziege"]
-
-[node name="Ziege" type="Node2D"]
-script = ExtResource("1_ziege")
-start_animation = "stehen"
-animation_laeuft = true

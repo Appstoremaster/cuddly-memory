@@ -1,36 +1,34 @@
 # Credits und Quellen – Assets
 
-Stand: 25.12.2026 (überarbeitete Fassung) · Agent 2. **Alle Spielgrafiken sind eigenes Material** (Vektor-Comic,
-direkt in GDScript gezeichnet). Keine KI-Bilder, keine Fremdgrafiken, keine Sounds, keine Texturen.
+Stand: 26.12.2026 · Agent 2. **Alle Spielgrafiken sind eigene Platzhalter** (einfache PNG-Formen, erzeugt mit
+`tools/platzhalter_erzeugen.gd`). Keine KI-Bilder und keine Fremdgrafiken im Spiel. Die früheren Vektor-Comic-Grafiken
+(`Polygon2D`-Gebäude, -Deko, Skelett-Rigs, Strohhut) wurden auf Nutzeranweisung **gestoppt und gelöscht**.
 
 | Datei / Pfad | Inhalt | Quelle | Lizenz | KI |
 | --- | --- | --- | --- | --- |
-| `assets/art/vektor/comic_zeichner.gd` | Vektor-Helfer (Ellipsen, organische Formen, Bögen, Rahmen, Schatten, Verläufe) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/hof/hof_hintergrund.gd`, `hof_hintergrund.tscn` | Hof-Hintergrund als eigene Szene (Ferne mit Hügeln und Baumhainen, Wiese, Wege, Teich, Grasdetails) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/stiltest/hof_stiltest.gd`, `stiltest.tscn` | Hof-Stiltest-Szene (Y-sortiert, nur Vorschau) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/stiltest/stiltest_vorschau.png` | Vorschaubild des Stiltests (Screenshot der Szene) | Eigener Screenshot | Projekt-Asset | nein |
-| `assets/art/gebaeude/gebaeude_comic.gd`, `farmhaus.tscn`, `stall.tscn` | Farmhaus und Stall in 3/4-Ansicht | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/deko/baum_comic.gd` | Laubbaum (4 Varianten: rund, hoch, breit, jung) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/deko/busch_comic.gd` | Busch (2 Varianten) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/deko/zaun_comic.gd` | Holzzaun | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/deko/blumen_comic.gd` | Blumen (5 Varianten) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/deko/stein_comic.gd` | Deko-Stein | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/deko/heuballen_comic.gd` | Strohballen | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/art/deko/schild_comic.gd` | Wegweiser (links/rechts) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/rigs/rig_helfer.gd` | Helfer: Bones, Polygon2D-Teile mit Kontur, Animationsspuren | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/rigs/katze/katze_rig.gd`, `katze.tscn` | Katzen-Skelett-Rig (Skeleton2D, Bone2D, Polygon2D, Sockets, `stehen`/`laufen`) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/rigs/ziege/ziege_rig.gd`, `ziege.tscn` | Ziegen-Skelett-Rig (gleicher Standard, Sockets, `stehen`/`laufen`) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/rigs/ente/ente_rig.gd`, `ente.tscn` | Enten-Skelett-Rig (gleicher Standard, Sockets, `stehen`/`laufen`) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `assets/rigs/accessoires/strohhut.gd`, `strohhut.tscn` | Strohhut-Accessoire für Socket `kopf` | Eigenes Werk (Projekt) | Projekt-Asset | nein |
-| `docs/stil_leitfaden.md` | Stil-Leitfaden (Palette, Regeln, Größen, Rig-Schnittstelle, Austauschbarkeit) | Eigenes Werk (Projekt) | Projektdokument | nein |
+| `tools/platzhalter_erzeugen.gd` | Generator für alle PNG-Platzhalter (reproduzierbar, headless) | Eigenes Werk (Projekt) | Projekt-Asset | nein |
+| `assets/art/hintergrund/*.png` (7) | Gebiets-Hintergründe in Weltgröße (Wiese, Wege, Flüsse, Brücke, Zaunlinie) | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/gebaeude/*.png` (10) | Farmhaus, Stall, Lager, Rathaus, Ausrüstungsladen, Eierladen, Kolosseum, Holzfällerlager, Erzmine, Steinbruch | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/deko/*.png` (10) | Baum, Busch, Blumenbeet, Stein, Heuballen, Zaun, Brunnen, Speer-Wache, Runstein, Tor | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/hof/zaun_segment.png` | Hofzaun, halbtransparent (Alpha ≤ 0,50), kachelbar | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/wege/weg_*.png` (4) | Platzierbare Wegkacheln (gerade, kurve, kreuzung, ende) | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/fahrzeuge/f150.png` | Oranger Pickup („Ford F150“), Platzhalter | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/tiere/*.png` (9) | Katze, Ziege, Ente, Tier-Platzhalter, Schatten, 4 Zustands-Symbole | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/accessoires/platzhalter.png` | Accessoire-Platzhalter (Rosette) | Generator (eigenes Werk) | Projekt-Asset | nein |
+| `assets/art/PLATZHALTER.md` | Manifest aller Platzhalter (Name, Größe, Anker, Orientierung) | Eigenes Werk (Projekt) | Projektdokument | nein |
+| `docs/stil_leitfaden.md` | Stil-Leitfaden (Referenz, Palette, Perspektive, PNG-Pipeline) | Eigenes Werk (Projekt) | Projektdokument | nein |
 
-## KI-Referenzbild
+## KI-Referenzbilder (nicht im Spiel)
 
-- Status: **nicht erzeugt** (Bildwerkzeug am 25.12.2026 erneut belegt). Prompt siehe `docs/stil_referenz_prompt.md`.
-- Ein Referenzbild wäre nur Stil-Vorbild und wird nicht im Spiel verwendet. Wenn erzeugt: hier mit Tool, Prompt und
-  Datum eintragen und unter `assets/art/referenz/stil_referenz.jpg` ablegen.
+| Datei | Inhalt | Quelle | Verwendung | KI |
+| --- | --- | --- | --- | --- |
+| `assets/art/referenz_stil.png` (Kopie `docs/stil_referenz_ki.jpg`) | Comic-Hof: Bauernhaus, Stall, Katze (mit Strohhut), Ziege, Enten, Teich, Zaun, Bäume, Hügel | Freebuff `generate_image`, 26.12.2026, Prompt in `docs/stil_referenz_prompt.md` | **Nur Stil-Referenz** für Palette, Perspektive, Licht, Proportionen – nicht als Spielgrafik verwendet | ja |
 
 ## Engine
 
 - Godot Engine 4.8-stable (MIT-Lizenz). Lizenztext: `Engine.get_license_text()`; zusätzlich `GODOT_COPYRIGHT.txt`
   der Engine. Wird im Spiel unter Credits angezeigt, sobald es einen Credits-Bildschirm gibt.
+
+## Sounds
+
+- Noch keine Sounddateien. Der Motorensound des F150 ist eine Code-Synthese (Platzhalter, Agent 3).

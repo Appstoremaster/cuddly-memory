@@ -1,497 +1,1162 @@
 extends Node2D
-## Basis-Layout für alle Gebiete (Agent 3: Welt, Gebäude-Platzierung, Ausgänge).
+## Gebiets-Szene für Farming Fighters (Agent 3: Welt, Hof, Kamera, Wege, F150).
 ##
-## Aufbau (Grafik strikt austauschbar):
-##   - Hintergrund: eigene Hof-Szene von Agent 2 (res://assets/art/hof/hof_hintergrund.tscn)
-##     oder eine klar markierte [PLATZHALTER]-Bühne (Vektorflächen in dieser Datei).
-##   - Welt (Y-sortiert nach Fußpunkt): Gebäude/Deko aus GameState.gebaeude_liste(gebiet_id).
-##     Grafik NUR über "grafik" aus data/gebaeude.json (Fallback GEBAEUDE_FALLBACK, wenn Daten fehlen).
-##   - Tore: aus data/gebiete.json (Fallback GEBIETS_FALLBACK), antippbar, gesperrt = Hinweis.
-##   - Platzhalter-Aktionen (Brunnen, Frösche, Run-Start, Stolleneingang): markierte Formen + Dialog.
-##   - Tiere: optionale Tierverwaltung von Agent 4 (res://scenes/animals/tier_verwaltung.tscn).
-##   - Ziehen: Gebäude/Deko per Maus oder Finger verschieben; Position über
-##     GameState.gebaeude_verschieben + SaveManager.speichern.
+## Vertrag: docs/welt_topologie.md (Gebiete, Größen, Anker, Platzhalter-PNGs).
+## Grafik: ausschließlich Sprite2D mit PNG-Platzhaltern aus assets/art/ (1:1 überschreibbar).
+## Keine Polygon2D-/Zeichnen-Grafik.
+##
+## Aufbau:
+##   - Hintergrund: Sprite2D res://assets/art/hintergrund/<gebiet>.png
+##   - Wege (nur Hof): Sprite2D-Kacheln aus GameState.wege_liste("hof"), Raster 96 px
+##   - Welt (y-sortiert): Zaun, Deko, Gebäude, Tore, Ford F150, Tiere (tier_verwaltung)
+##   - Kamera: Camera2D mit Clamping; Ziehen auf freier Fläche schwenkt die Kamera
+##   - Eingabe: Maus + Touch (Ziehen von Gebäuden/Wegen, Tippen auf Tore/Aktionen/Truck)
+##   - F150: Tipp startet die Fahrt (Tween + Motorsound-Synthese), danach Gebietswechsel
 ##
 ## Startargumente von Main: --gebiet=<id>, --screenshot=<pfad> --frames=N.
+## Zusatz für Vorschau: --kamera=x,y (setzt den Kamera-Fokus dieses Gebiets).
 
-const GebaeudeAnzeige = preload("res://scenes/world/gebaeude_anzeige.gd")
 const PlatzhalterDialog = preload("res://scenes/world/platzhalter_dialog.gd")
-const ZielMarkierung = preload("res://scenes/world/ziel_markierung.gd")
+const Motorsound = preload("res://scenes/world/motorsound.gd")
 
-const HOF_HINTERGRUND_SZENE: String = "res://assets/art/hof/hof_hintergrund.tscn"
 const TIER_VERWALTUNG_SZENE: String = "res://scenes/animals/tier_verwaltung.tscn"
-const PLATZHALTER_PANEL_SZENE: String = "res://scenes/animals/platzhalter_panel.tscn"
+## Version der Welt-Topologie. Ältere Spielstände (alte Hoffläche) werden einmalig neu gesetzt.
+const WELT_VERSION: int = 2
 
-## Erlaubter Bereich für Fußpunkte beim Ziehen (X 70..1210, Y 300..690).
-const SPIELFELD: Rect2 = Rect2(70.0, 300.0, 1140.0, 390.0)
-## Ab dieser Bewegung (Pixel) beginnt das Ziehen; darunter gilt der Druck als Tipp.
+const SICHT_FALLBACK: Vector2 = Vector2(1280.0, 720.0)
+## Ab dieser Bewegung (Bildschirmpixel) beginnt ein Ziehen; darunter gilt der Druck als Tipp.
 const ZIEH_SCHWELLE: float = 9.0
-## Schutz vor doppelter Verarbeitung: Touch erzeugt (Projekt-Einstellung) zusätzlich Mausereignisse.
+## Schutz vor doppelter Verarbeitung: Touch erzeugt (Projekteinstellung) zusätzlich Mausereignisse.
 const TOUCH_SCHUTZ_MS: int = 250
 
-const FARBE_RAND: Color = Color("4b372b")
-const FARBE_TEXT: Color = Color("4b372b")
-const FARBE_PLATZHALTER_SCHATTEN: Color = Color(0.22, 0.16, 0.1, 0.16)
+## Hof (docs/welt_topologie.md 2.1): Zaunlinie, Zaunsegment, Platzier- und Weidefläche.
+const HOF_ZAUN: Rect2 = Rect2(240.0, 760.0, 2720.0, 880.0)
+const HOF_ZAUN_SEGMENT: String = "res://assets/art/hof/zaun_segment.png"
+const HOF_PLATZIER_BEREICH: Rect2 = Rect2(300.0, 800.0, 2560.0, 760.0)
+const HOF_ZAUN_ANZAHL_OBEN: int = 14
+const HOF_ZAUN_ANZAHL_SEITE: int = 9
+## Zaun-Aussparungen an den Ausgängen (Weststraße, Ostweg, Südweg; docs/welt_topologie.md 2.1).
+## Segmente, die diese Flächen berühren, werden weggelassen, damit die Wege offen wirken.
+const HOF_ZAUN_AUSSPARUNGEN: Array = [
+	Rect2(144.0, 1060.0, 192.0, 200.0),
+	Rect2(2864.0, 1000.0, 192.0, 160.0),
+	Rect2(1520.0, 1544.0, 160.0, 96.0),
+]
+## Wegeraster Hof: 26 × 8 Kacheln à 96 px, Ursprung oben links.
+const WEG_KACHEL: float = 96.0
+const WEG_RASTER_ORIGIN: Vector2 = Vector2(288.0, 808.0)
+const WEG_RASTER_SPALTEN: int = 26
+const WEG_RASTER_ZEILEN: int = 8
+const WEG_TEXTUREN: Dictionary = {
+	"gerade": "res://assets/art/wege/weg_gerade.png",
+	"kurve": "res://assets/art/wege/weg_kurve.png",
+	"kreuzung": "res://assets/art/wege/weg_kreuzung.png",
+	"ende": "res://assets/art/wege/weg_ende.png",
+}
+const F150_TEXTUR: String = "res://assets/art/fahrzeuge/f150.png"
+## Geparkte Fußpunkte des Ford F150 laut docs/welt_topologie.md 2.1/2.2 (der Ausgangs-Anker
+## der Stadt liegt am Straßenrand [2500, 1180]; der Truck parkt bei [2330, 1260]).
+const F150_GEPARKT: Dictionary = {"hof": Vector2(150.0, 1200.0), "stadt": Vector2(2330.0, 1260.0)}
+const TOR_TEXTUR: String = "res://assets/art/deko/tor.png"
+const HINTERGRUND_PFAD: String = "res://assets/art/hintergrund/%s.png"
 
-## Gebiet-ID dieses Layouts: "hof", "wildpfad", "lichtung", "bergwerk" oder "stadt".
-@export var gebiet_id: String = "hof"
-## Nach dem Verschieben sofort speichern (in Prüfskripten abschaltbar).
-@export var automatisch_speichern: bool = true
-
-## Rückfall-Daten, falls data/gebiete.json (noch) fehlt. Daten haben immer Vorrang.
+## Gebietsdaten laut docs/welt_topologie.md. Data/gebiete.json hat Vorrang, wenn sie die neue
+## Topologie enthält (alle Ausgänge mit "anker"); sonst gilt dieser Fallback.
 const GEBIETS_FALLBACK: Dictionary = {
 	"hof": {
 		"name": "Hof",
+		"groesse_px": [3200, 2000],
+		"kamera_start": [900, 1100],
 		"ausgaenge": [
-			{"seite": "links", "ziel": "wildpfad", "label": "Wildpfad", "quest": ""},
-			{"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": ""},
-			{"seite": "unten", "ziel": "lichtung", "label": "Lichtung", "quest": ""},
+			{"seite": "links", "ziel": "stadt", "label": "Stadt (Ford F150)", "quest": "", "anker": [150, 1200], "art": "f150", "hinweis": ""},
+			{"seite": "rechts", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [3030, 1080], "art": "tor", "hinweis": ""},
+			{"seite": "unten", "ziel": "", "label": "Südweg", "quest": "", "anker": [1600, 1960], "art": "tor", "hinweis": "Südweg: freier Platzhalterweg (kommt später)."},
 		],
-	},
-	"wildpfad": {
-		"name": "Wildpfad",
-		"ausgaenge": [{"seite": "oben", "ziel": "hof", "label": "Zum Hof", "quest": ""}],
-	},
-	"lichtung": {
-		"name": "Wildfahrtlichtung",
-		"ausgaenge": [{"seite": "oben", "ziel": "hof", "label": "Zum Hof", "quest": ""}],
-	},
-	"bergwerk": {
-		"name": "Bergwerk",
-		"ausgaenge": [{"seite": "oben", "ziel": "hof", "label": "Zum Hof", "quest": ""}],
 	},
 	"stadt": {
 		"name": "Stadt",
-		"ausgaenge": [{"seite": "oben", "ziel": "hof", "label": "Zum Hof", "quest": ""}],
+		"groesse_px": [2560, 1440],
+		"kamera_start": [1280, 560],
+		"ausgaenge": [
+			{"seite": "oben", "ziel": "kolosseum", "label": "Kolosseum", "quest": "", "anker": [1260, 80], "art": "tor", "hinweis": ""},
+			{"seite": "links", "ziel": "", "label": "Westtor", "quest": "", "anker": [60, 900], "art": "tor", "hinweis": "Westtor: offen für spätere Gebiete (Platzhalter)."},
+			{"seite": "unten", "ziel": "waldsee", "label": "Waldsee", "quest": "", "anker": [480, 1360], "art": "tor", "hinweis": ""},
+			{"seite": "rechts", "ziel": "hof", "label": "Hof (Rückfahrt)", "quest": "", "anker": [2500, 1180], "art": "f150", "hinweis": ""},
+		],
+	},
+	"kolosseum": {
+		"name": "Kolosseum",
+		"groesse_px": [1600, 1000],
+		"kamera_start": [800, 560],
+		"ausgaenge": [
+			{"seite": "unten", "ziel": "stadt", "label": "Stadt", "quest": "", "anker": [800, 960], "art": "tor", "hinweis": ""},
+		],
+	},
+	"waldsee": {
+		"name": "Waldsee",
+		"groesse_px": [1920, 1080],
+		"kamera_start": [1100, 560],
+		"ausgaenge": [
+			{"seite": "rechts", "ziel": "stadt", "label": "Stadt", "quest": "", "anker": [1780, 120], "art": "tor", "hinweis": ""},
+		],
+	},
+	"kreuzung": {
+		"name": "Kreuzung",
+		"groesse_px": [1920, 1080],
+		"kamera_start": [900, 600],
+		"ausgaenge": [
+			{"seite": "links", "ziel": "hof", "label": "Hof", "quest": "", "anker": [90, 600], "art": "tor", "hinweis": ""},
+			{"seite": "rechts", "ziel": "waldlichtung", "label": "Waldlichtung", "quest": "", "anker": [1830, 600], "art": "tor", "hinweis": ""},
+			{"seite": "unten", "ziel": "sackgasse", "label": "Waldlager", "quest": "", "anker": [900, 1010], "art": "tor", "hinweis": ""},
+			{"seite": "oben", "ziel": "", "label": "Nordpfad", "quest": "", "anker": [900, 70], "art": "tor", "hinweis": "Nordpfad: noch gesperrt (Platzhalter)."},
+		],
+	},
+	"sackgasse": {
+		"name": "Waldlager",
+		"groesse_px": [1920, 1080],
+		"kamera_start": [1100, 500],
+		"ausgaenge": [
+			{"seite": "rechts", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [1760, 90], "art": "tor", "hinweis": ""},
+		],
+	},
+	"waldlichtung": {
+		"name": "Waldlichtung",
+		"groesse_px": [1600, 1000],
+		"kamera_start": [800, 560],
+		"ausgaenge": [
+			{"seite": "links", "ziel": "kreuzung", "label": "Kreuzung", "quest": "", "anker": [90, 820], "art": "tor", "hinweis": ""},
+		],
 	},
 }
 
-## Rückfall-Gebäude, falls data/gebaeude.json (noch) fehlt oder Felder leer sind.
-## Grafikpfade zeigen auf die bestehenden Bausteine aus docs/stil_leitfaden.md.
+## Gebäude-/Deko-Steckbriefe (nur Platzhalter-Grafik; Pfade laut docs/welt_topologie.md 4).
 const GEBAEUDE_FALLBACK: Dictionary = {
-	"farmhaus": {"name": "Farmhaus", "kategorie": "haus", "gebiet": "hof", "platzierbar": true, "groesse_px": [360, 280], "grafik": "res://assets/art/gebaeude/farmhaus.tscn"},
-	"stall": {"name": "Stall", "kategorie": "stall", "gebiet": "hof", "platzierbar": true, "groesse_px": [330, 290], "grafik": "res://assets/art/gebaeude/stall.tscn"},
-	"baum": {"name": "Baum", "kategorie": "deko", "gebiet": "hof", "platzierbar": true, "groesse_px": [230, 230], "grafik": "res://assets/art/deko/baum_comic.gd"},
-	"busch": {"name": "Busch", "kategorie": "deko", "gebiet": "hof", "platzierbar": true, "groesse_px": [110, 55], "grafik": "res://assets/art/deko/busch_comic.gd"},
-	"zaun": {"name": "Zaun", "kategorie": "deko", "gebiet": "hof", "platzierbar": true, "groesse_px": [150, 70], "grafik": "res://assets/art/deko/zaun_comic.gd"},
-	"blumenbeet": {"name": "Blumenbeet", "kategorie": "deko", "gebiet": "hof", "platzierbar": true, "groesse_px": [54, 50], "grafik": "res://assets/art/deko/blumen_comic.gd"},
-	"stein": {"name": "Stein", "kategorie": "deko", "gebiet": "hof", "platzierbar": true, "groesse_px": [52, 38], "grafik": "res://assets/art/deko/stein_comic.gd"},
-	"heuballen": {"name": "Heuballen", "kategorie": "deko", "gebiet": "hof", "platzierbar": true, "groesse_px": [108, 66], "grafik": "res://assets/art/deko/heuballen_comic.gd"},
-	"rathaus": {"name": "Rathaus", "kategorie": "stadt", "gebiet": "stadt", "platzierbar": false, "groesse_px": [240, 220], "grafik": ""},
-	"eierladen": {"name": "Eierladen", "kategorie": "stadt", "gebiet": "stadt", "platzierbar": false, "groesse_px": [210, 190], "grafik": ""},
-	"ausstatter": {"name": "Ausstatter", "kategorie": "stadt", "gebiet": "stadt", "platzierbar": false, "groesse_px": [210, 190], "grafik": ""},
-	"kolosseum": {"name": "Kolosseum", "kategorie": "stadt", "gebiet": "stadt", "platzierbar": false, "groesse_px": [260, 220], "grafik": ""},
+	"farmhaus": {"name": "Farmhaus", "grafik": "res://assets/art/gebaeude/farmhaus.png", "platzierbar": true, "groesse": [360, 280]},
+	"stall": {"name": "Stall", "grafik": "res://assets/art/gebaeude/stall.png", "platzierbar": true, "groesse": [330, 290]},
+	"lager": {"name": "Lager", "grafik": "res://assets/art/gebaeude/lager.png", "platzierbar": true, "groesse": [200, 160]},
+	"brunnen": {"name": "Brunnen", "grafik": "res://assets/art/deko/brunnen.png", "platzierbar": true, "groesse": [140, 140]},
+	"heuballen": {"name": "Heuballen", "grafik": "res://assets/art/deko/heuballen.png", "platzierbar": true, "groesse": [108, 66]},
+	"blumenbeet": {"name": "Blumenbeet", "grafik": "res://assets/art/deko/blumenbeet.png", "platzierbar": true, "groesse": [120, 64]},
+	"baum": {"name": "Baum", "grafik": "res://assets/art/deko/baum.png", "platzierbar": true, "groesse": [230, 240]},
+	"busch": {"name": "Busch", "grafik": "res://assets/art/deko/busch.png", "platzierbar": true, "groesse": [110, 60]},
+	"stein": {"name": "Stein", "grafik": "res://assets/art/deko/stein.png", "platzierbar": true, "groesse": [52, 40]},
+	"zaun": {"name": "Zaun", "grafik": "res://assets/art/deko/zaun.png", "platzierbar": true, "groesse": [150, 70]},
+	"rathaus": {"name": "Rathaus", "grafik": "res://assets/art/gebaeude/rathaus.png", "platzierbar": false, "groesse": [520, 420]},
+	"ausstatter": {"name": "Ausrüstungsladen", "grafik": "res://assets/art/gebaeude/ausstatter.png", "platzierbar": false, "groesse": [340, 300]},
+	"eierladen": {"name": "Eierladen", "grafik": "res://assets/art/gebaeude/eierladen.png", "platzierbar": false, "groesse": [300, 340]},
+	"kolosseum": {"name": "Kolosseum", "grafik": "res://assets/art/gebaeude/kolosseum.png", "platzierbar": false, "groesse": [760, 480]},
+	"holzfaellerlager": {"name": "Holzfällerlager", "grafik": "res://assets/art/gebaeude/holzfaellerlager.png", "platzierbar": false, "groesse": [380, 260]},
+	"erzmine": {"name": "Erzmine", "grafik": "res://assets/art/gebaeude/erzmine.png", "platzierbar": false, "groesse": [360, 260]},
+	"steinbruch": {"name": "Steinbruch", "grafik": "res://assets/art/gebaeude/steinbruch.png", "platzierbar": false, "groesse": [360, 240]},
+	"speerwache": {"name": "Speer-Wache", "grafik": "res://assets/art/deko/speerwache.png", "platzierbar": false, "groesse": [110, 180]},
+	"runstein": {"name": "Runstein", "grafik": "res://assets/art/deko/runstein.png", "platzierbar": false, "groesse": [160, 140]},
 }
 
-## Standard-Hof beim ersten Start (nur wenn der Spielstand für den Hof leer ist).
-const STANDARD_HOF: Array[Dictionary] = [
-	{"typ": "farmhaus", "position": Vector2(300.0, 400.0)},
-	{"typ": "stall", "position": Vector2(1000.0, 400.0)},
-	{"typ": "baum", "position": Vector2(58.0, 392.0)},
-	{"typ": "baum", "position": Vector2(656.0, 304.0)},
-	{"typ": "baum", "position": Vector2(1242.0, 330.0)},
-	{"typ": "zaun", "position": Vector2(472.0, 446.0)},
-	{"typ": "heuballen", "position": Vector2(894.0, 440.0)},
-	{"typ": "busch", "position": Vector2(168.0, 676.0)},
-	{"typ": "blumenbeet", "position": Vector2(530.0, 404.0)},
-	{"typ": "blumenbeet", "position": Vector2(236.0, 602.0)},
-	{"typ": "stein", "position": Vector2(466.0, 604.0)},
-	{"typ": "stein", "position": Vector2(942.0, 544.0)},
-]
+## Standard-Inhalte je Gebiet (Fußpunkte laut docs/welt_topologie.md 2.x), nur wenn die
+## Gebäudeliste des Gebiets leer ist. Eintrag: [typ, x, y].
+const STANDARD_SETZEN: Dictionary = {
+	"hof": [
+		["farmhaus", 700.0, 1100.0],
+		["stall", 2420.0, 1100.0],
+		["lager", 1520.0, 990.0],
+		["brunnen", 1880.0, 1360.0],
+		["heuballen", 1200.0, 1400.0],
+		["blumenbeet", 980.0, 1260.0],
+		["blumenbeet", 2680.0, 1420.0],
+		["baum", 460.0, 900.0],
+		["baum", 2760.0, 880.0],
+		["baum", 1560.0, 860.0],
+		["busch", 620.0, 1520.0],
+		["stein", 2120.0, 1500.0],
+	],
+	"stadt": [
+		["rathaus", 1280.0, 620.0],
+		["ausstatter", 640.0, 760.0],
+		["eierladen", 1900.0, 760.0],
+	],
+	"kolosseum": [
+		["kolosseum", 800.0, 560.0],
+	],
+	"sackgasse": [
+		["holzfaellerlager", 1400.0, 330.0],
+		["erzmine", 980.0, 600.0],
+		["steinbruch", 560.0, 860.0],
+	],
+	"waldlichtung": [
+		["runstein", 800.0, 620.0],
+	],
+}
 
-## Stadt-Dienste: Platzhalter-Texte für den Dialog (Titel kommt aus data/gebaeude.json).
-const DIENST_TEXTE: Dictionary = {
+## Statische Deko (nicht im Spielstand): [typ, x, y].
+const STATISCHE_DEKO: Dictionary = {
+	"kolosseum": [
+		["speerwache", 660.0, 760.0],
+		["speerwache", 940.0, 760.0],
+	],
+}
+
+## Platzhalter-Texte für Stadt-Dienste und Aktionsorte.
+const DIALOG_TEXTE: Dictionary = {
 	"rathaus": "[PLATZHALTER] Rathaus: Hier siehst du später deine Statistiken. Gilden folgen in einem späteren Ausbau.",
 	"eierladen": "[PLATZHALTER] Eierladen: Hier gibt es später Starter-Eier, Zubehör, Verbesserungen und den Brutkasten-Service.",
-	"ausstatter": "[PLATZHALTER] Ausstatter: Hier stellst du später aus Materialien Ausrüstung her (materialbasiert).",
-	"kolosseum": "[PLATZHALTER] Kolosseum: Teamwahl und Kämpfe 1 gegen mehrere mit Quest-Aufstieg. Deutlich schwerer als Dungeons, nur manuell, kein Zeitlimit. Belohnung: Gold.",
-}
-const STADT_REIHENFOLGE: Array[String] = ["rathaus", "eierladen", "ausstatter", "kolosseum"]
-const STADT_POSITIONEN: Dictionary = {
-	"rathaus": Vector2(238.0, 452.0),
-	"eierladen": Vector2(484.0, 486.0),
-	"ausstatter": Vector2(756.0, 486.0),
-	"kolosseum": Vector2(1048.0, 448.0),
+	"ausstatter": "[PLATZHALTER] Ausrüstungsladen: Hier stellst du später aus Materialien Ausrüstung her (materialbasiert).",
+	"kolosseum": "[PLATZHALTER] Kolosseum: Teamwahl und Kämpfe 1 gegen mehrere. Belohnung: Gold. Die Speer-Wachen lassen dich passieren.",
+	"holzfaellerlager": "[PLATZHALTER] Holzfällerlager: Arbeitsort für Holz. Tiere fällen hier später Stämme.",
+	"erzmine": "[PLATZHALTER] Erzmine: Arbeitsort für Erz. Tiere schürfen hier später Erz.",
+	"steinbruch": "[PLATZHALTER] Steinbruch: Arbeitsort für Stein. Tiere brechen hier später Steine.",
+	"runstein": "[PLATZHALTER] Start der Runs: Bis zu 5 Tiere, 3 Minuten Zeitlimit, Miniboss jede 5. Runde, Boss jede 10. Runde.",
+	"angelplatz": "[PLATZHALTER] Angelplatz: Hier angelst du später. Beim Angeln sind Eier und Frösche möglich.",
 }
 
-## Platzhalter-Aktionen der Arbeits- und Naturgebiete (antippbar, öffnen einen Dialog).
-const AKTIONEN: Dictionary = {
-	"wildpfad": [
-		{"id": "brunnen", "titel": "Brunnen", "form": "brunnen", "rect": Rect2(330, 340, 190, 160),
-			"text": "[PLATZHALTER] Brunnen: Hier angelst du später. Beim Angeln sind Eier möglich."},
-		{"id": "froesche", "titel": "Frösche", "form": "froesche", "rect": Rect2(760, 500, 220, 110),
-			"text": "[PLATZHALTER] Frösche: quak! Sie sitzen später am Wildpfad und geben Hinweise."},
-	],
-	"lichtung": [
-		{"id": "run_start", "titel": "Start der Runs", "form": "run_start", "rect": Rect2(470, 320, 340, 190),
-			"text": "[PLATZHALTER] Start der Runs: Bis zu 5 Tiere, 3 Minuten Zeitlimit (später optional 4 Minuten), Miniboss jede 5. Runde, Boss jede 10. Runde."},
-	],
-	"bergwerk": [
-		{"id": "stollen", "titel": "Bergwerk", "form": "stollen", "rect": Rect2(480, 300, 320, 220),
-			"text": "[PLATZHALTER] Bergwerk: Arbeitsort für Tiere (z. B. Erz schürfen). Arbeitsanimationen folgen mit Agent 4."},
-	],
-}
+## Gebiet-ID dieses Layouts (hof, stadt, kolosseum, waldsee, kreuzung, sackgasse, waldlichtung).
+@export var gebiet_id: String = "hof"
+## Nach dem Verschieben/Speichern sofort speichern (in Prüfskripten abschaltbar).
+@export var automatisch_speichern: bool = true
+## Dauer der F150-Fahrt in Sekunden (Prüfskripte verkürzen sie).
+@export var fahrt_dauer_sekunden: float = 1.8
 
 # --- Zustand ----------------------------------------------------------------
 
-var _datum_gebiet: Dictionary = {}
+var _daten: Dictionary = {}
+var _groesse: Vector2 = SICHT_FALLBACK
 var _ausgaenge: Array[Dictionary] = []
-var _hintergrund_knoten: Node2D = null
-var _hintergrund_api: Object = null
+
+var _hintergrund: Sprite2D = null
+var _wege_ebene: Node2D = null
 var _welt: Node2D = null
-var _tor_ebene: Node2D = null
-var _ziel_markierung: ZielMarkierung = null
-var _gebaeude_anzeigen: Dictionary = {}
-var _tor_knopf_je_ziel: Dictionary = {}
+var _schilder_ebene: Node2D = null
+var _kamera: Camera2D = null
+var _tier_verwaltung: Node = null
+var _motor: AudioStreamPlayer = null
 
-# Ziehen
-var _gezogen: GebaeudeAnzeige = null
-var _ziehen_instanz: String = ""
-var _ziehen_punkt_start: Vector2 = Vector2.ZERO
-var _ziehen_bewegt: bool = false
-var _letzter_touch_ms: int = -10000
+var _gebaeude: Array[Dictionary] = []
+var _tore: Array[Dictionary] = []
+var _aktionen: Array[Dictionary] = []
+var _statische_deko: Array[Sprite2D] = []
+var _zaun_segmente: Array[Sprite2D] = []
+var _wege_kacheln: Dictionary = {}
 
-# Dialog
+var _truck: Sprite2D = null
+var _truck_ausgang: Dictionary = {}
+var _truck_geparkt: Vector2 = Vector2.ZERO
+var _fahrt_aktiv: bool = false
+
 var _dialog_ebene: CanvasLayer = null
-var _dialog: Node = null
+var _dialog: Control = null
+
+# Eingabe
+var _gedrueckt: bool = false
+var _bewegt: bool = false
+var _druck_start: Vector2 = Vector2.ZERO
+var _druck_letzte: Vector2 = Vector2.ZERO
+var _aktion: String = ""
+var _gezogen_gebaeude: Dictionary = {}
+var _gezogene_kachel: Dictionary = {}
+var _leer_weg_zelle: Vector2i = Vector2i(-1, -1)
+var _tipp_tor: Dictionary = {}
+var _tipp_gebaeude: Dictionary = {}
+var _tipp_aktion: Dictionary = {}
+var _letzter_touch_ms: int = -100000
 
 
 # --- Aufbau -----------------------------------------------------------------
 
 func _ready() -> void:
 	add_to_group("gebiet_layout")
-	_datum_gebiet = _gebiet_daten_eintrag(gebiet_id)
-	_ausgaenge = _gebiet_ausgaenge()
-	# Standard-Gebäude nur beim ersten Start anlegen (Spielstand leer).
-	if gebiet_id == "hof":
-		_standard_hof_anlegen()
-	elif gebiet_id == "stadt":
-		_standard_stadt_anlegen()
-	_hintergrund_anlegen()
+	_gebiet_daten_laden()
+	_welt_migration()
+	_standard_anlegen()
+	_hintergrund_bauen()
+	_wege_ebene = Node2D.new()
+	_wege_ebene.name = "Wege"
+	_wege_ebene.z_index = -10
+	add_child(_wege_ebene)
 	_welt = Node2D.new()
 	_welt.name = "Welt"
 	_welt.y_sort_enabled = true
 	add_child(_welt)
-	_tor_ebene = Node2D.new()
-	_tor_ebene.name = "Tore"
-	add_child(_tor_ebene)
-	_ziel_markierung = ZielMarkierung.new()
-	_ziel_markierung.name = "ZielMarkierung"
-	_ziel_markierung.visible = false
-	_ziel_markierung.z_index = 60
-	add_child(_ziel_markierung)
-	_gebaeude_neu_aufbauen()
-	_tiere_einbinden()
-	_tore_neu_aufbauen()
-	EventBus.gebaeude_geaendert.connect(_bei_gebaeude_geaendert)
-	EventBus.spielstand_geladen.connect(_bei_spielstand_geladen)
-	queue_redraw()
+	_schilder_ebene = Node2D.new()
+	_schilder_ebene.name = "Schilder"
+	_schilder_ebene.z_index = 10
+	add_child(_schilder_ebene)
+	_zaun_bauen()
+	_statische_objekte_bauen()
+	_gebaeude_bauen()
+	_tore_bauen()
+	_truck_bauen()
+	_tier_verwaltung_anlegen()
+	_kamera_bauen()
+	_motorsound_bauen()
+	_wege_neu_laden()
+	EventBus.weg_geaendert.connect(_bei_weg_geaendert)
+	_ankunft_behandeln()
 
 
-func _hintergrund_anlegen() -> void:
-	# Hof: eigene, wiederverwendbare Hintergrund-Szene von Agent 2 (Fußpunkt-Regel, 1280x720).
-	# Andere Gebiete: markierte Platzhalter-Bühne aus _draw(). Später einfach eigene Szenen hier einsetzen.
-	if gebiet_id != "hof" or not ResourceLoader.exists(HOF_HINTERGRUND_SZENE):
+# --- Daten ------------------------------------------------------------------
+
+func _gebiet_daten_laden() -> void:
+	var fb: Dictionary = GEBIETS_FALLBACK.get(gebiet_id, {})
+	_daten = fb.duplicate(true)
+	var eintrag: Dictionary = Datenlader.eintrag("gebiete", "gebiete", gebiet_id)
+	if not eintrag.is_empty() and _eintrag_ist_neue_topologie(eintrag):
+		_daten = eintrag.duplicate(true)
+	_groesse = _groesse_aus_wert(_daten.get("groesse_px", [1280, 720]), SICHT_FALLBACK)
+	_ausgaenge = []
+	for wert: Variant in _daten.get("ausgaenge", []):
+		if typeof(wert) != TYPE_DICTIONARY:
+			continue
+		var ausgang: Dictionary = wert as Dictionary
+		if typeof(ausgang.get("anker")) != TYPE_ARRAY or (ausgang.get("anker") as Array).size() < 2:
+			continue
+		_ausgaenge.append(ausgang)
+
+
+func _eintrag_ist_neue_topologie(eintrag: Dictionary) -> bool:
+	var liste: Variant = eintrag.get("ausgaenge", null)
+	if typeof(liste) != TYPE_ARRAY or (liste as Array).is_empty():
+		return false
+	if typeof(eintrag.get("groesse_px")) != TYPE_ARRAY:
+		return false
+	for wert: Variant in liste as Array:
+		if typeof(wert) != TYPE_DICTIONARY:
+			return false
+		var d: Dictionary = wert as Dictionary
+		if not d.has("ziel"):
+			return false
+		if typeof(d.get("anker")) != TYPE_ARRAY or (d["anker"] as Array).size() < 2:
+			return false
+	return true
+
+
+## Alte Spielstände (Hoffläche 1280×720 mit alten Gebäudepositionen) einmalig zurücksetzen.
+func _welt_migration() -> void:
+	if int(GameState.daten.get("welt_version", 0)) < WELT_VERSION:
+		var gebaeude: Variant = GameState.daten.get("gebaeude", [])
+		if typeof(gebaeude) == TYPE_ARRAY and not (gebaeude as Array).is_empty():
+			GameState.daten["gebaeude"] = []
+		GameState.daten["welt_version"] = WELT_VERSION
+
+
+func _standard_anlegen() -> void:
+	if not GameState.gebaeude_liste(gebiet_id).is_empty():
 		return
-	var szene: PackedScene = load(HOF_HINTERGRUND_SZENE) as PackedScene
-	if szene == null:
+	var liste: Array = STANDARD_SETZEN.get(gebiet_id, []) as Array
+	if liste.is_empty():
 		return
-	var knoten: Node2D = szene.instantiate() as Node2D
-	if knoten == null:
-		return
-	knoten.name = "Hintergrund"
-	knoten.z_index = -10
-	add_child(knoten)
-	_hintergrund_knoten = knoten
-	if knoten.has_method("ausgang_position"):
-		_hintergrund_api = knoten
+	for wert: Variant in liste:
+		var eintrag: Array = wert as Array
+		GameState.gebaeude_hinzufuegen(str(eintrag[0]), gebiet_id, Vector2(float(eintrag[1]), float(eintrag[2])))
+	if automatisch_speichern:
+		SaveManager.speichern()
 
 
-func _tiere_einbinden() -> void:
-	# Agent 4 liefert die Tierverwaltung als Node2D; sie kommt in den Y-Sort-Bereich.
-	if _welt == null or not ResourceLoader.exists(TIER_VERWALTUNG_SZENE):
-		return
-	var szene: PackedScene = load(TIER_VERWALTUNG_SZENE) as PackedScene
-	if szene == null:
-		return
-	var knoten: Node = szene.instantiate()
-	if knoten == null:
-		return
-	if knoten is Node2D:
-		(knoten as Node2D).name = "Tierverwaltung"
-	_welt.add_child(knoten)
-
-
-# --- Standard-Inhalte -------------------------------------------------------
-
-func _standard_hof_anlegen() -> void:
-	if not GameState.gebaeude_liste("hof").is_empty():
-		return
-	for eintrag: Dictionary in STANDARD_HOF:
-		GameState.gebaeude_hinzufuegen(str(eintrag["typ"]), "hof", eintrag["position"])
-
-
-func _standard_stadt_anlegen() -> void:
-	if not GameState.gebaeude_liste("stadt").is_empty():
-		return
-	for typ: String in STADT_REIHENFOLGE:
-		var position: Vector2 = STADT_POSITIONEN.get(typ, Vector2(640.0, 470.0))
-		GameState.gebaeude_hinzufuegen(typ, "stadt", position)
-
-
-# --- Datenzugriff (Daten haben Vorrang, Fallback nur bei Lücken) ------------
-
-func _gebiet_daten_eintrag(id: String) -> Dictionary:
-	for eintrag: Variant in Datenlader.liste("gebiete", "gebiete"):
-		if typeof(eintrag) == TYPE_DICTIONARY and str((eintrag as Dictionary).get("id", "")) == id:
-			return eintrag as Dictionary
-	return {}
-
-
-func _gebiets_name(id: String) -> String:
-	var eintrag: Dictionary = _gebiet_daten_eintrag(id)
-	if not eintrag.is_empty() and str(eintrag.get("name", "")) != "":
-		return str(eintrag["name"])
-	var fb: Dictionary = GEBIETS_FALLBACK.get(id, {})
-	return str(fb.get("name", id.capitalize()))
-
-
-func _gebiet_ausgaenge() -> Array[Dictionary]:
-	var liste: Array[Dictionary] = []
-	var aus_daten: Variant = _datum_gebiet.get("ausgaenge", [])
-	if typeof(aus_daten) == TYPE_ARRAY and not (aus_daten as Array).is_empty():
-		for eintrag: Variant in aus_daten:
-			if typeof(eintrag) != TYPE_DICTIONARY:
-				continue
-			var daten: Dictionary = eintrag
-			var ziel: String = str(daten.get("ziel", "")).strip_edges()
-			if ziel == "":
-				continue
-			liste.append({
-				"seite": str(daten.get("seite", "tor")),
-				"ziel": ziel,
-				"label": str(daten.get("label", _gebiets_name(ziel))),
-				"quest": str(daten.get("quest", "")),
-			})
-	else:
-		var fb: Dictionary = GEBIETS_FALLBACK.get(gebiet_id, {})
-		for eintrag: Variant in fb.get("ausgaenge", []):
-			if typeof(eintrag) == TYPE_DICTIONARY:
-				liste.append((eintrag as Dictionary).duplicate())
-	# Rückweg zum Hof: jede Nicht-Hof-Szene braucht einen Ausgang zum Hof.
-	if gebiet_id != "hof":
-		var hat_hof: bool = false
-		for eintrag: Dictionary in liste:
-			if str(eintrag.get("ziel", "")) == "hof":
-				hat_hof = true
-				break
-		if not hat_hof:
-			liste.append({"seite": "oben", "ziel": "hof", "label": "Zum Hof", "quest": ""})
-	return liste
-
-
-## Zusammengeführter Gebäude-Datensatz: Daten haben Vorrang, Fallback füllt Lücken.
-func _gebaeude_eintrag(typ: String) -> Dictionary:
+func _gebaeude_info(typ: String) -> Dictionary:
 	var fb: Dictionary = GEBAEUDE_FALLBACK.get(typ, {})
-	var daten: Dictionary = Datenlader.eintrag("gebaeude", "gebaeude", typ)
-	if daten.is_empty():
-		if not fb.is_empty():
-			return fb.duplicate(true)
-		return {"name": typ.capitalize(), "kategorie": "deko", "groesse_px": [140, 120], "grafik": ""}
-	var zusammen: Dictionary = daten.duplicate(true)
-	for schluessel: Variant in fb.keys():
-		var ersetzen: bool = not zusammen.has(schluessel)
-		if not ersetzen:
-			var wert: Variant = zusammen[schluessel]
-			if typeof(wert) == TYPE_NIL:
-				ersetzen = true
-			elif typeof(wert) == TYPE_STRING and str(wert) == "":
-				ersetzen = true
-		if ersetzen:
-			zusammen[schluessel] = fb[schluessel]
-	return zusammen
+	var info: Dictionary = {
+		"typ": typ,
+		"name": str(fb.get("name", typ.capitalize())),
+		"grafik": str(fb.get("grafik", "")),
+		"platzierbar": bool(fb.get("platzierbar", false)),
+		"groesse": fb.get("groesse", [120, 120]),
+	}
+	var eintrag: Dictionary = Datenlader.eintrag("gebaeude", "gebaeude", typ)
+	if not eintrag.is_empty():
+		var name_wert: String = str(eintrag.get("name", ""))
+		if name_wert != "":
+			info["name"] = name_wert
+		var grafik_wert: String = str(eintrag.get("grafik", ""))
+		if grafik_wert.ends_with(".png"):
+			info["grafik"] = grafik_wert
+		if eintrag.has("platzierbar"):
+			info["platzierbar"] = bool(info["platzierbar"]) and bool(eintrag["platzierbar"])
+		if typeof(eintrag.get("groesse_px")) == TYPE_ARRAY and (eintrag["groesse_px"] as Array).size() >= 2:
+			info["groesse"] = eintrag["groesse_px"]
+	return info
 
 
-func _dienst_text(typ: String, daten: Dictionary) -> String:
-	if DIENST_TEXTE.has(typ):
-		return str(DIENST_TEXTE[typ])
-	if str(daten.get("kategorie", "")) == "stadt" or str(daten.get("gebiet", "")) == "stadt":
-		return "[PLATZHALTER] %s: Dieser Stadt-Dienst kommt später." % str(daten.get("name", typ))
+# --- Texturen und Hilfsknoten -----------------------------------------------
+
+## Lädt eine PNG-Textur; nutzt den Godot-Import, wenn vorhanden, sonst die Datei direkt.
+func _textur(pfad: String) -> Texture2D:
+	if pfad == "":
+		return null
+	if ResourceLoader.exists(pfad):
+		var ressource: Resource = load(pfad)
+		if ressource is Texture2D:
+			return ressource as Texture2D
+	if FileAccess.file_exists(pfad):
+		var bild: Image = Image.load_from_file(ProjectSettings.globalize_path(pfad))
+		if bild != null:
+			return ImageTexture.create_from_image(bild)
+	return null
+
+
+## Sprite2D mit Ursprung = Fußpunkt unten mittig (docs/welt_topologie.md 1).
+func _bild_knoten(pfad: String, groesse_ersatz: Vector2, fuss: Vector2, knoten_name: String) -> Sprite2D:
+	var s: Sprite2D = Sprite2D.new()
+	s.name = knoten_name
+	var tex: Texture2D = _textur(pfad)
+	s.texture = tex
+	var groesse: Vector2 = tex.get_size() if tex != null else groesse_ersatz
+	s.centered = false
+	s.offset = Vector2(-groesse.x * 0.5, -groesse.y)
+	s.position = fuss
+	s.set_meta("basis_groesse", groesse)
+	return s
+
+
+func _knoten_groesse(s: Sprite2D) -> Vector2:
+	if s.has_meta("basis_groesse"):
+		var wert: Variant = s.get_meta("basis_groesse")
+		if typeof(wert) == TYPE_VECTOR2:
+			return wert as Vector2
+	if s.texture != null:
+		return s.texture.get_size()
+	return Vector2(100.0, 100.0)
+
+
+## Rechteck eines Fußpunkt-Sprites in Weltkoordinaten.
+func _knoten_rechteck(s: Sprite2D, rand: float = 0.0) -> Rect2:
+	var groesse: Vector2 = _knoten_groesse(s)
+	var breite: float = groesse.x * absf(s.scale.x)
+	var hoehe: float = groesse.y * absf(s.scale.y)
+	return Rect2(s.position.x - breite * 0.5 - rand, s.position.y - hoehe - rand, breite + 2.0 * rand, hoehe + 2.0 * rand)
+
+
+func _groesse_aus_wert(wert: Variant, standard: Vector2 = Vector2(1280.0, 720.0)) -> Vector2:
+	if typeof(wert) == TYPE_VECTOR2:
+		return wert as Vector2
+	if typeof(wert) == TYPE_ARRAY and (wert as Array).size() >= 2:
+		return Vector2(float((wert as Array)[0]), float((wert as Array)[1]))
+	return standard
+
+
+func _ausgang_anker(ausgang: Dictionary) -> Vector2:
+	var wert: Variant = ausgang.get("anker", [0.0, 0.0])
+	if typeof(wert) == TYPE_ARRAY and (wert as Array).size() >= 2:
+		return Vector2(float((wert as Array)[0]), float((wert as Array)[1]))
+	return Vector2.ZERO
+
+
+func _ausgang_fahrzeug(ausgang: Dictionary) -> Vector2:
+	var wert: Variant = ausgang.get("fahrzeug", null)
+	if typeof(wert) == TYPE_ARRAY and (wert as Array).size() >= 2:
+		return Vector2(float((wert as Array)[0]), float((wert as Array)[1]))
+	if F150_GEPARKT.has(gebiet_id):
+		return F150_GEPARKT[gebiet_id] as Vector2
+	return _ausgang_anker(ausgang)
+
+
+func _ausgang_text(ausgang: Dictionary) -> String:
+	var text: String = str(ausgang.get("label", ""))
+	if text == "":
+		text = str(ausgang.get("ziel", ""))
+	if text.begins_with("←") or text.begins_with("→") or text.begins_with("↑") or text.begins_with("↓"):
+		return text
+	match str(ausgang.get("seite", "")):
+		"links":
+			return "← " + text
+		"rechts":
+			return text + " →"
+		"oben":
+			return "↑ " + text
+		"unten":
+			return "↓ " + text
+	return text
+
+
+func _schild_anlegen(text: String, mitte_oben: Vector2, breite: float = 300.0) -> Label:
+	var label: Label = Label.new()
+	label.name = "Schild"
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size = Vector2(breite, 32.0)
+	label.position = Vector2(mitte_oben.x - breite * 0.5, mitte_oben.y)
+	label.position.x = clampf(label.position.x, 6.0, maxf(6.0, _groesse.x - breite - 6.0))
+	label.position.y = clampf(label.position.y, 6.0, maxf(6.0, _groesse.y - 36.0))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", Color("4b372b"))
+	label.add_theme_color_override("font_outline_color", Color(0.99, 0.95, 0.86, 0.95))
+	label.add_theme_constant_override("outline_size", 8)
+	_schilder_ebene.add_child(label)
+	return label
+
+
+# --- Welt bauen -------------------------------------------------------------
+
+func _hintergrund_bauen() -> void:
+	var tex: Texture2D = _textur(HINTERGRUND_PFAD % gebiet_id)
+	_hintergrund = Sprite2D.new()
+	_hintergrund.name = "Hintergrund"
+	_hintergrund.centered = false
+	_hintergrund.texture = tex
+	if tex != null and tex.get_width() > 0 and tex.get_height() > 0:
+		_hintergrund.scale = Vector2(_groesse.x / float(tex.get_width()), _groesse.y / float(tex.get_height()))
+	_hintergrund.z_index = -100
+	add_child(_hintergrund)
+
+
+func _zaun_bauen() -> void:
+	_zaun_segmente.clear()
+	if gebiet_id != "hof":
+		return
+	var tex: Texture2D = _textur(HOF_ZAUN_SEGMENT)
+	var groesse: Vector2 = tex.get_size() if tex != null else Vector2(192.0, 96.0)
+	# Oben und unten: gleichmäßig über die Zaunbreite verteilt.
+	var schritt_x: float = HOF_ZAUN.size.x / float(HOF_ZAUN_ANZAHL_OBEN)
+	for i: int in HOF_ZAUN_ANZAHL_OBEN:
+		var cx: float = HOF_ZAUN.position.x + (float(i) + 0.5) * schritt_x
+		_zaun_segment(tex, groesse, Vector2(cx, HOF_ZAUN.position.y))
+		_zaun_segment(tex, groesse, Vector2(cx, HOF_ZAUN.end.y))
+	# Links und rechts: 9 Segmente je Seite von oben nach unten.
+	for i: int in HOF_ZAUN_ANZAHL_SEITE:
+		var cy: float = HOF_ZAUN.position.y + groesse.y + float(i) * 98.0
+		_zaun_segment(tex, groesse, Vector2(HOF_ZAUN.position.x, cy))
+		_zaun_segment(tex, groesse, Vector2(HOF_ZAUN.end.x, cy))
+
+
+func _zaun_segment(tex: Texture2D, groesse: Vector2, fuss: Vector2) -> void:
+	var rechteck: Rect2 = Rect2(fuss.x - groesse.x * 0.5, fuss.y - groesse.y, groesse.x, groesse.y)
+	for aussparung: Variant in HOF_ZAUN_AUSSPARUNGEN:
+		if rechteck.intersects(aussparung as Rect2):
+			return
+	var s: Sprite2D = Sprite2D.new()
+	s.name = "Zaun"
+	s.texture = tex
+	s.centered = false
+	s.offset = Vector2(-groesse.x * 0.5, -groesse.y)
+	s.position = fuss
+	s.set_meta("basis_groesse", groesse)
+	_welt.add_child(s)
+	_zaun_segmente.append(s)
+
+
+func _statische_objekte_bauen() -> void:
+	_aktionen.clear()
+	_statische_deko.clear()
+	for wert: Variant in STATISCHE_DEKO.get(gebiet_id, []):
+		var eintrag: Array = wert as Array
+		var typ: String = str(eintrag[0])
+		var info: Dictionary = _gebaeude_info(typ)
+		var s: Sprite2D = _bild_knoten(
+			str(info["grafik"]),
+			_groesse_aus_wert(info.get("groesse"), Vector2(110.0, 180.0)),
+			Vector2(float(eintrag[1]), float(eintrag[2])),
+			"Deko_" + typ
+		)
+		_welt.add_child(s)
+		_statische_deko.append(s)
+	if gebiet_id == "waldsee":
+		var s2: Sprite2D = _bild_knoten("res://assets/art/deko/brunnen.png", Vector2(140.0, 140.0), Vector2(820.0, 480.0), "Angelplatz")
+		_welt.add_child(s2)
+		_aktionen.append({"knoten": s2, "titel": "Angelplatz", "text": str(DIALOG_TEXTE.get("angelplatz", ""))})
+
+
+func _gebaeude_bauen() -> void:
+	_gebaeude.clear()
+	for wert: Variant in GameState.gebaeude_liste(gebiet_id):
+		if typeof(wert) != TYPE_DICTIONARY:
+			continue
+		var eintrag: Dictionary = wert as Dictionary
+		var typ: String = str(eintrag.get("typ", ""))
+		if typ == "":
+			continue
+		var instanz_id: String = str(eintrag.get("instanz_id", ""))
+		var info: Dictionary = _gebaeude_info(typ)
+		var fuss: Vector2 = GameState.gebaeude_position(instanz_id)
+		var s: Sprite2D = _bild_knoten(
+			str(info["grafik"]),
+			_groesse_aus_wert(info.get("groesse"), Vector2(120.0, 120.0)),
+			fuss,
+			"Gebaeude_" + instanz_id
+		)
+		_welt.add_child(s)
+		_gebaeude.append({
+			"instanz_id": instanz_id,
+			"typ": typ,
+			"knoten": s,
+			"platzierbar": bool(info.get("platzierbar", false)) and gebiet_id == "hof",
+			"name": str(info.get("name", typ)),
+			"dialog": str(DIALOG_TEXTE.get(typ, "")),
+		})
+
+
+func _tore_bauen() -> void:
+	_tore.clear()
+	for ausgang: Dictionary in _ausgaenge:
+		var art: String = str(ausgang.get("art", "tor"))
+		if art == "f150":
+			_tore.append({"ausgang": ausgang, "knoten": null, "ziel": str(ausgang.get("ziel", ""))})
+			continue
+		var anker: Vector2 = _ausgang_anker(ausgang)
+		var s: Sprite2D = _bild_knoten(TOR_TEXTUR, Vector2(160.0, 120.0), anker, "Tor_" + str(ausgang.get("ziel", "leer")))
+		_welt.add_child(s)
+		_tore.append({"ausgang": ausgang, "knoten": s, "ziel": str(ausgang.get("ziel", ""))})
+		var hoehe: float = _knoten_groesse(s).y
+		var label_x: float = anker.x
+		if str(ausgang.get("seite", "")) == "links":
+			label_x += 200.0
+		elif str(ausgang.get("seite", "")) == "rechts":
+			label_x -= 200.0
+		_schild_anlegen(_ausgang_text(ausgang), Vector2(label_x, anker.y - hoehe - 42.0), 300.0)
+
+
+func _truck_bauen() -> void:
+	_truck = null
+	_truck_ausgang = {}
+	for tor: Dictionary in _tore:
+		var ausgang: Dictionary = tor["ausgang"] as Dictionary
+		if str(ausgang.get("art", "tor")) == "f150":
+			_truck_ausgang = ausgang
+			break
+	if _truck_ausgang.is_empty():
+		return
+	_truck_geparkt = _ausgang_fahrzeug(_truck_ausgang)
+	_truck = _bild_knoten(F150_TEXTUR, Vector2(260.0, 120.0), _truck_geparkt, "FordF150")
+	if str(_truck_ausgang.get("seite", "")) == "links":
+		_truck.scale.x = -1.0
+	_welt.add_child(_truck)
+	var hoehe: float = _knoten_groesse(_truck).y
+	# Schild über dem Truck; im Hof etwas nach rechts, damit es in der Startansicht ganz lesbar ist.
+	var label_x: float = _truck_geparkt.x
+	if str(_truck_ausgang.get("seite", "")) == "links":
+		label_x += 300.0
+	_schild_anlegen(_ausgang_text(_truck_ausgang), Vector2(label_x, _truck_geparkt.y - hoehe - 44.0), 360.0)
+
+
+func _tier_verwaltung_anlegen() -> void:
+	_tier_verwaltung = null
+	if not ResourceLoader.exists(TIER_VERWALTUNG_SZENE):
+		return
+	var ressource: Resource = load(TIER_VERWALTUNG_SZENE)
+	if not (ressource is PackedScene):
+		return
+	_tier_verwaltung = (ressource as PackedScene).instantiate()
+	if _tier_verwaltung == null:
+		return
+	_tier_verwaltung.name = "TierVerwaltung"
+	_welt.add_child(_tier_verwaltung)
+
+
+func _motorsound_bauen() -> void:
+	_motor = AudioStreamPlayer.new()
+	_motor.name = "Motor"
+	_motor.volume_db = -6.0
+	add_child(_motor)
+
+
+# --- Kamera -----------------------------------------------------------------
+
+func _kamera_bauen() -> void:
+	_kamera = Camera2D.new()
+	_kamera.name = "Kamera"
+	_kamera.enabled = true
+	_kamera.position_smoothing_enabled = false
+	_kamera.limit_left = 0
+	_kamera.limit_top = 0
+	_kamera.limit_right = int(round(_groesse.x))
+	_kamera.limit_bottom = int(round(_groesse.y))
+	_kamera.position = _klemme_kamera(_kamera_start())
+	add_child(_kamera)
+
+
+func _kamera_start() -> Vector2:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--kamera="):
+			var teile: PackedStringArray = argument.substr(9).split(",")
+			if teile.size() >= 2 and teile[0].strip_edges().is_valid_float() and teile[1].strip_edges().is_valid_float():
+				return Vector2(float(teile[0]), float(teile[1]))
+	var fb: Dictionary = GEBIETS_FALLBACK.get(gebiet_id, {})
+	var wert: Variant = _daten.get("kamera_start", fb.get("kamera_start", null))
+	if typeof(wert) == TYPE_ARRAY and (wert as Array).size() >= 2:
+		return Vector2(float((wert as Array)[0]), float((wert as Array)[1]))
+	return _groesse * 0.5
+
+
+func _sicht_groesse() -> Vector2:
+	var vp: Viewport = get_viewport()
+	if vp != null:
+		var sicht: Vector2 = vp.get_visible_rect().size
+		if sicht.x > 1.0 and sicht.y > 1.0:
+			return sicht
+	return SICHT_FALLBACK
+
+
+func _klemme_kamera(ziel: Vector2) -> Vector2:
+	var sicht: Vector2 = _sicht_groesse()
+	var halb: Vector2 = sicht * 0.5
+	var ergebnis: Vector2 = ziel
+	if _groesse.x <= sicht.x:
+		ergebnis.x = _groesse.x * 0.5
+	else:
+		ergebnis.x = clampf(ziel.x, halb.x, _groesse.x - halb.x)
+	if _groesse.y <= sicht.y:
+		ergebnis.y = _groesse.y * 0.5
+	else:
+		ergebnis.y = clampf(ziel.y, halb.y, _groesse.y - halb.y)
+	return ergebnis
+
+
+## Setzt den Kamera-Fokus (geklemmt auf die Weltgröße).
+func kamera_setzen(ziel: Vector2) -> void:
+	if _kamera != null:
+		_kamera.position = _klemme_kamera(ziel)
+
+
+func _kamera_verschieben(delta: Vector2) -> void:
+	if _kamera != null:
+		_kamera.position = _klemme_kamera(_kamera.position + delta)
+
+
+## Bildschirmposition (Viewport, 1280×720-Logik) eines Weltpunkts.
+func bildschirm_position(welt: Vector2) -> Vector2:
+	var kamera_pos: Vector2 = _kamera.position if _kamera != null else _groesse * 0.5
+	return welt - kamera_pos + _sicht_groesse() * 0.5
+
+
+func _welt_pos(bildschirm: Vector2) -> Vector2:
+	var kamera_pos: Vector2 = _kamera.position if _kamera != null else _groesse * 0.5
+	return bildschirm + kamera_pos - _sicht_groesse() * 0.5
+
+
+# --- F150-Fahrt -------------------------------------------------------------
+
+func _ankunft_behandeln() -> void:
+	var ankunft: String = GameState.letzte_ankunft
+	if ankunft == "":
+		return
+	if gebiet_id == "hof" and ankunft == "hof_von_stadt" and _truck != null:
+		GameState.letzte_ankunft = ""
+		_fahrt_aktiv = true
+		_truck.position.x = _truck_geparkt.x - 470.0
+		_motor_abspielen()
+		var tween: Tween = create_tween()
+		tween.tween_property(_truck, "position:x", _truck_geparkt.x, maxf(0.02, fahrt_dauer_sekunden)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		await tween.finished
+		if not is_inside_tree():
+			return
+		_motor_stoppen()
+		_fahrt_aktiv = false
+	else:
+		# Merker passt nicht (mehr) zu diesem Gebiet: nur zurücksetzen.
+		GameState.letzte_ankunft = ""
+
+
+func _fahrt_starten(ziel: String) -> void:
+	if _fahrt_aktiv or _truck == null or ziel == "":
+		return
+	var seite: String = str(_truck_ausgang.get("seite", "links"))
+	var richtung: float = -1.0 if seite == "links" else 1.0
+	_fahrt_aktiv = true
+	_aktion = ""
+	_gedrueckt = false
+	_gezogen_gebaeude = {}
+	_gezogene_kachel = {}
+	_motor_abspielen()
+	var dauer: float = maxf(0.02, fahrt_dauer_sekunden)
+	var von_x: float = _truck.position.x
+	var nach_x: float = von_x + richtung * 520.0
+	var tween: Tween = create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(_truck, "position:x", nach_x, dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	if _kamera != null:
+		var sicht: Vector2 = _sicht_groesse()
+		var wunsch: Vector2 = _kamera.position
+		wunsch.x = (sicht.x * 0.5) if richtung < 0.0 else (_groesse.x - sicht.x * 0.5)
+		var kamera_ziel: Vector2 = _klemme_kamera(wunsch)
+		tween.tween_property(_kamera, "position:x", kamera_ziel.x, dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tween.finished
+	if not is_inside_tree():
+		return
+	_motor_stoppen()
+	# Merker beschreibt die Ankunft im Zielgebiet: "<Ziel>_von_<Start>".
+	if ziel == "stadt":
+		GameState.letzte_ankunft = "stadt_von_hof"
+	elif ziel == "hof":
+		GameState.letzte_ankunft = "hof_von_stadt"
+	else:
+		GameState.letzte_ankunft = ""
+	_fahrt_aktiv = false
+	GameState.gebiet_wechseln(ziel)
+
+
+func _motor_abspielen() -> void:
+	if _motor == null:
+		return
+	_motor.stream = Motorsound.erzeuge_stream(maxf(0.2, fahrt_dauer_sekunden + 0.3))
+	_motor.volume_db = -6.0
+	_motor.play()
+
+
+func _motor_stoppen() -> void:
+	if _motor != null and _motor.playing:
+		_motor.stop()
+
+
+# --- Wege (platzierbare Dekorationswege) ------------------------------------
+
+func _bei_weg_geaendert(_instanz_id: String) -> void:
+	if not is_inside_tree():
+		return
+	_wege_neu_laden()
+
+
+func _wege_neu_laden() -> void:
+	if _wege_ebene == null:
+		return
+	for kind: Node in _wege_ebene.get_children():
+		_wege_ebene.remove_child(kind)
+		kind.queue_free()
+	_wege_kacheln.clear()
+	if gebiet_id != "hof":
+		return
+	for wert: Variant in GameState.wege_liste(gebiet_id):
+		if typeof(wert) != TYPE_DICTIONARY:
+			continue
+		var eintrag: Dictionary = wert as Dictionary
+		var instanz_id: String = str(eintrag.get("instanz_id", ""))
+		if instanz_id == "":
+			continue
+		var typ: String = str(eintrag.get("typ", "gerade"))
+		var s: Sprite2D = Sprite2D.new()
+		s.name = "Weg_" + instanz_id
+		s.texture = _textur(str(WEG_TEXTUREN.get(typ, WEG_TEXTUREN["gerade"])))
+		s.position = GameState.weg_position(instanz_id)
+		s.rotation_degrees = float(int(eintrag.get("rotation", 0)) * 90)
+		s.set_meta("instanz_id", instanz_id)
+		_wege_ebene.add_child(s)
+		_wege_kacheln[instanz_id] = s
+
+
+func _wege_modus_aktiv() -> bool:
+	return gebiet_id == "hof" and bool(GameState.weg_werkzeug.get("aktiv", false))
+
+
+func _zelle_aus_welt(welt: Vector2) -> Vector2i:
+	var col: int = int(floor((welt.x - WEG_RASTER_ORIGIN.x) / WEG_KACHEL))
+	var row: int = int(floor((welt.y - WEG_RASTER_ORIGIN.y) / WEG_KACHEL))
+	return Vector2i(col, row)
+
+
+func _zelle_gueltig(zelle: Vector2i) -> bool:
+	return zelle.x >= 0 and zelle.x < WEG_RASTER_SPALTEN and zelle.y >= 0 and zelle.y < WEG_RASTER_ZEILEN
+
+
+func _zelle_geklemmt(zelle: Vector2i) -> Vector2i:
+	return Vector2i(clampi(zelle.x, 0, WEG_RASTER_SPALTEN - 1), clampi(zelle.y, 0, WEG_RASTER_ZEILEN - 1))
+
+
+func _zellen_mitte(zelle: Vector2i) -> Vector2:
+	return WEG_RASTER_ORIGIN + Vector2((float(zelle.x) + 0.5) * WEG_KACHEL, (float(zelle.y) + 0.5) * WEG_KACHEL)
+
+
+func _kachel_id_bei(welt: Vector2) -> String:
+	var zelle: Vector2i = _zelle_aus_welt(welt)
+	if not _zelle_gueltig(zelle):
+		return ""
+	for wert: Variant in GameState.wege_liste(gebiet_id):
+		if typeof(wert) != TYPE_DICTIONARY:
+			continue
+		var eintrag: Dictionary = wert as Dictionary
+		var instanz_id: String = str(eintrag.get("instanz_id", ""))
+		if instanz_id != "" and _zelle_aus_welt(GameState.weg_position(instanz_id)) == zelle:
+			return instanz_id
 	return ""
 
 
-# --- Gebäude anzeigen, neu aufbauen -----------------------------------------
-
-func _gebaeude_neu_aufbauen() -> void:
-	if _welt == null:
-		return
-	_drag_abbrechen()
-	for kind: Node in _welt.get_children():
-		if kind.is_in_group("gebaeude_anzeige"):
-			_welt.remove_child(kind)
-			kind.queue_free()
-	_gebaeude_anzeigen.clear()
-	for eintrag: Variant in GameState.gebaeude_liste(gebiet_id):
-		if typeof(eintrag) != TYPE_DICTIONARY:
+func _zelle_belegt(zelle: Vector2i, ausser_id: String) -> bool:
+	for wert: Variant in GameState.wege_liste(gebiet_id):
+		if typeof(wert) != TYPE_DICTIONARY:
 			continue
-		var daten_eintrag: Dictionary = eintrag
-		var instanz_id: String = str(daten_eintrag.get("instanz_id", ""))
-		var typ: String = str(daten_eintrag.get("typ", ""))
-		if instanz_id == "" or typ == "":
+		var eintrag: Dictionary = wert as Dictionary
+		var instanz_id: String = str(eintrag.get("instanz_id", ""))
+		if instanz_id == "" or instanz_id == ausser_id:
 			continue
-		var daten: Dictionary = _gebaeude_eintrag(typ)
-		var anzeige: GebaeudeAnzeige = GebaeudeAnzeige.new()
-		anzeige.einrichten(instanz_id, typ, daten, str(daten.get("grafik", "")), _dienst_text(typ, daten))
-		anzeige.position = GameState.gebaeude_position(instanz_id)
-		anzeige.add_to_group("gebaeude_anzeige")
-		_welt.add_child(anzeige)
-		_gebaeude_anzeigen[instanz_id] = anzeige
-
-
-func _bei_gebaeude_geaendert(_instanz_id: String) -> void:
-	if _gezogen != null:
-		return
-	_gebaeude_neu_aufbauen()
-
-
-func _bei_spielstand_geladen() -> void:
-	if _gezogen != null:
-		return
-	_gebaeude_neu_aufbauen()
-	_tore_neu_aufbauen()
-
-
-# --- Tore -------------------------------------------------------------------
-
-func _tor_gesperrt(eintrag: Dictionary) -> bool:
-	var quest: String = str(eintrag.get("quest", ""))
-	if quest != "" and not GameState.quest_abgeschlossen(quest):
-		return true
-	var ziel: String = str(eintrag.get("ziel", ""))
-	if not GameState.ist_gebiet_freigeschaltet(ziel):
-		return true
-	var ziel_daten: Dictionary = _gebiet_daten_eintrag(ziel)
-	var freischaltung: Variant = ziel_daten.get("freischaltung", {})
-	if typeof(freischaltung) == TYPE_DICTIONARY:
-		var fq: String = str((freischaltung as Dictionary).get("quest", ""))
-		if fq != "" and not GameState.quest_abgeschlossen(fq):
+		if _zelle_aus_welt(GameState.weg_position(instanz_id)) == zelle:
 			return true
 	return false
 
 
-func _tore_neu_aufbauen() -> void:
-	if _tor_ebene == null:
+func _zelle_durch_objekt(zelle: Vector2i) -> bool:
+	var mitte: Vector2 = _zellen_mitte(zelle)
+	var zell_rechteck: Rect2 = Rect2(mitte.x - WEG_KACHEL * 0.5, mitte.y - WEG_KACHEL * 0.5, WEG_KACHEL, WEG_KACHEL)
+	for geb: Dictionary in _gebaeude:
+		var knoten: Sprite2D = geb["knoten"] as Sprite2D
+		if _knoten_rechteck(knoten).intersects(zell_rechteck):
+			return true
+	for akt: Dictionary in _aktionen:
+		var akt_knoten: Sprite2D = akt["knoten"] as Sprite2D
+		if _knoten_rechteck(akt_knoten).intersects(zell_rechteck):
+			return true
+	return false
+
+
+func _weg_legen(zelle: Vector2i) -> void:
+	if gebiet_id != "hof" or not _zelle_gueltig(zelle):
 		return
-	for kind: Node in _tor_ebene.get_children():
-		_tor_ebene.remove_child(kind)
-		kind.queue_free()
-	_tor_knopf_je_ziel.clear()
-	for eintrag: Dictionary in _ausgaenge:
-		var knopf: Button = _tor_knopf_bauen(eintrag)
-		_tor_ebene.add_child(knopf)
-		_tor_knopf_je_ziel[str(eintrag.get("ziel", ""))] = knopf
-
-
-func _tor_knopf_bauen(eintrag: Dictionary) -> Button:
-	var seite: String = str(eintrag.get("seite", "tor"))
-	var ziel: String = str(eintrag.get("ziel", ""))
-	var label: String = str(eintrag.get("label", _gebiets_name(ziel)))
-	var gesperrt: bool = _tor_gesperrt(eintrag)
-	var beschriftung: String = label
-	match seite:
-		"links": beschriftung = "← " + label
-		"rechts": beschriftung = label + " →"
-		"unten": beschriftung = "↓ " + label
-		"oben": beschriftung = "↑ " + label
-	if gesperrt:
-		beschriftung += " (gesperrt)"
-	var knopf: Button = Button.new()
-	knopf.name = "Tor_" + ziel
-	knopf.text = beschriftung
-	knopf.focus_mode = Control.FOCUS_NONE
-	knopf.mouse_filter = Control.MOUSE_FILTER_STOP
-	knopf.add_theme_font_size_override("font_size", 21)
-	knopf.add_theme_color_override("font_color", FARBE_TEXT if not gesperrt else Color("6f6254"))
-	knopf.add_theme_color_override("font_hover_color", FARBE_TEXT)
-	knopf.add_theme_color_override("font_pressed_color", FARBE_TEXT)
-	var rand: Color = FARBE_RAND if not gesperrt else Color("a3917c")
-	knopf.add_theme_stylebox_override("normal", _knopf_stil(Color(0.99, 0.94, 0.82, 0.96) if not gesperrt else Color(0.9, 0.86, 0.78, 0.94), rand))
-	knopf.add_theme_stylebox_override("hover", _knopf_stil(Color(1.0, 0.97, 0.88, 0.98), FARBE_RAND))
-	knopf.add_theme_stylebox_override("pressed", _knopf_stil(Color(0.94, 0.86, 0.7, 0.98), FARBE_RAND))
-	knopf.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var groesse: Vector2 = Vector2(242.0, 58.0)
-	knopf.size = groesse
-	knopf.custom_minimum_size = groesse
-	match seite:
-		"links":
-			var p_links: Vector2 = _ausgang_position("links")
-			knopf.position = Vector2(12.0, clampf(p_links.y - 30.0, 130.0, 620.0))
-		"rechts":
-			var p_rechts: Vector2 = _ausgang_position("rechts")
-			knopf.position = Vector2(1268.0 - groesse.x, clampf(p_rechts.y - 30.0, 130.0, 620.0))
-		"unten":
-			var p_unten: Vector2 = _ausgang_position("unten")
-			knopf.position = Vector2(clampf(p_unten.x - groesse.x * 0.5, 20.0, 1260.0 - groesse.x), 594.0)
-		"oben":
-			knopf.position = Vector2(640.0 - groesse.x * 0.5, 72.0)
-		_:
-			knopf.position = Vector2(640.0 - groesse.x * 0.5, 540.0)
-	knopf.pressed.connect(_bei_tor_gedrueckt.bind(eintrag))
-	return knopf
-
-
-func _bei_tor_gedrueckt(eintrag: Dictionary) -> void:
-	var ziel: String = str(eintrag.get("ziel", ""))
-	var label: String = str(eintrag.get("label", _gebiets_name(ziel)))
-	var quest: String = str(eintrag.get("quest", ""))
-	if quest != "" and not GameState.quest_abgeschlossen(quest):
-		EventBus.hinweis.emit("Noch gesperrt: %s braucht die Quest „%s“." % [label, quest])
+	if _zelle_belegt(zelle, "") or _zelle_durch_objekt(zelle):
 		return
-	if not GameState.ist_gebiet_freigeschaltet(ziel):
-		EventBus.hinweis.emit("%s ist noch nicht freigeschaltet." % label)
+	var werkzeug: Dictionary = GameState.weg_werkzeug
+	var typ: String = str(werkzeug.get("typ", "gerade"))
+	var rotation: int = int(werkzeug.get("rotation", 0))
+	var instanz_id: String = GameState.weg_hinzufuegen(typ, gebiet_id, _zellen_mitte(zelle), rotation)
+	if instanz_id != "":
+		_speichern()
+
+
+# --- Eingabe: Treffer -------------------------------------------------------
+
+func _gebaeude_bei(welt: Vector2) -> Dictionary:
+	var treffer: Dictionary = {}
+	var beste_y: float = -INF
+	for geb: Dictionary in _gebaeude:
+		var knoten: Sprite2D = geb["knoten"] as Sprite2D
+		if knoten == null or not is_instance_valid(knoten):
+			continue
+		if _knoten_rechteck(knoten).has_point(welt) and knoten.position.y > beste_y:
+			beste_y = knoten.position.y
+			treffer = geb
+	return treffer
+
+
+func _tor_bei(welt: Vector2) -> Dictionary:
+	for tor: Dictionary in _tore:
+		var knoten: Variant = tor["knoten"]
+		if knoten == null or not (knoten is Sprite2D):
+			continue
+		if _knoten_rechteck(knoten as Sprite2D, 12.0).has_point(welt):
+			return tor
+	return {}
+
+
+func _aktion_bei(welt: Vector2) -> Dictionary:
+	var treffer: Dictionary = {}
+	var beste_y: float = -INF
+	for akt: Dictionary in _aktionen:
+		var knoten: Sprite2D = akt["knoten"] as Sprite2D
+		if knoten != null and _knoten_rechteck(knoten).has_point(welt) and knoten.position.y > beste_y:
+			beste_y = knoten.position.y
+			treffer = akt
+	return treffer
+
+
+func _truck_getroffen(welt: Vector2) -> bool:
+	return _truck != null and _knoten_rechteck(_truck).has_point(welt)
+
+
+# --- Eingabe: Ablauf --------------------------------------------------------
+
+func _presse(screen_pos: Vector2) -> void:
+	if _fahrt_aktiv or dialog_ist_offen():
 		return
-	var ziel_daten: Dictionary = _gebiet_daten_eintrag(ziel)
-	var freischaltung: Variant = ziel_daten.get("freischaltung", {})
-	if typeof(freischaltung) == TYPE_DICTIONARY:
-		var fq: String = str((freischaltung as Dictionary).get("quest", ""))
-		if fq != "" and not GameState.quest_abgeschlossen(fq):
-			EventBus.hinweis.emit("Noch gesperrt: %s braucht die Quest „%s“." % [label, fq])
+	_gedrueckt = true
+	_bewegt = false
+	_druck_start = screen_pos
+	_druck_letzte = screen_pos
+	_aktion = ""
+	_gezogen_gebaeude = {}
+	_gezogene_kachel = {}
+	_tipp_tor = {}
+	_tipp_gebaeude = {}
+	_tipp_aktion = {}
+	_leer_weg_zelle = Vector2i(-1, -1)
+	var welt: Vector2 = _welt_pos(screen_pos)
+	if _wege_modus_aktiv():
+		var kachel_id: String = _kachel_id_bei(welt)
+		if kachel_id != "":
+			if bool(GameState.weg_werkzeug.get("entfernen", false)):
+				_gedrueckt = false
+				if GameState.weg_entfernen(kachel_id):
+					_speichern()
+				return
+			_aktion = "kachel"
+			var kachel_knoten: Variant = _wege_kacheln.get(kachel_id)
+			_gezogene_kachel = {
+				"instanz_id": kachel_id,
+				"knoten": kachel_knoten if kachel_knoten is Sprite2D else null,
+				"start": GameState.weg_position(kachel_id),
+				"ziel": Vector2i(-1, -1),
+			}
 			return
-	if not GameState.gebiet_wechseln(ziel):
-		EventBus.hinweis.emit("Gebietswechsel nicht möglich.")
+		if not _gebaeude_bei(welt).is_empty() or not _tor_bei(welt).is_empty() or not _aktion_bei(welt).is_empty() or _truck_getroffen(welt):
+			_aktion = "gesperrt"
+			return
+		_aktion = "leer_weg"
+		_leer_weg_zelle = _zelle_aus_welt(welt)
+		return
+	if _truck_getroffen(welt):
+		_aktion = "truck"
+		return
+	var tor: Dictionary = _tor_bei(welt)
+	if not tor.is_empty():
+		_aktion = "tor"
+		_tipp_tor = tor
+		return
+	var gebaeude: Dictionary = _gebaeude_bei(welt)
+	if not gebaeude.is_empty():
+		if bool(gebaeude["platzierbar"]):
+			var knoten: Sprite2D = gebaeude["knoten"] as Sprite2D
+			_aktion = "gebaeude"
+			_gezogen_gebaeude = {"eintrag": gebaeude, "knoten": knoten, "versatz": knoten.position - welt}
+		elif str(gebaeude.get("dialog", "")) != "":
+			_aktion = "aktion_tipp"
+			_tipp_gebaeude = gebaeude
+		else:
+			_aktion = "gesperrt"
+		return
+	var aktion: Dictionary = _aktion_bei(welt)
+	if not aktion.is_empty():
+		_aktion = "aktion_tipp"
+		_tipp_aktion = aktion
+		return
+	_aktion = "kamera"
 
 
-## Position eines Ausgangs: bevorzugt aus dem Hintergrund (Agent 2), sonst Standardwerte.
-func _ausgang_position(seite: String) -> Vector2:
-	if _hintergrund_api != null and _hintergrund_api.has_method("ausgang_position"):
-		var p: Variant = _hintergrund_api.call("ausgang_position", seite)
-		if typeof(p) == TYPE_VECTOR2 and (p as Vector2) != Vector2.ZERO:
-			return p as Vector2
-	match seite:
-		"links": return Vector2(0.0, 505.0)
-		"rechts": return Vector2(1280.0, 520.0)
-		"unten": return Vector2(640.0, 720.0)
-		"oben": return Vector2(640.0, 160.0)
-		_: return Vector2(640.0, 600.0)
+func _bewege(screen_pos: Vector2) -> void:
+	if not _gedrueckt or _fahrt_aktiv:
+		return
+	if not _bewegt and screen_pos.distance_to(_druck_start) < ZIEH_SCHWELLE:
+		return
+	_bewegt = true
+	var delta: Vector2 = screen_pos - _druck_letzte
+	_druck_letzte = screen_pos
+	match _aktion:
+		"kamera", "leer_weg":
+			_kamera_verschieben(-delta)
+		"gebaeude":
+			var knoten: Variant = _gezogen_gebaeude.get("knoten")
+			if knoten is Sprite2D:
+				var welt: Vector2 = _welt_pos(screen_pos)
+				var versatz: Vector2 = _gezogen_gebaeude.get("versatz", Vector2.ZERO)
+				(knoten as Sprite2D).position = _platzierung_klemmen(welt + versatz)
+		"kachel":
+			var kachel_knoten: Variant = _gezogene_kachel.get("knoten")
+			var zelle: Vector2i = _zelle_geklemmt(_zelle_aus_welt(_welt_pos(screen_pos)))
+			_gezogene_kachel["ziel"] = zelle
+			if kachel_knoten is Sprite2D:
+				(kachel_knoten as Sprite2D).position = _zellen_mitte(zelle)
+		_:
+			pass
 
 
-func _knopf_stil(hintergrund: Color, rand: Color) -> StyleBoxFlat:
-	var stil: StyleBoxFlat = StyleBoxFlat.new()
-	stil.bg_color = hintergrund
-	stil.border_color = rand
-	stil.set_border_width_all(3)
-	stil.set_corner_radius_all(16)
-	stil.content_margin_left = 12.0
-	stil.content_margin_right = 12.0
-	stil.content_margin_top = 8.0
-	stil.content_margin_bottom = 8.0
-	stil.shadow_color = Color(0.2, 0.14, 0.08, 0.22)
-	stil.shadow_size = 4
-	stil.shadow_offset = Vector2(0.0, 2.0)
-	return stil
+func _loslassen(_screen_pos: Vector2) -> void:
+	if not _gedrueckt:
+		return
+	_gedrueckt = false
+	if _fahrt_aktiv:
+		_aktion = ""
+		return
+	match _aktion:
+		"gebaeude":
+			if _bewegt:
+				var knoten: Variant = _gezogen_gebaeude.get("knoten")
+				var eintrag: Dictionary = _gezogen_gebaeude.get("eintrag", {})
+				if knoten is Sprite2D and not eintrag.is_empty():
+					var instanz_id: String = str(eintrag.get("instanz_id", ""))
+					if GameState.gebaeude_verschieben(instanz_id, (knoten as Sprite2D).position):
+						_speichern()
+		"kachel":
+			if _bewegt:
+				_kachel_zug_abschliessen()
+		"leer_weg":
+			if not _bewegt:
+				_weg_legen(_leer_weg_zelle)
+		"truck":
+			if not _bewegt and not _truck_ausgang.is_empty():
+				_fahrt_starten(str(_truck_ausgang.get("ziel", "")))
+		"tor":
+			if not _bewegt and not _tipp_tor.is_empty():
+				_tor_getippt(_tipp_tor.get("ausgang", {}) as Dictionary)
+		"aktion_tipp":
+			if not _bewegt:
+				if not _tipp_gebaeude.is_empty():
+					_dialog_oeffnen(str(_tipp_gebaeude.get("name", "")), str(_tipp_gebaeude.get("dialog", "")))
+				elif not _tipp_aktion.is_empty():
+					_dialog_oeffnen(str(_tipp_aktion.get("titel", "")), str(_tipp_aktion.get("text", "")))
+		_:
+			pass
+	_aktion = ""
+	_gezogen_gebaeude = {}
+	_gezogene_kachel = {}
+	_tipp_tor = {}
+	_tipp_gebaeude = {}
+	_tipp_aktion = {}
 
 
-# --- Dialoge (Stadt-Dienste, Platzhalter-Aktionen) -------------------------
+func _kachel_zug_abschliessen() -> void:
+	var instanz_id: String = str(_gezogene_kachel.get("instanz_id", ""))
+	var knoten: Variant = _gezogene_kachel.get("knoten")
+	var zelle: Vector2i = _gezogene_kachel.get("ziel", Vector2i(-1, -1))
+	var start: Vector2 = _gezogene_kachel.get("start", Vector2.ZERO)
+	var gueltig: bool = _zelle_gueltig(zelle) and not _zelle_belegt(zelle, instanz_id)
+	if gueltig:
+		var mitte: Vector2 = _zellen_mitte(zelle)
+		if knoten is Sprite2D:
+			(knoten as Sprite2D).position = mitte
+		if GameState.weg_verschieben(instanz_id, mitte):
+			_speichern()
+	else:
+		if knoten is Sprite2D:
+			(knoten as Sprite2D).position = start
+
+
+func _platzierung_klemmen(ziel: Vector2) -> Vector2:
+	if gebiet_id == "hof":
+		return Vector2(
+			clampf(ziel.x, HOF_PLATZIER_BEREICH.position.x, HOF_PLATZIER_BEREICH.end.x),
+			clampf(ziel.y, HOF_PLATZIER_BEREICH.position.y, HOF_PLATZIER_BEREICH.end.y)
+		)
+	return Vector2(clampf(ziel.x, 40.0, _groesse.x - 40.0), clampf(ziel.y, 80.0, _groesse.y - 40.0))
+
+
+func _tor_getippt(ausgang: Dictionary) -> void:
+	if ausgang.is_empty():
+		return
+	var ziel: String = str(ausgang.get("ziel", ""))
+	if ziel == "":
+		_dialog_oeffnen(str(ausgang.get("label", "Hinweis")), str(ausgang.get("hinweis", "Hier geht es später weiter.")))
+		return
+	GameState.letzte_ankunft = ""
+	GameState.gebiet_wechseln(ziel)
+
+
+func _ist_touch_nachlaeufer() -> bool:
+	return Time.get_ticks_msec() - _letzter_touch_ms < TOUCH_SCHUTZ_MS
+
+
+func _unhandled_input(ereignis: InputEvent) -> void:
+	if ereignis is InputEventMouseButton:
+		var mb: InputEventMouseButton = ereignis as InputEventMouseButton
+		if mb.button_index != MOUSE_BUTTON_LEFT or _ist_touch_nachlaeufer():
+			return
+		if mb.pressed:
+			_presse(mb.position)
+		else:
+			_loslassen(mb.position)
+	elif ereignis is InputEventMouseMotion:
+		if _ist_touch_nachlaeufer():
+			return
+		var mm: InputEventMouseMotion = ereignis as InputEventMouseMotion
+		if _gedrueckt:
+			_bewege(mm.position)
+	elif ereignis is InputEventScreenTouch:
+		var st: InputEventScreenTouch = ereignis as InputEventScreenTouch
+		_letzter_touch_ms = Time.get_ticks_msec()
+		if st.index != 0:
+			return
+		if st.pressed:
+			_presse(st.position)
+		else:
+			_loslassen(st.position)
+	elif ereignis is InputEventScreenDrag:
+		var sd: InputEventScreenDrag = ereignis as InputEventScreenDrag
+		if sd.index == 0:
+			_bewege(sd.position)
+
+
+# --- Dialog -----------------------------------------------------------------
 
 func _dialog_oeffnen(titel: String, text: String) -> void:
 	if _dialog_ebene == null:
@@ -499,398 +1164,129 @@ func _dialog_oeffnen(titel: String, text: String) -> void:
 		_dialog_ebene.name = "DialogEbene"
 		_dialog_ebene.layer = 20
 		add_child(_dialog_ebene)
-	# 1) Platzhalter-Panel von Agent 4 nutzen, wenn es existiert und die Schnittstelle hat.
-	if ResourceLoader.exists(PLATZHALTER_PANEL_SZENE):
-		if _dialog == null or not is_instance_valid(_dialog):
-			var szene: PackedScene = load(PLATZHALTER_PANEL_SZENE) as PackedScene
-			if szene != null:
-				var panel: Node = szene.instantiate()
-				if panel != null and panel.has_method("oeffnen"):
-					_dialog_ebene.add_child(panel)
-					_dialog = panel
-				elif panel != null:
-					panel.free()
-		if _dialog != null and is_instance_valid(_dialog) and _dialog.has_method("oeffnen"):
-			_dialog.call("oeffnen", titel, text)
-			return
-	# 2) Eigener Fallback-Dialog
-	if _dialog == null or not is_instance_valid(_dialog) or not (_dialog is PlatzhalterDialog):
-		if _dialog != null and is_instance_valid(_dialog):
-			_dialog.queue_free()
-		var dialog: PlatzhalterDialog = PlatzhalterDialog.new()
-		dialog.name = "PlatzhalterDialog"
-		_dialog_ebene.add_child(dialog)
-		dialog.geschlossen.connect(_bei_dialog_geschlossen)
-		_dialog = dialog
-	(_dialog as PlatzhalterDialog).oeffnen(titel, text)
+		_dialog = PlatzhalterDialog.new()
+		_dialog.name = "PlatzhalterDialog"
+		_dialog_ebene.add_child(_dialog)
+	if _dialog != null and _dialog.has_method("oeffnen"):
+		_dialog.call("oeffnen", titel, text)
 
 
-func _bei_dialog_geschlossen() -> void:
-	_dialog = null
+func dialog_ist_offen() -> bool:
+	return _dialog != null and is_instance_valid(_dialog) and _dialog.visible
 
 
-func _dienst_oeffnen(anzeige: GebaeudeAnzeige) -> void:
-	_dialog_oeffnen(anzeige.anzeigename(), anzeige.info_text)
-
-
-# --- Eingabe: Ziehen und Antippen -------------------------------------------
-
-func _unhandled_input(ereignis: InputEvent) -> void:
-	if _welt == null:
-		return
-	if ereignis is InputEventMouseButton:
-		var mb: InputEventMouseButton = ereignis as InputEventMouseButton
-		if mb.button_index != MOUSE_BUTTON_LEFT:
-			return
-		if _ist_touch_nachlaeufer():
-			return
-		if mb.pressed:
-			if _ziehen_starten(mb.position):
-				_eingabe_verbrauchen()
-		else:
-			_ziehen_beenden(mb.position)
-	elif ereignis is InputEventMouseMotion:
-		if _gezogen != null and not _ist_touch_nachlaeufer():
-			_ziehen_bewegen((ereignis as InputEventMouseMotion).position)
-	elif ereignis is InputEventScreenTouch:
-		var st: InputEventScreenTouch = ereignis as InputEventScreenTouch
-		if st.index != 0:
-			return
-		_letzter_touch_ms = Time.get_ticks_msec()
-		if st.pressed:
-			if _ziehen_starten(st.position):
-				_eingabe_verbrauchen()
-		else:
-			_ziehen_beenden(st.position)
-	elif ereignis is InputEventScreenDrag:
-		var sd: InputEventScreenDrag = ereignis as InputEventScreenDrag
-		if sd.index == 0 and _gezogen != null:
-			_ziehen_bewegen(sd.position)
-
-
-## Markiert das Ereignis als verbraucht, damit es nicht weiterläuft (z. B. zu Tieren darunter).
-func _eingabe_verbrauchen() -> void:
-	var viewport: Viewport = get_viewport()
-	if viewport != null:
-		viewport.set_input_as_handled()
-
-
-## True, wenn gerade ein Touch-Ereignis lief und jetzt das emulierte Mausereignis kommt.
-func _ist_touch_nachlaeufer() -> bool:
-	return Time.get_ticks_msec() - _letzter_touch_ms < TOUCH_SCHUTZ_MS
-
-
-## Verarbeitet einen Druck. Gibt true zurück, wenn das Ereignis verbraucht wurde.
-func _ziehen_starten(punkt: Vector2) -> bool:
-	if _gezogen != null:
-		return true
-	# Von oben nach unten prüfen: der größte y-Wert liegt in der Y-Sortierung vorn.
-	var treffer: GebaeudeAnzeige = null
-	var treffer_id: String = ""
-	for instanz_id: Variant in _gebaeude_anzeigen.keys():
-		var anzeige: GebaeudeAnzeige = _gebaeude_anzeigen[instanz_id]
-		if not is_instance_valid(anzeige):
-			continue
-		if anzeige.trifft(punkt):
-			if treffer == null or anzeige.position.y >= treffer.position.y:
-				treffer = anzeige
-				treffer_id = str(instanz_id)
-	if treffer != null:
-		_gezogen = treffer
-		_ziehen_instanz = treffer_id
-		_ziehen_punkt_start = punkt
-		_ziehen_bewegt = false
-		return true
-	# Platzhalter-Aktionen (Brunnen, Frösche, Run-Start, Stollen) öffnen sofort ihren Dialog.
-	var aktion: Dictionary = _aktion_treffer(punkt)
-	if not aktion.is_empty():
-		_dialog_oeffnen(str(aktion.get("titel", "")), str(aktion.get("text", "")))
-		return true
-	return false
-
-
-func _ziehen_bewegen(punkt: Vector2) -> void:
-	if _gezogen == null or not is_instance_valid(_gezogen):
-		return
-	if not _ziehen_bewegt:
-		if punkt.distance_to(_ziehen_punkt_start) < ZIEH_SCHWELLE:
-			return
-		_ziehen_bewegt = true
-		_gezogen.set_ziehen_aktiv(true)
-		if _ziel_markierung != null:
-			_ziel_markierung.visible = true
-	var ziel: Vector2 = _position_begrenzen(punkt)
-	_gezogen.position = ziel
-	if _ziel_markierung != null:
-		_ziel_markierung.position = ziel
-		_ziel_markierung.queue_redraw()
-
-
-func _ziehen_beenden(punkt: Vector2) -> void:
-	if _gezogen == null:
-		return
-	# Zuerst Bewegung nachziehen, falls der Zeiger ohne Motion-Ereignis sprang.
-	if not _ziehen_bewegt and punkt.distance_to(_ziehen_punkt_start) >= ZIEH_SCHWELLE:
-		_ziehen_bewegen(punkt)
-	var anzeige: GebaeudeAnzeige = _gezogen
-	var instanz_id: String = _ziehen_instanz
-	var bewegt: bool = _ziehen_bewegt
-	var neue_position: Vector2 = anzeige.position
-	_gezogen = null
-	_ziehen_instanz = ""
-	_ziehen_bewegt = false
-	if _ziel_markierung != null:
-		_ziel_markierung.visible = false
-	if not is_instance_valid(anzeige):
-		return
-	anzeige.set_ziehen_aktiv(false)
-	if not bewegt:
-		# Tipp ohne Ziehen: Stadt-Dienst öffnet seinen Platzhalter-Dialog, sonst nichts.
-		if anzeige.info_text != "":
-			_dienst_oeffnen(anzeige)
-		return
-	if not GameState.gebaeude_verschieben(instanz_id, neue_position):
-		return
-	# Das Signal gebaeude_geaendert hat die Anzeige bereits neu aufgebaut (siehe _bei_gebaeude_geaendert).
-	if automatisch_speichern:
-		SaveManager.speichern()
-	EventBus.hinweis.emit("Verschoben – Position gespeichert.")
-
-
-func _drag_abbrechen() -> void:
-	if _gezogen != null and is_instance_valid(_gezogen):
-		_gezogen.set_ziehen_aktiv(false)
-	_gezogen = null
-	_ziehen_instanz = ""
-	_ziehen_bewegt = false
-	if _ziel_markierung != null:
-		_ziel_markierung.visible = false
-
-
-## Begrenzt einen Fußpunkt auf den erlaubten Spielfeldbereich.
-func _position_begrenzen(punkt: Vector2) -> Vector2:
-	return Vector2(
-		clampf(punkt.x, SPIELFELD.position.x, SPIELFELD.end.x),
-		clampf(punkt.y, SPIELFELD.position.y, SPIELFELD.end.y)
-	)
-
-
-func _aktion_treffer(punkt: Vector2) -> Dictionary:
-	for aktion: Variant in AKTIONEN.get(gebiet_id, []):
-		if typeof(aktion) != TYPE_DICTIONARY:
-			continue
-		var a: Dictionary = aktion
-		var rechteck: Rect2 = a["rect"]
-		if rechteck.has_point(punkt):
-			return a
-	return {}
-
-
-# --- Abfragen für andere Skripte und Prüfungen ------------------------------
-
-func gebaeude_anzeige(instanz_id: String) -> GebaeudeAnzeige:
-	if not _gebaeude_anzeigen.has(instanz_id):
-		return null
-	return _gebaeude_anzeigen[instanz_id] as GebaeudeAnzeige
-
-
-func gebaeude_anzahl() -> int:
-	return _gebaeude_anzeigen.size()
-
-
-func tor_knopf(ziel: String) -> Button:
-	if not _tor_knopf_je_ziel.has(ziel):
-		return null
-	return _tor_knopf_je_ziel[ziel] as Button
-
-
-func hintergrund_knoten() -> Node2D:
-	return _hintergrund_knoten
-
-
+## Der offene Platzhalter-Dialog oder null.
 func offener_dialog() -> Node:
-	if _dialog != null and is_instance_valid(_dialog):
+	if dialog_ist_offen():
 		return _dialog
 	return null
 
 
-# --- Zeichnen: Platzhalter-Bühne und Platzhalter-Formen ---------------------
-
-func _draw() -> void:
-	if _hintergrund_knoten != null:
-		return
-	# Andere Gebiete (oder Hof ohne Hintergrund-Grafik): markierte Platzhalter-Bühne.
-	_zeichne_buehne()
-	if gebiet_id != "hof":
-		_zeichne_platzhalter_formen()
+func dialog_schliessen() -> void:
+	if _dialog != null and _dialog.has_method("schliessen"):
+		_dialog.call("schliessen")
 
 
-func _zeichne_buehne() -> void:
-	# Weite Flächen, damit auch breite Bildschirme (Stretch "expand") gefüllt sind.
-	draw_rect(Rect2(-900.0, -20.0, 3080.0, 240.0), Color("d3e6ee"))
-	draw_rect(Rect2(-900.0, 110.0, 3080.0, 120.0), Color("eef2df"))
-	draw_colored_polygon(_ellipse_punkte(Vector2(180.0, 196.0), 620.0, 96.0, 40), Color("c8dcc0"))
-	draw_colored_polygon(_ellipse_punkte(Vector2(1080.0, 204.0), 640.0, 92.0, 40), Color("c8dcc0"))
-	draw_colored_polygon(_ellipse_punkte(Vector2(620.0, 226.0), 780.0, 84.0, 44), Color("b3cfa6"))
-	draw_rect(Rect2(-900.0, 214.0, 3080.0, 560.0), Color("c8da97"))
-	draw_rect(Rect2(-900.0, 430.0, 3080.0, 340.0), Color("a9c983"))
-	draw_colored_polygon(_ellipse_punkte(Vector2(300.0, 560.0), 360.0, 130.0, 40), Color(1.0, 0.96, 0.72, 0.14))
-	draw_colored_polygon(_ellipse_punkte(Vector2(960.0, 400.0), 320.0, 110.0, 40), Color(1.0, 0.96, 0.72, 0.1))
-	# Wege von der Mitte zu den Ausgängen
-	for eintrag: Dictionary in _ausgaenge:
-		var seite: String = str(eintrag.get("seite", "tor"))
-		var ziel_pos: Vector2 = _ausgang_position(seite)
-		var start: Vector2 = Vector2(640.0, 556.0)
-		var ende: Vector2 = Vector2(clampf(ziel_pos.x, -80.0, 1360.0), clampf(ziel_pos.y, 180.0, 770.0))
-		if ende.distance_to(start) < 60.0:
-			ende = Vector2(640.0, 180.0)
-		var kontrolle: Vector2 = Vector2(lerpf(start.x, ende.x, 0.45), lerpf(start.y, ende.y, 0.78) + 34.0)
-		var punkte: PackedVector2Array = _bezier_punkte(start, kontrolle, ende, 18)
-		draw_colored_polygon(_band(punkte, 86.0), Color("e5d5b3"))
-		draw_colored_polygon(_band(punkte, 58.0), Color(1.0, 0.97, 0.86, 0.26))
-	# Kennzeichnung als Platzhalter-Bühne
-	var text: String = "[PLATZHALTER] Bühne: %s" % _gebiets_name(gebiet_id)
-	draw_string(ThemeDB.fallback_font, Vector2(24.0, 106.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.3, 0.22, 0.16, 0.72))
+func _speichern() -> void:
+	if automatisch_speichern:
+		SaveManager.speichern()
 
 
-func _zeichne_platzhalter_formen() -> void:
-	for aktion: Variant in AKTIONEN.get(gebiet_id, []):
-		if typeof(aktion) != TYPE_DICTIONARY:
-			continue
-		var a: Dictionary = aktion
-		var r: Rect2 = a["rect"]
-		match str(a.get("form", "")):
-			"brunnen": _zeichne_brunnen(r)
-			"froesche": _zeichne_froesche(r)
-			"run_start": _zeichne_run_start(r)
-			"stollen": _zeichne_stollen(r)
-		_text_zentriert(Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y + 18.0), "[PLATZHALTER]", 14, Color(0.32, 0.24, 0.18, 0.85))
+# --- Öffentliche Abfragen (Prüfungen, Vorschau) -----------------------------
+
+func hintergrund_knoten() -> Sprite2D:
+	return _hintergrund
 
 
-func _zeichne_brunnen(r: Rect2) -> void:
-	var basis: Vector2 = Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y - 30.0)
-	draw_colored_polygon(_ellipse_punkte(basis + Vector2(10.0, 6.0), 66.0, 20.0, 26), FARBE_PLATZHALTER_SCHATTEN)
-	var koerper: PackedVector2Array = PackedVector2Array([
-		Vector2(basis.x - 52.0, basis.y - 54.0), Vector2(basis.x + 52.0, basis.y - 54.0),
-		Vector2(basis.x + 56.0, basis.y), Vector2(basis.x - 56.0, basis.y),
-	])
-	_form(koerper, Color("b6ada0"))
-	_form(_ellipse_punkte(Vector2(basis.x, basis.y - 54.0), 52.0, 16.0, 24), Color("9a9184"), FARBE_RAND, 2.6)
-	draw_colored_polygon(_ellipse_punkte(Vector2(basis.x, basis.y - 54.0), 40.0, 11.0, 22), Color("7fc0da"))
-	for seite: float in [-44.0, 44.0]:
-		var pfosten: Rect2 = Rect2(basis.x + seite - 5.0, basis.y - 134.0, 10.0, 82.0)
-		draw_rect(pfosten, Color("a86b3d"))
-		draw_rect(pfosten, FARBE_RAND, false, 2.2, true)
-	var dach: PackedVector2Array = PackedVector2Array([
-		Vector2(basis.x - 66.0, basis.y - 126.0), Vector2(basis.x - 30.0, basis.y - 162.0),
-		Vector2(basis.x + 30.0, basis.y - 162.0), Vector2(basis.x + 66.0, basis.y - 126.0),
-	])
-	_form(dach, Color("c96e56"))
+func kamera_knoten() -> Camera2D:
+	return _kamera
 
 
-func _zeichne_froesche(r: Rect2) -> void:
-	var basis: Vector2 = Vector2(r.position.x, r.position.y + r.size.y - 30.0)
-	for i: int in 3:
-		var p: Vector2 = basis + Vector2(36.0 + float(i) * 68.0, -float(i % 2) * 10.0)
-		_form(_ellipse_punkte(p + Vector2(0.0, 4.0), 30.0, 9.0, 18), Color("7ab274"), Color("47663f"), 2.2)
-		_form(_ellipse_punkte(p + Vector2(0.0, -8.0), 18.0, 12.5, 18), Color("8fc46a"), FARBE_RAND, 2.4)
-		for auge: float in [-8.0, 8.0]:
-			draw_circle(p + Vector2(auge, -20.0), 5.5, Color("fdf6e0"))
-			draw_circle(p + Vector2(auge, -20.0), 5.5, FARBE_RAND, false, 2.0, true)
-			draw_circle(p + Vector2(auge + 1.0, -20.0), 2.2, Color("33221a"))
+func kamera_position() -> Vector2:
+	return _kamera.position if _kamera != null else Vector2.ZERO
 
 
-func _zeichne_run_start(r: Rect2) -> void:
-	var mitte: Vector2 = Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y - 44.0)
-	draw_colored_polygon(_ellipse_punkte(mitte + Vector2(0.0, 10.0), 132.0, 40.0, 30), FARBE_PLATZHALTER_SCHATTEN)
-	_form(_ellipse_punkte(mitte, 120.0, 38.0, 30), Color("e5d5b3"))
-	_form(_ellipse_punkte(mitte, 78.0, 24.0, 26), Color("f6e8ca"), Color("c3a980"), 2.4)
-	for seite: float in [-86.0, 86.0]:
-		var pfosten: Rect2 = Rect2(mitte.x + seite - 8.0, mitte.y - 150.0, 16.0, 150.0)
-		draw_rect(pfosten, Color("b97a45"))
-		draw_rect(pfosten, FARBE_RAND, false, 2.8, true)
-	var balken: Rect2 = Rect2(mitte.x - 98.0, mitte.y - 166.0, 196.0, 20.0)
-	draw_rect(balken, Color("c58b52"))
-	draw_rect(balken, FARBE_RAND, false, 2.8, true)
-	var fahne: PackedVector2Array = PackedVector2Array([
-		Vector2(mitte.x, mitte.y - 166.0), Vector2(mitte.x, mitte.y - 206.0), Vector2(mitte.x + 46.0, mitte.y - 186.0),
-	])
-	_form(fahne, Color("d67c5e"), FARBE_RAND, 2.6)
+func gebiet_groesse() -> Vector2:
+	return _groesse
 
 
-func _zeichne_stollen(r: Rect2) -> void:
-	var mitte: Vector2 = Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y - 16.0)
-	draw_colored_polygon(_ellipse_punkte(mitte + Vector2(0.0, 2.0), 150.0, 24.0, 26), FARBE_PLATZHALTER_SCHATTEN)
-	var berg: PackedVector2Array = PackedVector2Array([
-		Vector2(mitte.x - 150.0, mitte.y), Vector2(mitte.x - 66.0, mitte.y - 150.0),
-		Vector2(mitte.x + 8.0, mitte.y - 196.0), Vector2(mitte.x + 84.0, mitte.y - 132.0), Vector2(mitte.x + 150.0, mitte.y),
-	])
-	_form(berg, Color("aaa49b"))
-	var bogen: PackedVector2Array = PackedVector2Array([Vector2(mitte.x - 46.0, mitte.y)])
-	for i: int in 13:
-		var winkel: float = PI + PI * float(i) / 12.0
-		bogen.append(Vector2(mitte.x + cos(winkel) * 46.0, mitte.y - 62.0 + sin(winkel) * 62.0))
-	bogen.append(Vector2(mitte.x + 46.0, mitte.y))
-	_form(bogen, Color("4b372b"))
-	for seite: float in [-34.0, 34.0]:
-		var stempel: Rect2 = Rect2(mitte.x + seite - 7.0, mitte.y - 96.0, 14.0, 96.0)
-		draw_rect(stempel, Color("b97a45"))
-		draw_rect(stempel, FARBE_RAND, false, 2.4, true)
-	var quer: Rect2 = Rect2(mitte.x - 46.0, mitte.y - 104.0, 92.0, 16.0)
-	draw_rect(quer, Color("c58b52"))
-	draw_rect(quer, FARBE_RAND, false, 2.4, true)
+func tier_verwaltung_knoten() -> Node:
+	return _tier_verwaltung
 
 
-# --- Zeichen-Helfer ---------------------------------------------------------
-
-func _form(punkte: PackedVector2Array, fuell: Color, kontur: Color = FARBE_RAND, breite: float = 3.0) -> void:
-	if punkte.size() < 3:
-		return
-	draw_colored_polygon(punkte, fuell)
-	if breite > 0.0:
-		var linie: PackedVector2Array = punkte.duplicate()
-		linie.append(linie[0])
-		draw_polyline(linie, kontur, breite, true)
+func truck_knoten() -> Sprite2D:
+	return _truck
 
 
-func _ellipse_punkte(mitte: Vector2, rx: float, ry: float, segmente: int = 28) -> PackedVector2Array:
-	var punkte: PackedVector2Array = PackedVector2Array()
-	for i: int in segmente:
-		var winkel: float = TAU * float(i) / float(segmente)
-		punkte.append(mitte + Vector2(cos(winkel) * rx, sin(winkel) * ry))
-	return punkte
+func motor_spieler() -> AudioStreamPlayer:
+	return _motor
 
 
-func _bezier_punkte(start: Vector2, kontrolle: Vector2, ende: Vector2, schritte: int = 16) -> PackedVector2Array:
-	var punkte: PackedVector2Array = PackedVector2Array()
-	for i: int in schritte + 1:
-		var t: float = float(i) / float(schritte)
-		var u: float = 1.0 - t
-		punkte.append(start * (u * u) + kontrolle * (2.0 * u * t) + ende * (t * t))
-	return punkte
+func ist_fahrt_aktiv() -> bool:
+	return _fahrt_aktiv
 
 
-## Breites Band entlang einer Punktfolge (einfache Normalenverschiebung).
-func _band(punkte: PackedVector2Array, breite: float) -> PackedVector2Array:
-	var links: PackedVector2Array = PackedVector2Array()
-	var rechts: PackedVector2Array = PackedVector2Array()
-	var halb: float = breite * 0.5
-	for i: int in punkte.size():
-		var vorher: Vector2 = punkte[maxi(i - 1, 0)]
-		var nachher: Vector2 = punkte[mini(i + 1, punkte.size() - 1)]
-		var richtung: Vector2 = (nachher - vorher)
-		if richtung.length() < 0.001:
-			richtung = Vector2.DOWN
-		richtung = richtung.normalized()
-		var normal: Vector2 = Vector2(-richtung.y, richtung.x)
-		links.append(punkte[i] + normal * halb)
-		rechts.append(punkte[i] - normal * halb)
-	rechts.reverse()
-	links.append_array(rechts)
-	return links
+func gebaeude_anzahl() -> int:
+	return _gebaeude.size()
 
 
-func _text_zentriert(mitte_unten: Vector2, text: String, groesse: int, farbe: Color) -> void:
-	var font: Font = ThemeDB.fallback_font
-	var masse: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse)
-	draw_string(font, Vector2(mitte_unten.x - masse.x * 0.5, mitte_unten.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse, farbe)
+func gebaeude_knoten(instanz_id: String) -> Sprite2D:
+	for geb: Dictionary in _gebaeude:
+		if str(geb.get("instanz_id", "")) == instanz_id:
+			return geb["knoten"] as Sprite2D
+	return null
+
+
+func gebaeude_liste_anzeige() -> Array[Dictionary]:
+	return _gebaeude
+
+
+func ausgaenge() -> Array[Dictionary]:
+	return _ausgaenge
+
+
+func tor_knoten(ziel: String) -> Node2D:
+	for tor: Dictionary in _tore:
+		if str(tor.get("ziel", "")) == ziel:
+			var knoten: Variant = tor.get("knoten")
+			if knoten is Sprite2D:
+				return knoten as Sprite2D
+			if ziel == str(_truck_ausgang.get("ziel", "")) and _truck != null:
+				return _truck
+	return null
+
+
+func zaun_anzahl() -> int:
+	return _zaun_segmente.size()
+
+
+func zaun_aussparungen() -> Array:
+	return HOF_ZAUN_AUSSPARUNGEN
+
+
+func zaun_segmente() -> Array[Sprite2D]:
+	return _zaun_segmente
+
+
+func statische_deko_knoten() -> Array[Sprite2D]:
+	return _statische_deko
+
+
+func aktionen() -> Array[Dictionary]:
+	return _aktionen
+
+
+func wege_kacheln() -> Dictionary:
+	return _wege_kacheln
+
+
+func rasterspalten() -> int:
+	return WEG_RASTER_SPALTEN
+
+
+func rasterzeilen() -> int:
+	return WEG_RASTER_ZEILEN
+
+
+func zellen_mitte(col: int, row: int) -> Vector2:
+	return _zellen_mitte(Vector2i(col, row))

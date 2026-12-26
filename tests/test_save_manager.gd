@@ -24,7 +24,7 @@ func test_roundtrip_speichern_und_laden() -> void:
 	pruefer.pruefe_wahr(angelegt, "Ziege lässt sich anlegen")
 	var gebaeude_id: String = GameState.gebaeude_hinzufuegen("farmhaus", "hof", Vector2(300.0, 400.0))
 	GameState.gebaeude_verschieben(gebaeude_id, Vector2(512.5, 333.25))
-	GameState.gebiet_wechseln("wildpfad")
+	GameState.gebiet_wechseln("waldsee")
 
 	var gespeichert: bool = SaveManager.speichern(TEST_PFAD)
 	pruefer.pruefe_wahr(gespeichert, "speichern liefert true" + _fehler_text())
@@ -40,7 +40,7 @@ func test_roundtrip_speichern_und_laden() -> void:
 	pruefer.pruefe_nahe(GameState.ressourcen_wert("gold"), 7.0, 0.001, "Gold bleibt erhalten")
 	pruefer.pruefe_wahr(GameState.tier_besitzen("ziege"), "Ziege bleibt erhalten")
 	pruefer.pruefe_gleich(str(GameState.tier_holen("ziege").get("name", "")), "Berta", "Tierfelder bleiben erhalten")
-	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "wildpfad", "Gebiet bleibt erhalten")
+	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "waldsee", "Gebiet bleibt erhalten")
 	var pos: Vector2 = GameState.gebaeude_position(gebaeude_id)
 	pruefer.pruefe_nahe(pos.x, 512.5, 0.01, "Gebäude-X bleibt erhalten")
 	pruefer.pruefe_nahe(pos.y, 333.25, 0.01, "Gebäude-Y bleibt erhalten")

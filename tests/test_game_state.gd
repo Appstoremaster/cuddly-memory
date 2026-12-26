@@ -76,26 +76,26 @@ func test_accessoire_je_slot() -> void:
 
 func test_tier_arbeit_setzen() -> void:
 	GameState.neues_spiel()
-	pruefer.pruefe_wahr(GameState.tier_arbeit_setzen("katze", "bergwerk"), "Tier zur Arbeit schicken klappt")
+	pruefer.pruefe_wahr(GameState.tier_arbeit_setzen("katze", "sackgasse"), "Tier zur Arbeit schicken klappt")
 	var katze: Dictionary = GameState.tier_holen("katze")
-	pruefer.pruefe_gleich(str(katze.get("arbeitsort", "")), "bergwerk", "arbeitsort ist gesetzt")
+	pruefer.pruefe_gleich(str(katze.get("arbeitsort", "")), "sackgasse", "arbeitsort ist gesetzt")
 	pruefer.pruefe_gleich(str(katze.get("zustand", "")), "arbeiten", "zustand ist arbeiten")
 	pruefer.pruefe_gleich(str(katze.get("beschaeftigung", "")), "arbeit", "beschaeftigung ist arbeit")
 	pruefer.pruefe_wahr(GameState.tier_arbeit_setzen("katze", ""), "Tier zurück holen klappt")
 	katze = GameState.tier_holen("katze")
 	pruefer.pruefe_gleich(str(katze.get("arbeitsort", "")), "", "arbeitsort ist geleert")
 	pruefer.pruefe_gleich(str(katze.get("zustand", "")), "laufen", "zustand ist wieder laufen")
-	pruefer.pruefe_falsch(GameState.tier_arbeit_setzen("hund", "bergwerk"), "unbekanntes Tier liefert false")
+	pruefer.pruefe_falsch(GameState.tier_arbeit_setzen("hund", "sackgasse"), "unbekanntes Tier liefert false")
 
 
 func test_gebiet_nur_wenn_freigeschaltet() -> void:
 	GameState.neues_spiel()
-	pruefer.pruefe_wahr(GameState.gebiet_wechseln("wildpfad"), "Wechsel zum freien Gebiet Wildpfad klappt")
-	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "wildpfad", "aktuelles Gebiet ist Wildpfad")
+	pruefer.pruefe_wahr(GameState.gebiet_wechseln("waldsee"), "Wechsel zum freien Gebiet Waldsee klappt")
+	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "waldsee", "aktuelles Gebiet ist Waldsee")
 	GameState.daten["freigeschaltet"]["gebiete"].erase("stadt")
 	pruefer.pruefe_falsch(GameState.ist_gebiet_freigeschaltet("stadt"), "Stadt ist jetzt gesperrt")
 	pruefer.pruefe_falsch(GameState.gebiet_wechseln("stadt"), "Wechsel in gesperrtes Gebiet liefert false")
-	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "wildpfad", "Gebiet bleibt Wildpfad")
+	pruefer.pruefe_gleich(GameState.aktuelles_gebiet(), "waldsee", "Gebiet bleibt Waldsee")
 	pruefer.pruefe_falsch(GameState.gebiet_wechseln("gibt_es_nicht"), "unbekanntes Gebiet liefert false")
 	pruefer.pruefe_wahr(GameState.gebiet_freischalten("stadt"), "Stadt freischalten klappt")
 	pruefer.pruefe_wahr(GameState.gebiet_wechseln("stadt"), "Wechsel in freigeschaltete Stadt klappt")

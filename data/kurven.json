@@ -1,17 +1,64 @@
 {
   "offline_cap_stunden": 12,
   "start_tier": "katze",
-  "prototyp_start_tiere": ["ziege", "ente"],
-  "start_ressourcen": {"holz": 6, "stein": 6, "futter": 4},
-  "start_katze_pool": ["holz", "stein", "beere"],
-  "start_katze_menge": {"min": 1, "max": 2},
-  "level": {"xp_basis": 100, "xp_wachstum": 1.35, "max_level": 50},
-  "zuneigung": {"max": 100, "xp_pro_streicheln": 2, "xp_pro_fuettern": 5},
-  "run": {"zeitlimit_sekunden": 180, "zeitlimit_erweiterbar_sekunden": 60, "miniboss_alle": 5, "boss_alle": 10},
+  "prototyp_start_tiere": [
+    "ziege",
+    "ente"
+  ],
+  "start_ressourcen": {
+    "holz": 6,
+    "stein": 6,
+    "futter": 4
+  },
+  "start_katze_pool": [
+    "holz",
+    "stein",
+    "beere"
+  ],
+  "start_katze_menge": {
+    "min": 1,
+    "max": 2
+  },
+  "level": {
+    "xp_basis": 100,
+    "xp_wachstum": 1.35,
+    "max_level": 50
+  },
+  "zuneigung": {
+    "max": 100,
+    "xp_pro_streicheln": 2,
+    "xp_pro_fuettern": 5
+  },
+  "run": {
+    "zeitlimit_sekunden": 180,
+    "zeitlimit_erweiterbar_sekunden": 60,
+    "miniboss_alle": 5,
+    "boss_alle": 10
+  },
   "quests": [
-    {"id": "q_kolosseum", "name": "Mutprobe im Kolosseum", "schaltet_gebiet": "", "beschreibung": "Erster Sieg im Kolosseum. Schaltet Kolosseums-Rang 1 und die Tagesbelohnung frei (Platzhalter)."},
-    {"id": "q_bergwerk", "name": "Tiefer graben", "schaltet_gebiet": "", "beschreibung": "Erste Schicht im Bergwerk erkunden. Schaltet Erz-Abbau und den ersten Dungeon-Hinweis frei."},
-    {"id": "q_eierladen", "name": "Frische Eier", "schaltet_gebiet": "", "beschreibung": "Den Eierladen in der Stadt besuchen. Schaltet den Brutkasten-Service frei."},
-    {"id": "q_lichtung", "name": "Lichtung der Wildfahrt", "schaltet_gebiet": "", "beschreibung": "Ersten Run an der Wildfahrtlichtung starten. Schaltet Belohnungen aus Runs frei."}
+    {
+      "id": "q_kolosseum",
+      "name": "Mutprobe im Kolosseum",
+      "schaltet_gebiet": "",
+      "beschreibung": "Erster Sieg im Kolosseum nördlich der Stadt. Schaltet Kolosseums-Rang 1 und die Tagesbelohnung frei (Platzhalter)."
+    },
+    {
+      "id": "q_bergwerk",
+      "name": "Tiefer graben",
+      "schaltet_gebiet": "",
+      "beschreibung": "Erste Schicht in der Erzmine im Waldlager erkunden. Schaltet Erz-Abbau und den ersten Dungeon-Hinweis frei."
+    },
+    {
+      "id": "q_eierladen",
+      "name": "Frische Eier",
+      "schaltet_gebiet": "",
+      "beschreibung": "Den Eierladen in der Stadt besuchen. Schaltet den Brutkasten-Service frei."
+    },
+    {
+      "id": "q_lichtung",
+      "name": "Waldlichtung der Wildfahrt",
+      "schaltet_gebiet": "",
+      "beschreibung": "Ersten Run an der Waldlichtung starten. Schaltet Belohnungen aus Runs frei."
+    }
   ]
 }

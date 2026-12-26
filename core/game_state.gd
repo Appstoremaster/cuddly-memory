@@ -6,15 +6,18 @@ extends Node
 const SAVE_VERSION: int = 1
 const KAPAZITAET_STANDARD: float = 1000.0
 const RESSOURCEN_BASIS: Array[String] = ["stein", "holz", "erz", "gold", "futter"]
-const GEBIETE_BASIS: Array[String] = ["hof", "wildpfad", "lichtung", "bergwerk", "stadt"]
+## Gebiete laut docs/welt_topologie.md (alle ab Start freigeschaltet, Quests sperren im Prototyp nichts).
+const GEBIETE_BASIS: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
+## Platzierbare Wegkacheln (Hay-Day-Prinzip), Rotation in 90-Grad-Schritten (0..3).
+const WEG_TYPEN: Array[String] = ["gerade", "kurve", "kreuzung", "ende"]
 const ACCESSOIRE_SLOTS: Array[String] = ["kopf", "ruecken", "pfote"]
 const TIER_ZUSTAENDE: Array[String] = ["laufen", "fressen", "schlafen", "spielen", "arbeiten"]
 const START_TIER_STANDARD: String = "katze"
 ## Startpositionen (Fußpunkt) der Prototyp-Tiere im Hof, damit sie sich nicht überdecken.
 const START_POSITIONEN: Dictionary = {
-	"katze": [420.0, 530.0],
-	"ziege": [760.0, 540.0],
-	"ente": [1000.0, 595.0],
+	"katze": [900.0, 1420.0],
+	"ziege": [1350.0, 1500.0],
+	"ente": [2250.0, 1420.0],
 }
 const STANDARD_POSITION: Array = [640.0, 420.0]
 
@@ -156,7 +159,7 @@ func tier_status_setzen(tier_id: String, feld: String, wert: Variant) -> bool:
 	return true
 
 
-## Schickt ein Tier zur Arbeit an einen Ort (z. B. "bergwerk") oder holt es zurück (ort = "").
+## Schickt ein Tier zur Arbeit an einen Ort (z. B. "sackgasse") oder holt es zurück (ort = "").
 func tier_arbeit_setzen(tier_id: String, ort: String) -> bool:
 	if not tier_besitzen(tier_id):
 		return false
@@ -258,6 +261,99 @@ func gebaeude_entfernen(instanz_id: String) -> bool:
 	return false
 
 
+# --- Wege (platzierbare Dekorationswege, Hay-Day-Prinzip) ------------------
+
+## UI-Zustand des Wege-Werkzeugs (nicht im Spielstand): HUD setzt es, die Hof-Szene liest es.
+## Keys: aktiv (bool), typ (String aus WEG_TYPEN), rotation (0..3), entfernen (bool).
+var weg_werkzeug: Dictionary = {"aktiv": false, "typ": "gerade", "rotation": 0, "entfernen": false}
+## Ankunfts-Merker für die F150-Fahrt (nicht im Spielstand): "" | "hof_von_stadt" | "stadt_von_hof".
+var letzte_ankunft: String = ""
+
+
+func weg_werkzeug_setzen(aktiv: bool, typ: String = "", rotation: int = -1, entfernen: bool = false) -> void:
+	weg_werkzeug["aktiv"] = aktiv
+	if WEG_TYPEN.has(typ):
+		weg_werkzeug["typ"] = typ
+	if rotation >= 0:
+		weg_werkzeug["rotation"] = posmod(rotation, 4)
+	weg_werkzeug["entfernen"] = entfernen
+	EventBus.weg_werkzeug_geaendert.emit()
+
+
+## Alle Wegkacheln eines Gebiets (oder alle, wenn gebiet == "").
+func wege_liste(gebiet: String = "") -> Array:
+	var ergebnis: Array = []
+	for eintrag: Variant in daten.get("wege", []):
+		if typeof(eintrag) == TYPE_DICTIONARY and (gebiet == "" or str(eintrag.get("gebiet", "")) == gebiet):
+			ergebnis.append(eintrag)
+	return ergebnis
+
+
+func weg_holen(instanz_id: String) -> Dictionary:
+	for eintrag: Variant in daten.get("wege", []):
+		if typeof(eintrag) == TYPE_DICTIONARY and str(eintrag.get("instanz_id", "")) == instanz_id:
+			return eintrag
+	return {}
+
+
+## Fügt eine Wegkachel hinzu. typ in WEG_TYPEN, rotation 0..3 (90-Grad-Schritte).
+## Gibt die neue Instanz-ID zurück ("" bei ungültigem Typ).
+func weg_hinzufuegen(typ: String, gebiet: String, position: Vector2, rotation: int = 0) -> String:
+	if not WEG_TYPEN.has(typ) or gebiet == "":
+		return ""
+	if typeof(daten.get("wege")) != TYPE_ARRAY:
+		daten["wege"] = []
+	var instanz_id: String = "%s_%d" % [typ, _naechste_weg_nummer(typ)]
+	daten["wege"].append({
+		"instanz_id": instanz_id,
+		"typ": typ,
+		"gebiet": gebiet,
+		"position": [position.x, position.y],
+		"rotation": posmod(rotation, 4),
+	})
+	EventBus.weg_geaendert.emit(instanz_id)
+	return instanz_id
+
+
+## Verschiebt (und optional dreht) eine Wegkachel. rotation < 0 lässt die Drehung unverändert.
+func weg_verschieben(instanz_id: String, position: Vector2, rotation: int = -1) -> bool:
+	var eintrag: Dictionary = weg_holen(instanz_id)
+	if eintrag.is_empty():
+		return false
+	eintrag["position"] = [position.x, position.y]
+	if rotation >= 0:
+		eintrag["rotation"] = posmod(rotation, 4)
+	EventBus.weg_geaendert.emit(instanz_id)
+	return true
+
+
+func weg_position(instanz_id: String) -> Vector2:
+	var eintrag: Dictionary = weg_holen(instanz_id)
+	if eintrag.is_empty():
+		return Vector2.ZERO
+	var p: Variant = eintrag.get("position", [0.0, 0.0])
+	if typeof(p) == TYPE_ARRAY and p.size() >= 2:
+		return Vector2(float(p[0]), float(p[1]))
+	return Vector2.ZERO
+
+
+func weg_rotation(instanz_id: String) -> int:
+	return int(weg_holen(instanz_id).get("rotation", 0))
+
+
+func weg_entfernen(instanz_id: String) -> bool:
+	var liste: Variant = daten.get("wege", [])
+	if typeof(liste) != TYPE_ARRAY:
+		return false
+	for i: int in (liste as Array).size():
+		var eintrag: Variant = (liste as Array)[i]
+		if typeof(eintrag) == TYPE_DICTIONARY and str(eintrag.get("instanz_id", "")) == instanz_id:
+			(liste as Array).remove_at(i)
+			EventBus.weg_geaendert.emit(instanz_id)
+			return true
+	return false
+
+
 # --- Gebiete und Freischaltungen -------------------------------------------
 
 func aktuelles_gebiet() -> String:
@@ -320,6 +416,7 @@ func _standard_daten(jetzt: int) -> Dictionary:
 		"tiere": {},
 		"gebaeude": [],
 		"deko": [],
+		"wege": [],
 		"freigeschaltet": {"gebiete": GEBIETE_BASIS.duplicate(), "quests": []},
 		"zuletzt_gesehen_utc": jetzt,
 		"uhr_marke_utc": jetzt,
@@ -363,14 +460,43 @@ func _standardwerte_nachtragen(ziel: Dictionary) -> void:
 		ziel["gebaeude"] = []
 	if typeof(ziel.get("deko")) != TYPE_ARRAY:
 		ziel["deko"] = []
+	if typeof(ziel.get("wege")) != TYPE_ARRAY:
+		ziel["wege"] = []
 	if typeof(ziel.get("freigeschaltet")) != TYPE_DICTIONARY:
 		ziel["freigeschaltet"] = {}
 	if typeof(ziel["freigeschaltet"].get("gebiete")) != TYPE_ARRAY:
 		ziel["freigeschaltet"]["gebiete"] = GEBIETE_BASIS.duplicate()
+	else:
+		# Alte Spielstände kennen neue Gebiete nicht: bekannte IDs behalten, fehlende Basis-Gebiete ergänzen.
+		var bekannte: Array = []
+		for eintrag: Variant in ziel["freigeschaltet"]["gebiete"]:
+			if typeof(eintrag) == TYPE_STRING and GEBIETE_BASIS.has(eintrag) and not bekannte.has(eintrag):
+				bekannte.append(eintrag)
+		for eintrag: String in GEBIETE_BASIS:
+			if not bekannte.has(eintrag):
+				bekannte.append(eintrag)
+		ziel["freigeschaltet"]["gebiete"] = bekannte
 	if typeof(ziel["freigeschaltet"].get("quests")) != TYPE_ARRAY:
 		ziel["freigeschaltet"]["quests"] = []
+	# Altes oder unbekanntes aktuelles Gebiet (z. B. "wildpfad") auf den Hof umstellen.
+	if not GEBIETE_BASIS.has(str(ziel.get("gebiet", ""))):
+		ziel["gebiet"] = "hof"
 	if typeof(ziel.get("statistik")) != TYPE_DICTIONARY:
 		ziel["statistik"] = {"spielzeit_sekunden": 0.0, "tiere_gesamt": ziel["tiere"].size()}
+
+
+func _naechste_weg_nummer(typ: String) -> int:
+	var hoechste: int = 0
+	var praefix: String = "weg_%s_" % typ
+	for eintrag: Variant in daten.get("wege", []):
+		if typeof(eintrag) != TYPE_DICTIONARY:
+			continue
+		var id: String = str(eintrag.get("instanz_id", ""))
+		if id.begins_with(praefix):
+			var zahl: String = id.substr(praefix.length())
+			if zahl.is_valid_int():
+				hoechste = maxi(hoechste, int(zahl))
+	return hoechste + 1
 
 
 func _naechste_instanz_nummer(typ: String) -> int:

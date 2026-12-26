@@ -30,6 +30,11 @@ func oeffnen(titel: String, text: String) -> void:
 	move_to_front()
 
 
+## True, wenn der Dialog gerade offen ist (für Main: Zurück-Taste nicht als Gebietswechsel deuten).
+func ist_offen() -> bool:
+	return visible
+
+
 ## Schließt den Dialog.
 func schliessen() -> void:
 	if not visible:

@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Info-Panel eines Tieres (Agent 4): Name, Level, Zuneigung, Rolle, Beschäftigung, Beschreibung,
-## Passive, Arbeitsort-Auswahl, Streicheln/Füttern und Accessoires über Socket-Slots.
+## Passive, Arbeitsort-Auswahl, Streicheln/Füttern und Accessoires über drei Plätze (Kopf, Rücken, Pfote).
 ## Schnittstelle: oeffnen(tier_id), schliessen(), bei_tier_geaendert(tier_id),
 ## Signale: interaktion(tier_id, text), geschlossen.
 ## Wird von res://scenes/animals/tier_verwaltung.tscn erzeugt und aus GameState + Daten gefüllt.
@@ -21,7 +21,7 @@ const FARBE_KNOPF_HELL: Color = Color("f9e8c4")
 const FARBE_KNOPF_AKZENT: Color = Color("e29070")
 const FARBE_ABDUNKLUNG: Color = Color(0.16, 0.11, 0.07, 0.4)
 const SLOT_REIHENFOLGE: Array[String] = ["kopf", "ruecken", "pfote"]
-const ARBEITSORTE: Array[String] = ["hof", "wildpfad", "lichtung", "bergwerk", "stadt"]
+const ARBEITSORTE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
 const FLEISSIGE_TEXTE: Array[String] = ["%s ist fleißig bei der Arbeit!", "%s werkelt fröhlich vor sich hin."]
 
 var _tier_id: String = ""
@@ -243,7 +243,7 @@ func _bauen() -> void:
 	aktion_zeile.add_child(_fuettern_knopf)
 
 	# Accessoires: drei Socket-Spalten (Kopf, Rücken, Pfote)
-	var acc_titel: Label = _label("Accessoires (Socket-Plätze)", 20, FARBE_TEXT)
+	var acc_titel: Label = _label("Accessoires (Kopf, Rücken, Pfote)", 20, FARBE_TEXT)
 	vbox.add_child(acc_titel)
 	var acc_zeile: HBoxContainer = HBoxContainer.new()
 	acc_zeile.add_theme_constant_override("separation", 14)

@@ -1,6 +1,6 @@
 # Progression, Wirtschaft und Meilensteine
 
-Stand: 25.12.2026 · Agent 5 · Zahlen aus `data/kurven.json`, `data/tiere.json`, `data/items.json`, `data/quellen.json`.
+Stand: 26.12.2026 · Agent 5 · Zahlen aus `data/kurven.json`, `data/tiere.json`, `data/items.json`, `data/quellen.json`.
 Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 Sitzungen pro Tag, freiwillig).
 
 ## Zeithorizonte und Meilensteine
@@ -8,9 +8,11 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 ### Tag 1 (10–20 Minuten Spielzeit)
 
 - Startkatze begrüßen, Zufallsfunde `holz`, `stein`, `beere` entdecken.
-- Alle fünf Gebiete ansehen: Wildpfad (Brunnen, Frösche), Wildfahrtlichtung, Bergwerk, Stadt, Hof.
-- Ersten Fund an Land ziehen: Ente (Wildpfad, Garantie nach 6 Besuchen) oder erstes Ei beim Angeln am Brunnen
-  (Ziege/Huhn/Schaf, Garantie nach 8–10 Versuchen).
+- Alle sieben Gebiete ansehen: Hof (groß, scrollbar, Zaun), Stadt (Rathaus, Ausrüstungsladen, Eierladen), Kolosseum,
+  Waldsee (Angelplatz, Frösche), Kreuzung (Fluss, Brücke), Waldlager/Sackgasse (Holzfällerlager, Erzmine, Steinbruch),
+  Waldlichtung (ewige Dämmerung).
+- Ersten Fund an Land ziehen: Ente (Waldsee, Garantie nach 6 Besuchen) oder erstes Ei beim Angeln am Angelplatz
+  am Waldsee (Ziege/Huhn/Schaf, Garantie nach 8–10 Versuchen).
 - Erstes Tier zur Arbeit schicken (Ziege → Holz, Ente → Stein) und den Ertrag sehen.
 - Futter aus 2 Beeren mischen, ein Tier füttern und streicheln (Zuneigung steigt).
 - Ein Gebäude im Hof verschieben; Position bleibt nach Neustart erhalten.
@@ -19,28 +21,28 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 
 ### Woche 1 (je 20–40 Minuten, 5–7 Tage)
 
-- 6–8 Tierarten: Wildpfad-Eier komplett (Ziege, Huhn, Schaf), Ente, Frosch, dazu Eichhörnchen oder Hund an der Lichtung.
+- 6–8 Tierarten: Waldsee-Eier komplett (Ziege, Huhn, Schaf), Ente, Frosch, dazu Eichhörnchen oder Hund an der Waldlichtung.
 - Brutkasten verstehen: Ei einsetzen, Brutzeit (240–480 s) abwarten, schlüpfen sehen.
 - Erste Ausstatter-Rezepte: Futter, Wollstoff, Zaunbausatz, Blumenkasten, Leckerli.
-- Erster Run an der Wildfahrtlichtung (3 Minuten, bis zu 5 Tiere, Miniboss nach je 5 Runden, Boss nach je 10).
+- Erster Run an der Waldlichtung (3 Minuten, bis zu 5 Tiere, Miniboss nach je 5 Runden, Boss nach je 10).
 - Kolosseum Rang 1–3 (Quest `q_kolosseum`, 3 Siege je Rang, Gold 50 → 150 pro Sieg, Richtwert).
-- Erstes Dungeon im Bergwerk (Belohnung: seltenes Accessoire, z. B. Flügelumhang, Ruhestein, Federkissen).
+- Erstes Dungeon in der Erzmine im Waldlager (Belohnung: seltenes Accessoire, z. B. Flügelumhang, Ruhestein, Federkissen).
 - Ausbau: Lager (80 Holz, 40 Stein), danach Stall-Stufe 2 (Richtwert 120 Holz, 60 Stein).
 - Ziel am Wochenende: 8 Arten, 1 seltenes Accessoire, Lager gebaut.
 
 ### Monat 1 (langfristig, tägliche kurze Sitzungen)
 
 - 12–13 Tierarten, inklusive Maulwurf, Esel, Fledermaus, Taube und Kuh (Stadt-Eier im Eierladen).
-- Bergwerk als Erz- und Steinquelle im Vollbetrieb (Maulwurf 2,0 Stein/min, Esel 1,5 Erz/min).
+- Waldlager mit Erzmine, Steinbruch und Holzfällerlager als Erz-, Stein- und Holzquelle im Vollbetrieb (Maulwurf 2,0 Stein/min, Esel 1,5 Erz/min).
 - Kolosseum Ränge 4–6 (1-gegen-mehrere, deutlich schwerer als Dungeons, nur manuell, kein Zeitlimit).
 - Alle Hof-Ausbaustufen mindestens Stufe 3 (Farmhaus, Basis, Lager, Stall).
 - Erste epische Accessoires aus Dungeons (z. B. Sonnensegel) und Accessoire-Sets über alle vier Plätze
   (Kopf, Rücken, Pfote links, Pfote rechts) zusammenstellen.
-- Ziel nach Monat 1: 13 Arten, 6 Accessoires, alle 5 Gebiete voll genutzt.
+- Ziel nach Monat 1: 13 Arten, 6 Accessoires, alle 7 Gebiete voll genutzt.
 
 ### Monat 3 (Sammlungs- und Langzeitziel)
 
-- Alle 16 Tierarten im Roster (Fuchs und Eule als seltene Eier aus Lichtung/Bergwerk, Garantie nach je 14 Versuchen).
+- Alle 16 Tierarten im Roster (Fuchs und Eule als seltene Eier aus Waldlichtung/Waldlager, Garantie nach je 14 Versuchen).
 - Kolosseum Ränge 7–9 und Endlos-Kämpfe nach dem Titel (Prinzip aus der Recherche zu Oblivion-Arenen).
 - Dungeons auf höchster Stufe für legendäre Artefakte; Krone über die Kolosseums-Quest.
 - Deko- und Skin-Sammlung (Edelsteine nur für Skins, Designs, Deko – siehe unten).
@@ -53,16 +55,16 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 | Quelle | Menge | Hinweis |
 | --- | --- | --- |
 | Ziege (Arbeit) | 2,5 Holz/min = 150 Holz/h | bester Holzlieferant im Hof |
-| Eichhörnchen (Arbeit) | 2,0 Holz/min = 120 Holz/h | Lichtung |
-| Maulwurf (Arbeit) | 2,0 Stein/min = 120 Stein/h | Bergwerk |
-| Esel (Arbeit) | 1,5 Erz/min = 90 Erz/h | Bergwerk |
-| Ente (Arbeit) | 1,2 Stein/min = 72 Stein/h | Wildpfad |
+| Eichhörnchen (Arbeit) | 2,0 Holz/min = 120 Holz/h | Waldlichtung |
+| Maulwurf (Arbeit) | 2,0 Stein/min = 120 Stein/h | Erzmine im Waldlager |
+| Esel (Arbeit) | 1,5 Erz/min = 90 Erz/h | Erzmine im Waldlager |
+| Ente (Arbeit) | 1,2 Stein/min = 72 Stein/h | Waldsee |
 | Katze (Arbeit) | 0,8 Holz/min = 48 Holz/h | Starttier, weniger als Spezialisten |
 | Tierprodukte | Milch 1,2/h · Frühstücksei 1,5/h · Wolle 1,0/h · Honig 0,8/h · Daunenfeder 1,0/h · Butter 0,8/h | Wolle ab 20, Honig ab 10, Butter ab 30 Zuneigung |
 | Rezepte | Veredelung: Wolle 4 → Wollstoff (Wert 30) · Beere 2 → Futter (Wert 4) | Ausstatter, Farmhaus, Eierladen, Brutkasten |
-| Runs (Lichtung) | Gold + Materialien + seltene Eier (Biene, Fuchs) | 3 Minuten, endlos skalierend |
-| Dungeons (Bergwerk) | seltene Accessoires | nur manuell, kein Zeitlimit |
-| Kolosseum (Stadt) | Gold (Hauptquelle für Gold) | 1-gegen-mehrere, nur manuell, kein Zeitlimit |
+| Runs (Waldlichtung) | Gold + Materialien + seltene Eier (Biene, Fuchs) | 3 Minuten, endlos skalierend |
+| Dungeons (Erzmine im Waldlager) | seltene Accessoires | nur manuell, kein Zeitlimit |
+| Kolosseum (nördlich der Stadt) | Gold (Hauptquelle für Gold) | 1-gegen-mehrere, nur manuell, kein Zeitlimit |
 | Quests | einmalige Belohnungen (Gold, Accessoires, Freischaltungen) | `q_kolosseum`, `q_bergwerk`, `q_eierladen`, `q_lichtung` |
 
 ### Ausgaben (Senken)
@@ -71,7 +73,7 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 | --- | --- |
 | Hof-Ausbau | Farmhaus 50 Holz · Stall 40 Holz + 20 Stein · Lager 80 Holz + 40 Stein · Brunnen 30 Stein + 10 Holz |
 | Deko | Zaun 5 Holz · Baum 10 Holz · Blumenbeet 2 Holz + 2 Stein · Stein 1 Stein |
-| Stadt-Gebäude | Eierladen 80 Holz + 150 Gold · Ausstatter 80 Holz + 20 Wolle · Rathaus 100 Holz + 100 Stein + 200 Gold · Kolosseum 300 Stein + 100 Erz + 500 Gold |
+| Stadt-Dienste | Rathaus, Ausrüstungsladen, Eierladen (Eiform) und Kolosseum sind feste Dienste ohne Baukosten (Platzhalter) |
 | Accessoires | Eierladen 90–650 Gold · Ausstatter 130–320 Gold |
 | Rezepte | Materialverbrauch (Wolle, Federn, Honig, Milch, Beeren) |
 | Brutkasten-Service | `brutkissen` aus 2 Wolle + 2 Daunenfeder |
@@ -88,7 +90,7 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 
 ## Runs, Dungeons und Kolosseum
 
-### Wildfahrten / Runs (Lichtung, Quest `q_lichtung`)
+### Wildfahrten / Runs (Waldlichtung, Quest `q_lichtung`)
 
 - Team: bis zu 5 Tiere, eines davon Leitfigur (Anführer-Bonus).
 - Zeitlimit: **180 Sekunden** (3 Minuten). Einmalig auf **240 Sekunden** (4 Minuten) einstellbar
@@ -100,13 +102,13 @@ Alle Zeitangaben sind Richtwerte für einen entspannten Prototyp-Spieler (2–4 
 - Belohnung: Gold, Materialien, seltene Eier (Biene, Fuchs); keine Pflichtquelle hängt nur am Run-Erfolg
   (Garantie-Funde sind auch über Erkundungen erreichbar).
 
-### Dungeons (Bergwerk, Quest `q_bergwerk`)
+### Dungeons (Erzmine im Waldlager, Quest `q_bergwerk`)
 
 - Raidartige Bosse, **nur manuell**, kein Zeitlimit.
 - Belohnung: seltene Artefakte = Accessoires mit `fundort: dungeon` (Flügelumhang, Ruhestein, Federkissen).
 - Deutlich schwerer als Runs, aber mit klarer Vorwarnung der Angriffe (Fairness-Prinzip).
 
-### Kolosseum (Stadt, Quest `q_kolosseum`)
+### Kolosseum (nördlich der Stadt, Quest `q_kolosseum`)
 
 - Teamwahl vor jedem Kampf, **1 gegen mehrere** Gegner (2–3 Gegner, Spiegel-Matches erlaubt).
 - Aufstieg über 9 Ränge, je 3 Siege ein Rang (Prinzip aus der Oblivion-Recherche). Richtwerte Gold pro Sieg:
@@ -136,9 +138,9 @@ Die konkreten Kosten stehen im Spiel in `data/gebaeude.json` (Basispreise) plus 
 ## Anti-Softlock-Regeln (automatisch geprüft)
 
 Der Test `data/pruefungen/test_anti_softlock.gd` prüft bei jedem Testlauf:
-1. Fixpunkt ab Startkatze (Pool `holz`, `stein`, `beere` + Startgebiet Hof): alle 16 Tierarten, alle 5 Gebiete,
+1. Fixpunkt ab Startkatze (Pool `holz`, `stein`, `beere` + Startgebiet Hof): alle 16 Tierarten, alle 7 Gebiete,
    alle Rezepte und alle Pflichtmaterialien (Basis-Ressourcen, Pool-Items, Rezept-Zutaten, Arbeits- und
-   Produkt-Items) sind erreichbar. Gold gilt als erreichbar, sobald Stadt (Kolosseum) und Lichtung (Runs) offen sind.
+   Produkt-Items) sind erreichbar. Gold gilt als erreichbar, sobald Stadt (Kolosseum) und Waldlichtung (Runs) offen sind.
 2. Jede Tierart hat genau eine Pflichtquelle; jede Ei-Quelle hat ein Ei-Item mit Kategorie `ei` und eine Brutzeit > 0;
    Zufallsquellen haben `garantie_n >= 1`.
 3. Jedes Accessoire hat Vorteil, Nachteil sowie je mindestens einen positiven und negativen Wert; alle drei Slots

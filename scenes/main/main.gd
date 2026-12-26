@@ -12,23 +12,28 @@ extends Node
 ##     --frames=N                Anzahl Bilder bis zum Screenshot (Standard 20)
 ##     --bleiben                 nicht beenden nach dem Screenshot
 
+## Gebiets-Szenen laut docs/welt_topologie.md.
 const GEBIETS_SZENEN: Dictionary = {
 	"hof": "res://scenes/world/hof.tscn",
-	"wildpfad": "res://scenes/world/wildpfad.tscn",
-	"lichtung": "res://scenes/world/lichtung.tscn",
-	"bergwerk": "res://scenes/world/bergwerk.tscn",
 	"stadt": "res://scenes/world/stadt.tscn",
+	"kolosseum": "res://scenes/world/kolosseum.tscn",
+	"waldsee": "res://scenes/world/waldsee.tscn",
+	"kreuzung": "res://scenes/world/kreuzung.tscn",
+	"sackgasse": "res://scenes/world/sackgasse.tscn",
+	"waldlichtung": "res://scenes/world/waldlichtung.tscn",
 }
 const GEBIETS_NAMEN: Dictionary = {
 	"hof": "Hof",
-	"wildpfad": "Wildpfad",
-	"lichtung": "Wildfahrtlichtung",
-	"bergwerk": "Bergwerk",
 	"stadt": "Stadt",
+	"kolosseum": "Kolosseum",
+	"waldsee": "Waldsee",
+	"kreuzung": "Kreuzung",
+	"sackgasse": "Waldlager",
+	"waldlichtung": "Waldlichtung",
 }
 const HUD_SZENE: String = "res://scenes/ui/hud.tscn"
 const AUTOSAVE_SEKUNDEN: float = 30.0
-const SANDBOX_GEBIETE: Array[String] = ["hof", "wildpfad", "lichtung", "bergwerk", "stadt"]
+const SANDBOX_GEBIETE: Array[String] = ["hof", "stadt", "kolosseum", "waldsee", "kreuzung", "sackgasse", "waldlichtung"]
 
 @onready var welt: Node2D = $Welt
 @onready var ui_ebene: CanvasLayer = $UiEbene

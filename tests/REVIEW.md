@@ -7,6 +7,98 @@ mit Godot 4.8-stable; **kein** Android-Gerät und **kein** Emulator.
 Legende: **offen** = nicht vorhanden/nicht prüfbar · **teilweise** = nur ein Teil selbst geprüft ·
 **erledigt** = geprüft und in Ordnung (Einschränkungen stehen dabei).
 
+> **Hinweis (Runde 2, 26.12.2026):** Die Abschnitte ab „Abnahme-Checkliste (11 Punkte)“ beschreiben den Stand der
+> Vektor-Runde (Runde 1). Der Nutzer hat die Vektor-Pipeline gestoppt. Es gilt der neue Abschnitt **„Runde 2 –
+> Welt-Topologie & PNG-Platzhalter“** direkt unten; er löst die Grafik- und Gebiets-Punkte aus Runde 1 ab.
+
+## Runde 2 – Welt-Topologie & PNG-Platzhalter (26.12.2026)
+
+Grundlage: Auftrag des Nutzers (Harter Stopp für Polygon2D-Grafik; Sprite2D + PNG-Platzhalter; neue Welt mit
+Stadt, großem Hof, Kreuzung, Waldlager, Waldlichtung; transparenter Zaun; platzierbare Wege; Ford F150 mit
+Motorsound) und `docs/welt_topologie.md`. Dieser Abschnitt ist die **Gegenprüfung Code/Tests** (Agent 6); die
+Gegenprüfung Grafik/Welt hat ein separater Prüf-Agent gemacht (Ergebnis unten, Punkt 9 – vom Lead nachgetragen). Alles lief auf
+Windows mit Godot 4.8-stable, headless; **kein** Android-Gerät, **kein** Emulator, Bildschirmfotos aus `build/` selbst angesehen.
+
+### Abnahmetabelle Runde 2
+
+| # | Kriterium | Stand | Nachweis / Befund |
+| --- | --- | --- | --- |
+| 1 | Keine selbst gezeichneten Polygon2D-Grafiken mehr; nur `Sprite2D` + PNG-Platzhalter, 1:1 überschreibbar | **erledigt** | `tests/test_welt_topologie.gd :: test_spielcode_ohne_polygon_rigs_und_hut` (124 Prüfungen): Kern-, Szenen- und Skriptcode (ohne Kommentare, ohne Prüf-/Vorschauskripte) enthält kein `Polygon2D`, `Line2D`, `Skeleton2D`, `Bone2D`, `assets/rigs`, `assets/art/vektor`, `comic_zeichner`; `scenes/**/*.tscn` enthalten keine solchen Knoten; `assets/art` enthält keine `.tscn`/`.gd` mehr. `test_alte_vektor_pipeline_entfernt` (73): `assets/art/vektor`, `assets/art/stiltest`, `assets/rigs` und alte Vektor-Dateien sind gelöscht. Welt-Prüfung prüft zur Laufzeit 0 Polygon-/Line2D-Knoten in allen 7 Gebieten; jedes Gebäude ist `Sprite2D` mit Textur. Manifest `assets/art/PLATZHALTER.md`, 43 PNGs; `test_png_platzhalter_groessen` (26) und `test_gebaeude_grafik_ist_png_mit_passender_groesse` (151) prüfen PNG-Signatur, Existenz und exakte Maße gegen `data/gebaeude.json`. **Einschränkung:** Platzhalter, keine Endgrafiken. |
+| 2 | Stil-Referenz `assets/art/referenz_stil.png` nur für Palette, Perspektive, Licht, Proportionen | **erledigt** | Dateien vorhanden und statisch geprüft: `docs/welt_topologie.md` (3/4-Perspektive, Fluchtlinien, Licht oben links, Wegbreiten, Anker), `docs/stil_leitfaden.md`, `assets/art/PLATZHALTER.md`; Referenz-PNG 1392×752 (dasselbe KI-Bild wie `docs/stil_referenz_ki.jpg`, nicht im Spiel verwendet). |
+| 3 | Keine Strohhüte / eingebrannte Start-Deko; Tiere ohne Default-Accessoires | **erledigt** | `test_keine_default_accessoires_an_tieren` (6): Katze, Ziege, Ente haben nach `neues_spiel()` + `prototyp_start_anwenden(true)` in allen Slots `""`; `tier.gd` enthält im Code kein `strohhut`, keine Rigs; `test_accessoires_ohne_rig_grafik` (19): kein Accessoire hat Rig-/Vektor-Grafik. Screenshots `build/agent3/hof_final.png`, `build/agent4/zustaende.png` selbst angesehen: Katze, Ziege, Ente als reine Tier-Platzhalter ohne Hut; Zustands-Symbole (Napf, „Zz“, Ball) über den Tieren. |
+| 4 | Welt-Topologie & Nahtstellen (alle Gebiete, Übergänge, Anker) | **erledigt** (Daten/Struktur) | `test_gebiete_vollstaendig_und_groessen` (71): 7 Gebiete, Größen = Sollwerte (Hof 3200×2000, Stadt 2560×1440, Kolosseum 1600×1000, Waldsee/Kreuzung/Waldlager 1920×1080, Waldlichtung 1600×1000), Szenen vorhanden, `kamera_start` in der Welt; `test_ausgaenge_und_anker_stimmen_mit_topologie` (167): alle 15 Ausgänge mit Anker, Seite, Art, Label gegen die Doku, Hinweis bei leerem Ziel; `test_verbindungen_beidseitig_und_f150` (45): jede Verbindung hat eine Gegenrichtung, F150 nur Hof↔Stadt, alle Gebiete ab Hof erreichbar; `test_keine_alten_gebiets_ids_in_daten` (68): keine alten IDs, Quellen/Tiere/Arbeitsorte gültig. Welt-Prüfung (250/0): Tore/Dialoge getippt für alle Gebiete (Stadt: Rathaus, Ausrüstungsladen, Eierladen, Nordweg Kolosseum, Westtor-Hinweis, Südweg Waldsee, F150-Rückfahrt; Kolosseum: Arena + 2 Speer-Wachen; Waldsee: Angelplatz; Kreuzung: 4 Ausgänge inkl. Nordpfad-Hinweis; Waldlager: Holzfällerlager, Erzmine, Steinbruch; Waldlichtung: Runstein). |
+| 5 | Hof deutlich größer, scroll-/wischbar mit `Camera2D`-Clamping | **erledigt** (ohne Gerät; Touch-Pan nicht separat) | Hof 3200×2000 bei 1280×720 Sicht. `gebiet_layout.gd:652-662`: `Camera2D` mit Limits 0..Weltgröße; `_klemme_kamera` (687) klemmt zusätzlich; Welt-Prüfung: Start (900,1100), Klemmen bei (−5000,−5000) und (99999,99999), Maus-Pan auf freier Fläche (1300,850)→(1360,890) ergibt Kamera (840,1060), großer Zug klemmt, Gebäude-Ziehen schwenkt nicht, Kachel-Ziehen schwenkt nicht. Touch: `_unhandled_input` (1129) verarbeitet `InputEventScreenTouch`/`ScreenDrag` (Index 0) mit 250-ms-Schutz gegen emulierte Maus; Welt-Prüfung testet Touch-Ziehen auf dem Stall. **Nicht ausgeführt:** Touch-Pan auf freier Fläche als eigener Test, echtes Gerät. |
+| 6 | Zaun durchsichtig; Tiere laufen frei, brechen nicht aus; Zaun verdeckt nicht | **erledigt** (ohne Gerät) | 38 Zaun-Segmente auf Rechteck 240..2960 / 760..1640 mit Aussparungen an Weststraße, Ostweg, Südweg (Welt-Prüfung); mein `test_zaun_durchsichtig` (5): PNG 192×96, max. Alpha **0,502 ≤ 0,55**, sichtbare und transparente Pixel vorhanden. Screenshot `hof_final.png`: Zaun links sichtbar, Wiese scheint durch. Tiere: Hof-Laufbereich Rect2(300,800,2600,780) innerhalb des Zauns; Tier-Prüfung **232/0** (Bereichsgrenzen in allen 7 Gebieten über viele Schritte). |
+| 7 | Wege als verschieb-/platzierbare Deko (Hay-Day-Prinzip); Gebäude-Bewegungslogik erhalten | **erledigt** (ohne Gerät) | HUD-Panel „Wege“ nur im Hof (Gerade/Kurve/Kreuzung/Ende, Drehen, Entfernen, Fertig; Typ-Knopf ≥ 48 px); Raster 26×8 à 96 px, Kachel-Mittelpunkt gespeichert, Rotation 0..3; Anlegen/Verschieben/Entfernen rufen `GameState.weg_*` und `_speichern()` (896-909, 1088-1103) und laden über `EventBus.weg_geaendert` neu (800-830). Welt-Prüfung: Kachel legen, belegte Zelle/unter Gebäude/außerhalb Raster abgelehnt, Kachel ziehen, belegte Zielzelle bleibt, Entfernen-Modus, **Speichern → neues Spiel → Laden → Hof-Szene neu laden** (Position/Rotation 90° wieder da), HUD-Panel. Meine neuen Tests `tests/test_wege.gd` (8 Tests): API für alle 4 Typen, Normalisierung (5→1, −1→3), Verschieben/Drehen, Filter/Entfernen, Werkzeug-Zustand, **Roundtrip über `SaveManager`**, alter Spielstand ohne `wege`, alter Spielstand mit alten Gebieten. Gebäude-Ziehen (Maus + Touch, Klemmen, Speichern) weiter grün in der Welt-Prüfung. |
+| 8 | Oranger Ford F150 am Westausgang: Tipp → Fahrt in die Stadt (links, Motorsound), Rückfahrt aus der Stadt nach rechts | **erledigt** (ohne Gerät; Sound nicht angehört) | `gebiet_layout.gd`: Truck-Sprite `assets/art/fahrzeuge/f150.png` (260×120), Hof [150,1200] gespiegelt, Stadt [2330,1260]; `_fahrt_starten` (747): Tween 520 px nach links/rechts (1,8 s, in Prüfungen 0,02 s), Kamera schwenkt mit, `_motor_abspielen` (785) mit `motorsound.gd` (synthetisierter `AudioStreamWAV`, 16 Bit, 22,05 kHz, 56→108 Hz), danach `gebiet_wechseln`; `_ankunft_behandeln` (726): Merker `letzte_ankunft` („stadt_von_hof“/„hof_von_stadt“) wird im Zielgebiet verarbeitet und zurückgesetzt, im Hof automatische Einfahrt von links mit Motorsound. Welt-Prüfung: Fahrt startet per Tipp, Stream/PCM vorhanden, Gebiet wechselt erst nach der Fahrt, Truck links/rechts aus dem Bild, Merker gesetzt/verarbeitet, Einfahrt endet bei (150,1200). **Einschränkung:** Motorsound nur als Stream/PCM geprüft, nicht gehört; Platzhalter-Synthese. |
+| 9 | Gegenprüfung Grafik/Welt (keine Polygon-Kunst, 3/4-Perspektive, Zaun, Anker) | **erledigt** | Unabhängiger Prüf-Agent (26.12.2026), Urteil **BESTANDEN, kein Blocker**: eigener Headless-Check 44/44 PNGs mit Sollgröße; `grep` über `scenes scripts core assets data tools`: kein `Polygon2D`/`Line2D`/`Skeleton2D`/`Bone2D`/`_draw()` als Spielgrafik, alte Vektordateien weg, `strohhut` nur als optionaler Accessoire-Name; `data/gebiete.json` ↔ Topologie-Doku (7 Gebiete, Größen, 15 Ausgänge, Anker, `art`, Hinweise) mit 0 Abweichungen; Zaun-PNG max. Alpha **0,502**, 51,3 % voll transparent, Rechteck mit Aussparungen an den drei Ausgängen im Code; eigene Screenshots aller 7 Gebiete + 3 Hof-Kamerapositionen ohne fehlende Texturen, 3/4-Perspektive/Licht passend; Hof 3200×2000, Kamera-Limits, Wege-Werkzeug, F150-Fahrt/Rückfahrt + Motorsound-Synthese im Code belegt; Welt-Prüfung 250/0, Tier-Prüfung 232/0. Kleine Mängel (2 Fallback-Werte in `gebiet_layout.gd`, Tippfehler in der Topologie-Doku, Alpha-Angabe 0,50 statt 0,502 in Manifest/Leitfaden) hat der Lead behoben. |
+| 10 | Bestehende Tests, Save/Load der Wege, Touch-Scroll-Limits | **erledigt** (Einschränkungen bei Punkt 5) | Test-Runner: **8 Dateien · 72 Tests · 2896 Prüfungen · 0 Fehler** · `TESTS_OK 72` (Exit 0). Zwei alte Tests auf neue Gebiets-IDs umgestellt (`test_game_state.gd`: `wildpfad`→`waldsee`, `bergwerk`→`sackgasse`; `test_save_manager.gd`: `wildpfad`→`waldsee`); zwei neue Testdateien (Wege, Welt-Topologie/Pipeline). Siehe Läufe unten. |
+| 11 | Debug-APK | **offen** | Export erneut versucht: Exit 1, keine APK. Gleiche Ursachen wie in Runde 1: JDK 17, Android-SDK (`platform-tools`), Debug-Keystore fehlen; kein Gerät/Emulator. Schritte unverändert im Abschnitt „Build-Status Android“. |
+
+### Automatische Läufe (26.12.2026, Runde 2)
+
+| Lauf | Befehl | Ergebnis |
+| --- | --- | --- |
+| Import | `--headless --path . --import` | Exit 0 · 0 Fehler-/Warnzeilen |
+| Start/Parse | `--headless --path . --quit` | Exit 0 · **0** Zeilen mit `SCRIPT ERROR` / `ERROR` / `WARNING` |
+| Test-Runner | `--headless --path . --script res://tests/run_tests.gd` | Exit 0 · **8 Dateien · 72 Tests · 2896 Prüfungen · 0 Fehler** · `TESTS_OK 72` · 0 `SCRIPT ERROR` |
+| Welt/Gebiete (Agent 3) | `--headless --path . --script res://scenes/world/pruefung_platzierung.gd` | Exit 0 · **PRUEFUNG Agent 3: 250 Prüfungen, 0 Fehler** · `PRUEFUNG_PLATZIERUNG_OK 250` |
+| Tiere (Agent 4) | `--headless --path . --script res://scripts/animals/pruefung_tiere.gd` | Exit 0 · **PRUEFUNG_TIERE_OK 232 Pruefungen, 0 Fehler** |
+| Android-Export | `--headless --path . --export-debug "Android Debug" build/agent6/farming-fighters.apk` | Exit 1 · keine APK · Keystore, Java-SDK, Android-SDK „platform-tools“ fehlen |
+
+Tests je Datei im Runner (Summe 72):
+
+| Datei | Tests | Inhalt |
+| --- | --- | --- |
+| `tests/test_wege.gd` | 8 | **neu:** Wege-API, Rotation, Verschieben/Entfernen, Werkzeug-Zustand, Save/Load-Roundtrip, alter Spielstand ohne `wege`, alter Spielstand mit alten Gebieten |
+| `tests/test_welt_topologie.gd` | 11 | **neu:** Gebiete/Größen/Szenen, Ausgänge + Anker gegen Doku, Gegenrichtungen + F150, alte IDs, Gebäude-PNGs + Maße, Accessoires ohne Rig, Vektor-Bestand entfernt, Spielcode ohne Polygon/Rigs/Hut, PNG-Maße, Zaun-Alpha, keine Default-Accessoires |
+| `tests/test_game_state.gd` | 9 | wie Runde 1; Gebiets-IDs aktualisiert |
+| `tests/test_save_manager.gd` | 10 | wie Runde 1; Gebiets-ID aktualisiert |
+| `tests/test_prototyp_start.gd` | 6 | unverändert grün |
+| `tests/test_datenlader.gd` | 5 | unverändert grün |
+| `tests/test_zeitquelle.gd` | 9 | unverändert grün |
+| `data/pruefungen/test_anti_softlock.gd` | 14 | von Agent 5 auf die neue Topologie erweitert (`test_14_topologie_und_png_platzhalter`) |
+
+### Befunde aus der Code-/Test-Gegenprüfung (nicht von Agent 6 geändert)
+
+> **Vom Lead behoben (26.12.2026):** Befund 1 ist in `core/game_state.gd::_standardwerte_nachtragen` behoben
+> (unbekanntes/altes `gebiet` wird auf `"hof"` gesetzt), Befund 2 (Kommentar „bergwerk“ → „sackgasse“) ebenfalls.
+> Die Punkte 3–6 bleiben Hinweise.
+
+1. **klein/mittel – alter Spielstand mit altem aktuellem Gebiet wird nicht auf den Hof umgestellt:**
+   `core/game_state.gd::_standardwerte_nachtragen` (440-478) migriert `freigeschaltet.gebiete` (alte IDs raus,
+   fehlende Basis-Gebiete rein), prüft aber `daten["gebiet"]` nicht. Probe (temporäres Skript, wieder gelöscht):
+   Spielstand mit `"gebiet": "wildpfad"` laden → `PROBE laden=true aktuelles_gebiet=wildpfad
+   freigeschaltet=["hof","stadt","kolosseum","waldsee","kreuzung","sackgasse","waldlichtung"]`.
+   `scenes/main/main.gd:159-166` zeigt dann `_platzhalter_gebiet()` (Zeile 184, „[PLATZHALTER] Gebiet: Wildpfad“).
+   Kein Absturz und kein Softlock: Der HUD-Knopf „Zum Hof“ ist außerhalb des Hofs sichtbar (`scenes/ui/hud.gd:387`)
+   und führt zurück. Vorschlag: in `_standardwerte_nachtragen` nach dem Gebiets-Block
+   `if not GEBIETE_BASIS.has(str(ziel.get("gebiet", ""))): ziel["gebiet"] = "hof"`.
+   Hinweis: Der alte Spielstand auf diesem Rechner wurde von Agent 3 bereits entfernt; neue Spielstände sind nicht
+   betroffen.
+2. **Hinweis – Kommentar nennt noch „bergwerk“:** `core/game_state.gd:162` („z. B. \"bergwerk\"“) ist nur ein
+   Kommentar; der Test `test_tier_arbeit_setzen` nutzt jetzt „sackgasse“.
+3. **Hinweis – Wegkachel-IDs werden nach dem Entfernen wiederverwendet:** `_naechste_weg_nummer`
+   (`core/game_state.gd:485`) zählt nur vorhandene `weg_<typ>_N`. Wird `gerade_1` entfernt und gibt es keine weitere
+   `gerade_*`-Kachel, heißt die nächste wieder `gerade_1`. Innerhalb des Spielstands bleibt die ID eindeutig
+   (Test prüft genau einmaliges Vorkommen). Kein Fehler, nur zu wissen.
+4. **Hinweis – Motorsound nicht angehört:** `scenes/world/motorsound.gd:10` erzeugt den Stream; die Welt-Prüfung prüft
+   `AudioStreamWAV` und PCM-Daten. Klang und Lautstärke sind nicht geprüft (kein Hörtest, kein Gerät).
+5. **Hinweis – Touch-Pan auf freier Fläche nicht separat ausgeführt:** Maus-Pan und Klemmung sind getestet, Touch-Ziehen
+   auf einem Gebäude auch; der Touch-Pan auf leerer Fläche läuft über dieselbe `_bewege`-Kette (`gebiet_layout.gd:1017-1042`,
+   Ereignisse 1129-1158), wurde aber nicht als eigener Testfall gefahren. Kein echtes Touch-Gerät, kein Emulator.
+6. **Hinweis – Laufzeitfelder außerhalb des Spielstands:** `weg_werkzeug` und `letzte_ankunft` sind Member von
+   `GameState` und werden nicht gespeichert (gewollt). `neues_spiel()` setzt `weg_werkzeug` nicht zurück; HUD und Welt
+   räumen es bei „Fertig“ bzw. Gebietswechsel auf (Welt-Prüfung: Gebietswechsel beendet den Wege-Modus).
+
+### Offene Punkte (Runde 2)
+
+- **Grafik/Welt-Gegenprüfung:** erledigt (Punkt 9, BESTANDEN, kein Blocker).
+- **Debug-APK:** weiterhin offen – JDK 17, Android-SDK, Debug-Keystore fehlen; kein Android-Gerät/Emulator.
+- **Platzhalter:** 43 PNGs unter `assets/art/` (Liste `assets/art/PLATZHALTER.md`); der Nutzer überschreibt sie 1:1
+  (gleicher Name, gleiche Größe) und lässt danach `--headless --path . --import` laufen.
+- **Nicht geprüft:** Touch-Pan auf freier Fläche als eigener Test, echtes Gerät, Motorsound-Anhören, Endgrafik.
+
 ## Abnahme-Checkliste (11 Punkte)
 
 | # | Abnahmekriterium | Stand | Nachweis / Befund |

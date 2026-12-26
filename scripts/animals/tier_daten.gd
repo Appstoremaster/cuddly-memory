@@ -2,15 +2,17 @@ extends RefCounted
 ## Zugriff auf Tier- und Accessoire-Daten für Agent 4 (Tiere, Accessoires).
 ## Liest res://data/tiere.json, accessoires.json, items.json und kurven.json über den Datenlader.
 ## Fehlen Datendateien, liefern die Funktionen freundliche Standardwerte (kein Absturz).
-## Grafikpfade kommen ausschließlich aus den Daten ("rig", "grafik") – so bleibt die Grafik austauschbar.
+## Grafik: austauschbare PNG-Platzhalter unter res://assets/art/tiere/ bzw. res://assets/art/accessoires/.
 
 const SLOT_NAMEN: Dictionary = {"kopf": "Kopf", "ruecken": "Rücken", "pfote": "Pfote"}
 const GEBIET_NAMEN: Dictionary = {
 	"hof": "Hof",
-	"wildpfad": "Wildpfad",
-	"lichtung": "Lichtung",
-	"bergwerk": "Bergwerk",
 	"stadt": "Stadt",
+	"kolosseum": "Kolosseum",
+	"waldsee": "Waldsee",
+	"kreuzung": "Kreuzung",
+	"sackgasse": "Waldlager",
+	"waldlichtung": "Waldlichtung",
 }
 const ROLLE_NAMEN: Dictionary = {
 	"sammler": "Sammler",
@@ -79,9 +81,17 @@ static func passives(steckbrief_daten: Dictionary) -> Array:
 	return []
 
 
-## Rig-Pfad aus data/tiere.json ("" = kein Rig, Agent 4 zeichnet einen Platzhalter).
-static func rig_pfad(steckbrief_daten: Dictionary) -> String:
-	return str(steckbrief_daten.get("rig", ""))
+## PNG-Pfad des Tierbildes (austauschbarer Platzhalter, 1:1 ueberschreibbar) mit Fallback.
+static func bild_pfad(tier_id: String) -> String:
+	var pfad: String = "res://assets/art/tiere/%s.png" % tier_id
+	if ResourceLoader.exists(pfad):
+		return pfad
+	return "res://assets/art/tiere/tier_platzhalter.png"
+
+
+## Nicht mehr verwendet (Rigs sind gestoppt): bleibt nur als leerer Wert fuer alte Aufrufer.
+static func rig_pfad(_steckbrief_daten: Dictionary) -> String:
+	return ""
 
 
 static func accessoires_liste() -> Array:
